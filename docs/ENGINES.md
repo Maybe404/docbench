@@ -1,0 +1,123 @@
+# 接入解析服务与调参
+
+## 哪些可以直接运行
+
+配置文件为 [config/engines.toml](../config/engines.toml)。复制一个小节并改名即可同时保留多套参数。建议将自己的版本放在 `config/engines.local.toml`，设置 `DOCBENCH_CONFIG` 后启动。文件需 UTF-8。任务开始时冻结配置、原件和答案哈希、评分代码和主要依赖版本。运行期间修改文件不会改变该批次。网页改参数只影响新批次，参数 JSON 整体替换该引擎的 `params`。
+
+| 配置名 | 方式 | 输入和输出 |
+|---|---|---|
+| `mupdf` / `mupdf_flow` | PyMuPDF，sort 为 true / false | PDF 文字层，分别按页面几何或内容流抽取 |
+| `mupdf_grid` | PyMuPDF，额外调用 find_tables | PDF 文字层与矢量表格。用实际单元格边界推断跨度，策略可选 lines、lines_strict、text |
+| `pypdf` / `pypdf_layout` | pypdf，plain / layout | PDF 文字层，后者尝试保留间距 |
+| `pdfium` | pypdfium2 的 get_text_bounded | PDF 文字层 |
+| `offline` | 导入已经生成的预测 | 校验原件哈希与 ID 后重算，适合异步任务和复杂供应商 SDK |
+| `command` | 操作员自定义命令 | 本机独立程序，模板见后文 |
+
+前六种配置均在此版实际运行，读取文字层时不会调用 OCR。纯图片 PDF 若无文字层返回空值，按未命中处理。直接传 JPG / PNG 给 PDF 专用引擎会在启动前被拒绝。
+
+## OCR 和多模态引擎
+
+下表描述本项目实际实现和模拟验证的协议。端口是可编辑示例。请核对你部署的服务说明、版本、模型名和响应样例，尤其是页数限制与空白页处理。未在构建环境安装这些模型或访问实际供应商。
+
+| 配置名 | 发送 | 取值 |
+|---|---|---|
+| `mineru` | 兼容旧版 `POST /file_parse`，multipart 的 `files`，请求 Markdown 且关闭图片与 ZIP | 唯一 `results.*.md_content`，按 Markdown 投影 |
+| `mineru_zip` | 兼容同步 `POST /v1/file_parse`，multipart 的 `file`，`output_formats=default` | 仅接收 HTTP 200 下 ZIP 根目录唯一 `markdown.md`。收到 202 立即标为未完成，保留响应，不自动查询或重新提交 |
+| `ppocr` | PaddleX 风格 `/ocr`，JSON 的 `file` 为 Base64，`fileType` 为 0 表示 PDF、1 表示图像 | `result.ocrResults[].prunedResult.rec_texts` 按返回顺序用换行拼接。保留原响应，未从框坐标猜表格 |
+| `structure` / `paddle_vl` | PP-StructureV3 / PaddleOCR-VL 的 `/layout-parsing` | `result.layoutParsingResults[].markdown.text` 按页投影 |
+| `vision` | OpenAI 兼容 Chat Completions，每页一张 PNG，非流式、无历史上下文 | 唯一 `choices[0].message.content` 字符串，要求 finish_reason 为 stop 且无 refusal。保存 usage、模型名和输入 PNG 哈希 |
+| `custom` | 已购买的接口，multipart、Base64 JSON、二进制直传 | 同步 JSON 可配置路径，也可读取纯文本 |
+
+接口参考 [MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、[PaddleX](https://github.com/PaddlePaddle/PaddleX)。各分支的返回协议可能不同。遇到异步、签名、文件 URL、多阶段任务或 Responses API，请通过外部适配脚本或离线预测接入，不要直接把任务 ID 当作答案。
+
+### 两种测试方式
+
+- **原件直传**能验证文字层、自动分流、拆页和端到端效果。默认每份请求一次。若接口只返回一整段 Markdown，多页文件可评全文编辑距离，不能定位到页的表格不会被判为匹配，整份通过也不能成立。
+- **统一页面图**用于比较同样看到页面图时的识别表现。使用 `mineru_pages`、`ppocr_pages`，或给原件类 HTTP 引擎添加参数 `docbench_page_dpi = 160`。该参数只在本地使用，不会发送给服务商。每页恰好返回一个结果，按原页顺序组合。视觉模型使用自身的 `dpi`。同一 DPI 时采用同一渲染代码，可检查 `sent_png_sha256`。JPG / PNG 保持原始像素量，按 EXIF 方向展开，透明处合成白底。PDF 使用 MuPDF。两种方式应分别报告。整份提交优先观察端到端准确性，逐页模式便于定位单页差错。
+
+单页图像上限 4,000 万像素。大于该值会失败，不静默缩小。超时限制覆盖**整份文档**，包含逐页请求，建议先用小样本估算。第 n 页异常会导致该份按失败计，已取得的原始响应仍可查阅。一个 500 页文件可能产生 500 次请求，调参期间请限制抽样范围。
+
+### 运行示例
+
+```sh
+# 先确认本机服务确实监听了对应端口
+python -m lab run starter ppocr_pages --ids s00000-scan --allow-external
+python -m lab run starter mineru --ids s00008-native --allow-external
+python -m tools.matrix starter --track scan --limit 5 --seed 42 --engines mineru_pages ppocr_pages vision --allow-external --out reports/scan-pilot
+```
+
+视觉配置中的模型名是占位符。改为实际可用模型和版本，设置合适的 token 上限，按服务商要求用 `max_tokens` 或 `max_completion_tokens`。不支持 temperature 的接口请删除该参数。建议要求模型逐字转录、保留数字与标点、复杂表格用 HTML、空白格保留。固定提示词并至少重复测试关键样本，温度 0 也可能有随机差异。
+
+## 示例一　供应商按页返回 JSON
+
+假设供应商成功时返回以下数据。这里只演示字段路径，不包含密钥。
+
+```json
+{"code":0,"data":{"pages":[{"page":0,"markdown":"## 标题"},{"page":1,"markdown":"第 2 页"}]}}
+```
+
+```toml
+[engines.vendor]
+kind = "custom"
+label = "采购接口 A"
+version = "请换成供应商实际版本"
+url = "https://example.invalid/v1/parse"
+timeout = 240
+key_env = "DOC_VENDOR_KEY"
+key_header = "Authorization"
+key_prefix = "Bearer "
+transport = "multipart"
+file_field = "document"
+success_path = "code"
+success_value = 0
+result_path = "data.pages"
+page_path = "markdown"
+page_number_path = "page"
+page_base = 0
+format = "markdown"
+params = { language = "zh", table = true }
+```
+
+- `success_path` 与 `success_value` 成对提供，类型和值都必须匹配。业务状态码不是 HTTP 状态码，强烈建议明确指定。使用 `X-API-Key` 时通常改 `key_header` 并把 `key_prefix` 设为空串。
+- 路径按点号分段，数组下标从 0 开始。全文返回可只写 `result_path = "data.text"`。分页结果可直接给字符串数组，或以 `page_path` 从每页记录取字符串。若接口提供页码，请配置 `page_number_path` 及起始值 0 或 1，乱序、重复和跳号均拒绝。没有显式页码时只能按数组位置解释。
+- `transport = "base64"` 将原件 Base64 放进 `file_field` 对应的 JSON 字段。二进制上传用 `transport = "binary"` 且不附加业务参数。响应为纯 UTF-8 时设置 `plain_response = true` 并删除所有 JSON 路径和状态字段。纯文本结果必须用 `format = "text"`，避免被当成标记解析。
+- 若 `data.pages` 已经是 `[{"number":1,"text":"…","tables":[…]}]`，删掉 `page_path`，返回逐页结构。表格格式见[标注指南](ANNOTATION.md)。只有声明的 Markdown、HTML 才会尝试表格投影。
+
+密钥由启动进程的环境变量提供。可用系统凭证管理器或在本地终端临时设置。不要把密钥贴进网页、TOML、命令参数、网址或样本。使用普通 HTTP 仅限本机。内网无密钥服务若确有需要可在 TOML 明确设置 `allow_insecure_lan = true`。默认关闭跟随重定向和继承系统代理。服务端、文档和响应均需来自可信环境。
+
+## 示例二　离线推理
+
+```sh
+python -m tools.exchange inputs starter local-input --track native --tag text-only --limit 3 --seed 42
+```
+
+导出目录包含原件和 `inputs.json`，不会导出答案。文件内容仍可能含个人数据，ID 也可能提示任务类型。外部程序只能读取原件，不应读取答案。将每条预测写为 `predictions/starter/<id>.json`，带上对应清单的真实输入哈希。
+
+```json
+{"id":"s00000-native","input_sha256":"填入 inputs.json 中的 64 位十六进制值","pages":[{"number":1,"text":"解析得到的文字"}]}
+```
+
+`pages` 和 `text` 二选一，后者表示未分页的全文。答案中的 `scope`、`original` 等字段不能出现在预测根对象。不同模型可复制 offline 配置并修改 folder、version、format。再按完全相同的筛选和种子运行。
+
+```sh
+python -m lab run starter offline --track native --tag text-only --limit 3 --seed 42
+```
+
+## 示例三　本地命令
+
+```toml
+[engines.my_cli]
+kind = "command"
+label = "我的本地解析程序"
+version = "2026-12"
+format = "text"
+timeout = 120
+argv = ["/absolute/path/to/python", "/absolute/path/to/examples/local_adapter.py", "{input}", "{output}", "{params}"]
+params = {extraction_mode = "plain"}
+```
+
+将前两个路径换为可执行文件和脚本的绝对路径。Windows 路径可用 TOML 单引号。三处占位符须单独占一个参数。每次在独立临时目录运行一份，输入文件名统一为 input.pdf、input.jpg 或 input.png，配置写入 params.json。示例脚本 [local_adapter.py](../examples/local_adapter.py) 调用 pypdf。输出到 output.json，内容为 `{"pages":["第一页","第二页"]}` 或规范逐页对象。命令以当前用户权限运行，不经过 shell，仍须信任命令及其环境。耗时包含程序启动，模型冷启动影响较大时优先使用常驻 HTTP 服务。
+
+## 成本与失败
+
+使用 HTTP 和本地命令均需在网页确认或使用 `--allow-external`。单个响应体上限 32 MiB，整份原始响应累计 256 MiB。只有同步 HTTP 200 被映射为结果。连续三份失败、超时或空结果时，外部批次会暂停。没有自动付费重试。收到 202、连接中断、超时或用户强制终止时，服务端仍可能已受理或扣费。先从原始响应检查任务号，再根据供应商记录决定是否重新提交。已提交到本机的条目不会在恢复时重复。项目不读取账单，模型提供的 usage 仅供估算，实际金额以供方为准。

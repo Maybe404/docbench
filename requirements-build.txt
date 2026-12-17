@@ -1,0 +1,5 @@
+-r requirements.txt
+reportlab==4.4.9
+fonttools==4.69.1
+pyarrow==26.0.1
+pytest==9.2.0

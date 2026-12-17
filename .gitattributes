@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.pdf binary
+*.jpg binary
+*.png binary
+*.bin binary
+*.csv -text
+datasets/** -text
+runs/** -text
+examples/paired/** -text

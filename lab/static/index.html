@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="docbench" content="@@TOKEN@@" />
+    <title>DocBench · 文档解析评测</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#home"
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#12685d" />
+            <path
+              d="M8 7h8a9 9 0 0 1 0 18H8z"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.1"
+            />
+            <path d="M13 12h4a4 4 0 0 1 0 8h-4z" fill="#8ce1c8" /></svg
+          >DocBench</a
+        >
+        <nav>
+          <a href="#home">评测结果</a><a href="#sets">数据集</a
+          ><a href="#history">运行记录</a><a href="#rules">评分说明</a>
+        </nav>
+        <div class="right hint"><i class="dot"></i>本机运行</div>
+        <button id="upload">上传文件</button
+        ><button id="new" class="primary">＋ 新建评测</button>
+      </div>
+    </header>
+    <main id="main"><p>正在读取本地数据…</p></main>
+    <dialog id="modal"><div id="panel"></div></dialog>
+    <div id="toast" role="alert"></div>
+  </body>
+</html>

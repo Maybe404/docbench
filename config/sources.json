@@ -1,0 +1,1290 @@
+{
+  "sources/pubtab/val-00000-of-00001-2d685be412ba1e61.parquet": [
+    "https://huggingface.co/datasets/docling-project/PubTabNet_OTSL/resolve/c6b519724c09c81dc4797b742826681ebf5c7dde/data/val-00000-of-00001-2d685be412ba1e61.parquet",
+    "cfb5068112537e0f2bcee91a8df23d826e5f20c0032300f3057cd721f4cf8bd4"
+  ],
+  "sources/fin/test-00000-of-00002-7d6f82c6161b0377.parquet": [
+    "https://huggingface.co/datasets/docling-project/FinTabNet_OTSL/resolve/1fe37f0f9478b4c571c51c5c4d11e3ef357e75c4/data/test-00000-of-00002-7d6f82c6161b0377.parquet",
+    "fa4e457e3abe55eb6f41ea3b9ebb3bb2731e933f09d3dc28c9edbf882d79e734"
+  ],
+  "sources/fin/test-00001-of-00002-7104c7ad37a00357.parquet": [
+    "https://huggingface.co/datasets/docling-project/FinTabNet_OTSL/resolve/1fe37f0f9478b4c571c51c5c4d11e3ef357e75c4/data/test-00001-of-00002-7104c7ad37a00357.parquet",
+    "edcc356f75f8613cae806dea32d1ab7a1b95553ff81bcffa0d080e6ef9f94e41"
+  ],
+  "sources/xfund/zh.val.zip": [
+    "https://github.com/doc-analysis/XFUND/releases/download/v1.0/zh.val.zip",
+    "a30e6e5c274ea8236c9b00c46ab96d59829a5bcd08baee966fa433028b644456"
+  ],
+  "sources/xfund/zh.val.json": [
+    "https://github.com/doc-analysis/XFUND/releases/download/v1.0/zh.val.json",
+    "b11140881255916a16670ea5006295d0185b8376287aa4aa76ae4e1107f61e3d"
+  ],
+  "sources/fonts/MaShanZheng-Regular.ttf": [
+    "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+    "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb"
+  ],
+  "sources/fonts/mashanzheng-OFL.txt": [
+    "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/OFL.txt",
+    "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
+  ],
+  "sources/fonts/NotoSansSC.ttf": [
+    "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+    "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+  ],
+  "sources/fonts/notosanssc-OFL.txt": [
+    "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/OFL.txt",
+    "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+  ],
+  "sources/real5/OmniDocBench.json": [
+    "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/91fe284bbfacfa687959ae3eb00846ca852aa907/OmniDocBench.json",
+    "90a4cf4628321cf53191bd20e0109b5935032feedc8c6e502a3fa46a9181a51c"
+  ],
+  "sources/hand/test.parquet": [
+    "https://huggingface.co/datasets/Teklia/CASIA-HWDB2-line/resolve/2974a15ceab0657047a28d2a71b76bd7544d4663/data/test.parquet",
+    "5ebead0104bc49952468ac98a65f6852c7a27b13fbb2c0603e79ded73610d02a"
+  ],
+  "sources/hforms/hw-0001.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0001.jpg",
+    "ec4d365595b658404118f3a48978be557376657d8e1bf1fa62dbf3884bbf2c4a"
+  ],
+  "sources/hforms/hw-0002.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0002.jpg",
+    "87862f02b0cd3b1cb9ba76eb2d2ab077efa4bad3f8391a34a422c0c1d55df2d9"
+  ],
+  "sources/hforms/hw-0003.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0003.jpg",
+    "4ee16c8d633a9aeb770827deb4fb908a46b73bd5964125c73774efa39b067f24"
+  ],
+  "sources/hforms/hw-0004.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0004.jpg",
+    "ab4f98c2da79d11aeb83a9a6676411ead63be5adede6344ce10c41c04892d551"
+  ],
+  "sources/hforms/hw-0005.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0005.jpg",
+    "46a4bb32542f3ea0aa3baeb2ee95bff50e78bac64acb185bfdf989600aee2e9e"
+  ],
+  "sources/hforms/hw-0006.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0006.jpg",
+    "c1d1197add5a69ebfe16f12815e8f4af0e2e7fab9ccf33a2810355db34d049e1"
+  ],
+  "sources/hforms/hw-0007.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0007.jpg",
+    "1a982c1ec4636cb67ec83ed824253aed65a768e9a16c9c64301c5445e8e279b8"
+  ],
+  "sources/hforms/hw-0008.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0008.jpg",
+    "6a767087ccae42221cc9c8cb028b49bc560504bda69dc46d05e4dfbd2247f317"
+  ],
+  "sources/hforms/hw-0009.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0009.jpg",
+    "3681d12aa8711b86474ba116df0336ec2d1386987b964f053d778c73c5613ff0"
+  ],
+  "sources/hforms/hw-0010.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0010.jpg",
+    "b3acfdf65e425e010fec045cdcdd4191f589e966a72c2cdb31c7baf0bf8cb320"
+  ],
+  "sources/hforms/hw-0011.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0011.jpg",
+    "9d85a16a964dcc66c42f3794dad896c7f804c340553821251eeeca3d0735a759"
+  ],
+  "sources/hforms/hw-0012.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0012.jpg",
+    "f1d2b4e541b251c193ea1b2ce977ae7f2c79f5ba6305e119e1356c925dc08607"
+  ],
+  "sources/hforms/hw-0013.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0013.jpg",
+    "1f444c5892ed4e005bb4f465373cfab040956cb63a739135c3db40a75936978b"
+  ],
+  "sources/hforms/hw-0014.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0014.jpg",
+    "0b511895a63c26397a55f73b67ac11b271ffd3eaafc47356cac069d97c4af4c1"
+  ],
+  "sources/hforms/hw-0015.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0015.jpg",
+    "8de9559ca058054199527f05dccd41b552cacf2ea9e6ccb8c88496e58580fcc9"
+  ],
+  "sources/hforms/hw-0016.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0016.jpg",
+    "152e356a839bc98e94c9043150d91fbb0a2373fc1fcedf9706316baef204453a"
+  ],
+  "sources/hforms/hw-0017.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0017.jpg",
+    "baccd1dd2df910d60a92dd38187f751a370b1502c3d486d637c0f4e00743cf7b"
+  ],
+  "sources/hforms/hw-0018.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0018.jpg",
+    "663b350d59f749e9f5238d164db6de720b09b52087d3baaecb0a301668f6911f"
+  ],
+  "sources/hforms/hw-0019.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0019.jpg",
+    "75a687826e570ac713d6c113164195e8d30790a471ee69eed6cedd23ec983c89"
+  ],
+  "sources/hforms/hw-0020.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0020.jpg",
+    "a9412b4023e9bbcf6a307c84afbec427466e24da9e88e282c078008c85d69c15"
+  ],
+  "sources/hforms/hw-0021.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0021.jpg",
+    "f1372d83c144afbfe6e0f318388641b08f769f47d2230764604e81a746e8154e"
+  ],
+  "sources/hforms/hw-0022.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0022.jpg",
+    "ac69a8ae3118a2c3b3df7101eb0ea2feadf3e73d3e5205d92562c2f0d21ebae3"
+  ],
+  "sources/hforms/hw-0023.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0023.jpg",
+    "2e413aa7f093ff85fe943eda552fea14ef01264c3e758f56e93cda224269db7e"
+  ],
+  "sources/hforms/hw-0024.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0024.jpg",
+    "4fe2461aac2563218f02ee7d5d40b9c0ffc92577f355bddcb4c9425ac4b9db30"
+  ],
+  "sources/hforms/hw-0025.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0025.jpg",
+    "9ababd149cbccf5dcff0e974fab799aa9f048ced298cbc9d64045b324bc2a55e"
+  ],
+  "sources/hforms/hw-0026.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0026.jpg",
+    "5b098c6b07d9a259e3958290656c2d82f4c509f9dbd4743baba5e4adbe326306"
+  ],
+  "sources/hforms/hw-0027.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0027.jpg",
+    "81e216629e0a517cf3527a82fd9df6a87f1479aeffee3cbfa9359680e2579f85"
+  ],
+  "sources/hforms/hw-0028.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0028.jpg",
+    "8f5956d56c54a23d15e3338d310d4f14e0e3fa4844cf2c377eb47e2cbc0218d7"
+  ],
+  "sources/hforms/hw-0029.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0029.jpg",
+    "be4c9aa5cda5fb89cb7115ebfb89ac6db2e558f09cd948b3aba75afb0ec4f5cc"
+  ],
+  "sources/hforms/hw-0030.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0030.jpg",
+    "f927556acf6cddd6804f4f655101c52d3817d6bd319e79bbf078f0189941b9d2"
+  ],
+  "sources/hforms/hw-0031.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0031.jpg",
+    "23e76baf58bfde74b72c26efedfb9f6725d059198aedb4b6b5f1ae6008f5c710"
+  ],
+  "sources/hforms/hw-0032.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0032.jpg",
+    "c9c2acdacc8e49e72119a0a5dc5250519582c528d50d22a9928bb82a6cb61f41"
+  ],
+  "sources/hforms/hw-0033.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0033.jpg",
+    "b6a25c7056cefc805c09851e3f12ada744e437f46b53d10c23296211d5485f7d"
+  ],
+  "sources/hforms/hw-0034.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0034.jpg",
+    "a6d011ea8689320c3f614186f5823280619349a48d6696cf776a46ed20f5c6ea"
+  ],
+  "sources/hforms/hw-0035.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0035.jpg",
+    "96615577179a4bef6af3141af5b38b5bae33cbe1a223e7ec68cffb760c7f926d"
+  ],
+  "sources/hforms/hw-0036.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0036.jpg",
+    "f56e7ae2e7424cef1a2bf249300a3f1e11889299312141ae96ac3b7ed6a5b7f6"
+  ],
+  "sources/hforms/hw-0037.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0037.jpg",
+    "0be8c4d961c6cde5a1be05dd382ec2bd2b2a27e430e99c51f99dbec9c6ff0384"
+  ],
+  "sources/hforms/hw-0038.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0038.jpg",
+    "7d8cd2697ee1c18d678c2b105c7c9d5c2729f761741598fa9647e026b58ef3bb"
+  ],
+  "sources/hforms/hw-0039.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0039.jpg",
+    "fba26eca43cf514b14084e9c3b8626240b19981a73cea57a5024da814defc7db"
+  ],
+  "sources/hforms/hw-0040.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0040.jpg",
+    "2d28f6a0eca0be86b9814fbe83f9711d036af07144416fee31d2fafea9ae5bd1"
+  ],
+  "sources/hforms/hw-0041.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0041.jpg",
+    "94cd94a23b3f9cca33ac1c5dc0909c7a9865573d35652c477a5b5796f2b414bb"
+  ],
+  "sources/hforms/hw-0042.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0042.jpg",
+    "8de6840d549ac96c1d26c67e898dc7abe73e8eee81ee870ffc7a7c233c1c0f59"
+  ],
+  "sources/hforms/hw-0043.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0043.jpg",
+    "3bbd76a4c129b112ad18574603c439d5d38c7a3ed43aac9dbf74bf0a7ed10138"
+  ],
+  "sources/hforms/hw-0044.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0044.jpg",
+    "79c4e8b7ecab411c5f73c0df2054f0960ef71232efe219da96a98a4f5e4b14b8"
+  ],
+  "sources/hforms/hw-0045.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0045.jpg",
+    "14c10c5b1791ed364db8a071ea3f3c9cdaaeb3bd63b348052ca662ca3714a1ab"
+  ],
+  "sources/hforms/hw-0046.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0046.jpg",
+    "33c5266f37ff3e9377e0b9f7bb23cd5d46880bfc9a6b895f1b9c014c53a02b81"
+  ],
+  "sources/hforms/hw-0047.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0047.jpg",
+    "848a34896206934413ab51f3ea31000053db8310f18e48b2ca002e007cc40a2b"
+  ],
+  "sources/hforms/hw-0048.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0048.jpg",
+    "aed963babd8fe1638792cda550dabce8d5ddc76369e1692a8efd503cc18e365d"
+  ],
+  "sources/hforms/hw-0049.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0049.jpg",
+    "6017fd22f79f1e816bb916579cbe307f913b57f1d144411f31cebf350dc7c0a7"
+  ],
+  "sources/hforms/hw-0050.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0050.jpg",
+    "67ff32c3c0ce8fd0a50f8427b142a826938c5eeddbcf132623dc256b72a54d74"
+  ],
+  "sources/hforms/hw-0051.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0051.jpg",
+    "65982ffcb4798d8649c50561bcdf48bf508db5de7aa1fbc1ac10dea7743d2175"
+  ],
+  "sources/hforms/hw-0052.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0052.jpg",
+    "eb22cad214f36ddf2656159dcc6bb8f1d39d24b8dd00ec6c110ebae26c074e34"
+  ],
+  "sources/hforms/hw-0053.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0053.jpg",
+    "0494e2b92807daa9bf190073ad9db8afe92ddd5d756adbd1ef757d0feb88ce4f"
+  ],
+  "sources/hforms/hw-0054.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0054.jpg",
+    "524f4f256d0f1e76b161ee956889f799b76a3c53a43b46ad4515aeca099f8f1d"
+  ],
+  "sources/hforms/hw-0055.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0055.jpg",
+    "3995747e4d36f9f826c1eca9fec6b7fac27de36ccd99212727f68a8891356139"
+  ],
+  "sources/hforms/hw-0056.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0056.jpg",
+    "d7883e77b3984cc07025f51669f2e9504e224152313152177e58c8b8dee29248"
+  ],
+  "sources/hforms/hw-0057.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0057.jpg",
+    "0bef1e312242688308919a6e6dc9311e87ba0d3c1909e2201a1421191a07d2c7"
+  ],
+  "sources/hforms/hw-0058.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0058.jpg",
+    "2f85ac60f98959f4d9c17831fbf782daab1f9db35d560dc6ad64c7b694576de0"
+  ],
+  "sources/hforms/hw-0059.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0059.jpg",
+    "f79883001a401c5338fdd234bdba77d099c23765d2bf469112647096a3349cac"
+  ],
+  "sources/hforms/hw-0060.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0060.jpg",
+    "1d4bc01c4efbb348342cd6afee58abf5dfa5e80f4fdd33973878804aeb065924"
+  ],
+  "sources/hforms/hw-0061.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0061.jpg",
+    "9b21e9b0d2172775a5663204c77ab933190d1faf12ba98828b220cce504e2a34"
+  ],
+  "sources/hforms/hw-0062.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0062.jpg",
+    "555eab765bbb90d92aec3ee87bb5f20411da1836b27a8f2867d07f738c76234d"
+  ],
+  "sources/hforms/hw-0063.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0063.jpg",
+    "910102131f9eec94b51d8768989b033d6ccf3942a0c65536cc4ddbb8de198677"
+  ],
+  "sources/hforms/hw-0064.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0064.jpg",
+    "abd884d9d8c851f487833b90a6da8c2a5fbc79c18fbd0c817add716af2004109"
+  ],
+  "sources/hforms/hw-0065.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0065.jpg",
+    "1a26ca47a3f3bd75a26711f1c81770892159a2b38874540085b90b998dd0610c"
+  ],
+  "sources/hforms/hw-0066.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0066.jpg",
+    "15b4564fcced8122edc8c7980e424a66540bedf3b44aa412a195c4a0832c9094"
+  ],
+  "sources/hforms/hw-0067.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0067.jpg",
+    "0a26eaadaefd7df08ae775f18ff10722008c00b197a0a1dc16e0970c7645b265"
+  ],
+  "sources/hforms/hw-0068.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0068.jpg",
+    "c9c5f951889ae6fb0d3f1547f5436eeb1995b2dfdd2e7669c7edc82727616197"
+  ],
+  "sources/hforms/hw-0069.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0069.jpg",
+    "9d9ca282f5d27b18998ef7f7f2173557a8192703cd3c406ba07a353bf2564da8"
+  ],
+  "sources/hforms/hw-0070.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0070.jpg",
+    "69a0a742c262c3307b357925aa7d6cc92d3e4f1c615eeaa0f302e4835df59d03"
+  ],
+  "sources/hforms/hw-0071.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0071.jpg",
+    "f95979f258653d3faf7510187a3cf46e04b2f4bf8fba849269ef665545c07f9b"
+  ],
+  "sources/hforms/hw-0072.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0072.jpg",
+    "2193815e0aece007dc65268e05ecc1dc7c82840be1d484e30f22a4abee82dc5c"
+  ],
+  "sources/hforms/hw-0073.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0073.jpg",
+    "315ac4ac8452b4bbf84629f04b4ec183a7ac107c11065ebc96d37fbf86916b72"
+  ],
+  "sources/hforms/hw-0074.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0074.jpg",
+    "f75ec71de505b4342e76e480115b9cdd1fda3f74566ef7b06fe5fc951ec3e7eb"
+  ],
+  "sources/hforms/hw-0075.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0075.jpg",
+    "c1463bb23686558fbf9b843830681ae386099cf80c96521f1a9af1196c552de0"
+  ],
+  "sources/hforms/hw-0076.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0076.jpg",
+    "ba9a042f7d89e0c8806a55554f7933caf18562df5ca6a3dbbf0ed659c4e03298"
+  ],
+  "sources/hforms/hw-0077.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0077.jpg",
+    "cc4d70c220789753bc2b5d12b08a0715c3decec6dd9dc6846e7d0ce8d8ff050b"
+  ],
+  "sources/hforms/hw-0078.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0078.jpg",
+    "2e9123f4c256cecdb96214cdcb9327f77a53a295e20eb1105494c61a25838a95"
+  ],
+  "sources/hforms/hw-0079.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0079.jpg",
+    "1cf0e4f74f2ddf27c9b5f181d3c8c5ed9e8bfa798e1b47957460b5106831a62e"
+  ],
+  "sources/hforms/hw-0080.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0080.jpg",
+    "bcc057441d21497216bc521bb4c547608f5604f3486520c5504c0411e1927c43"
+  ],
+  "sources/hforms/hw-0081.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0081.jpg",
+    "2a056444ee6689e5df11029e5ca0b8636deb5f02f34c6c4604c3329522b8d6cd"
+  ],
+  "sources/hforms/hw-0082.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0082.jpg",
+    "52e254fcb28911d9acb4bc707716e0fd61664646e252ed28313eb1d9812a4ffb"
+  ],
+  "sources/hforms/hw-0083.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0083.jpg",
+    "359d32bef91d96b9640b79a92c35f62894bd435d0068188fd9e74416fab890e0"
+  ],
+  "sources/hforms/hw-0084.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0084.jpg",
+    "e8997bfe741640100e359520a6c9525e91337938b72ad64e00757a63787a1323"
+  ],
+  "sources/hforms/hw-0085.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0085.jpg",
+    "f154f9c111999adf2051ab156789554028605cc31493c3f69fde57d9c02eb489"
+  ],
+  "sources/hforms/hw-0086.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0086.jpg",
+    "ebaeb0ad83cab9d41b3239f40f74fc503a5d1bdbfd9caf2a518ea70069446605"
+  ],
+  "sources/hforms/hw-0087.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0087.jpg",
+    "1a00d135f769914d137090b99d734b1652583249bd36888d3ce96839c193df68"
+  ],
+  "sources/hforms/hw-0088.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0088.jpg",
+    "0dfadd1340bd41457397947fa7a8cb927b1769a175966f918e5579dda06092e1"
+  ],
+  "sources/hforms/hw-0089.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0089.jpg",
+    "4252479e4c7c5b723547b4d47bf32d46bb3f2560f5ee969ebf4157da0ca75d26"
+  ],
+  "sources/hforms/hw-0090.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0090.jpg",
+    "7e04c479afbca7a2a07e86ca7d5925ad83f467ee55d45ee20ab3b880d7ee08a3"
+  ],
+  "sources/hforms/hw-0091.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0091.jpg",
+    "ed81c1b38b22d1bb6fd79ffa515ac7a637827cfa3d66183eefa331af54606943"
+  ],
+  "sources/hforms/hw-0092.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0092.jpg",
+    "f8d2c195dae585c884de16ba245664d883c42a438bfff5502444c43145ebf2da"
+  ],
+  "sources/hforms/hw-0093.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0093.jpg",
+    "6ede37230bf825fadf1f68ef67bc1093bf5b24492d072043b47aef680fd91a8a"
+  ],
+  "sources/hforms/hw-0094.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0094.jpg",
+    "2b7571d6f6e6c931dda6b771f023071fc9d45a09233dcdf99e2938a3050313a8"
+  ],
+  "sources/hforms/hw-0095.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0095.jpg",
+    "1f82e4adb5c2532dbf4e19fcd57b540d8b3a3b6580ef5c195bf019307c0d1517"
+  ],
+  "sources/hforms/hw-0096.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0096.jpg",
+    "48c4ca91f22c28387c7c827bbb7ed6632ec9fb6f92ab9b02a050d2af50cfe14e"
+  ],
+  "sources/hforms/hw-0097.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0097.jpg",
+    "14e55d9d97031e64e7432fc824a539df341b4357e260c2d9e6c737533e7747e2"
+  ],
+  "sources/hforms/hw-0098.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0098.jpg",
+    "38ba0728da40a55b466dc1399b43cd4cebd087d9e08d94b74be4e2f3548fac46"
+  ],
+  "sources/hforms/hw-0099.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0099.jpg",
+    "51166042d3326007905dbb0a2b0eef75ead1847d2e3c2d0c8904e0c01661c85c"
+  ],
+  "sources/hforms/hw-0100.jpg": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/hw-0100.jpg",
+    "19aa0fdb00eea78154cbeccf4402a9f4bff8589f68abb10c8bfcc00e46570dbf"
+  ],
+  "sources/hforms/metadata.jsonl": [
+    "https://huggingface.co/datasets/hyperbots-inc/synthetic-handwritten-forms/resolve/c5a0b0c4bed69d6ab0feaed9b82457e55c4acf3c/data/test/metadata.jsonl",
+    "4410f96bc549f1a5231461f5209ad577113216650a52dd62a6221cfa2653bcff"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/yanbaopptmerge_yanbaoPPT_1695.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/yanbaopptmerge_yanbaoPPT_1695.jpg",
+    "d9764ca59fa0a1e3955709f26bdb1123d1d5422ea0e36fd7391b0bd87d33e13b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/yanbaopptmerge_yanbaoPPT_1695.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/yanbaopptmerge_yanbaoPPT_1695.jpg",
+    "19e9e2ccc6284e5c82a4a0e08f5de3bf5fb4e4480809998d89d1ae6d6eaba2d6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_yanbaoPPT_1695.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_yanbaoPPT_1695.jpg",
+    "7f44f50e49aa468d5ebe79cc1fb9d1b288605e57e286cd484a46bfc2cffb0313"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/yanbaopptmerge_yanbaoPPT_1695.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/yanbaopptmerge_yanbaoPPT_1695.jpg",
+    "6b55b86648c14b9c4624648c74d9a287d1317692f34fb5aa5911e30622197f49"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/yanbaopptmerge_yanbaoPPT_1695.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/yanbaopptmerge_yanbaoPPT_1695.jpg",
+    "a34a21cf63e5cf14947777422ec03ea7bd06f36e4927d019b4d25453410d4c6a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png",
+    "afc2974065b94057fbae2f3dde8c1cf80feeb1e4f7502047193cc227b4255f56"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png",
+    "a40d3e9208fbcb435f33e51c74feb27604cbc57aa7eb27ec291ccc6d6eb56ac3"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png",
+    "8c8d84bf682e6a345237c934267be22ab4ab0c2d2517fbe50d5d9b3ba6c7ac29"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png",
+    "4420f387e33bbf3022acc3143a6099550457fb467eb163f70b2c675b80489d5f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_014.png",
+    "c3bc1825b80a8c93ca4e544158d4f8d17b355b1b53e48c1adfd1d3a775d45460"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/yanbaopptmerge_yanbaoPPT_935.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/yanbaopptmerge_yanbaoPPT_935.jpg",
+    "fc0f3189f3b9505870d750bec47194ea36047714c212c7745cb9dfefacc049ac"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/yanbaopptmerge_yanbaoPPT_935.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/yanbaopptmerge_yanbaoPPT_935.jpg",
+    "a9917df4ff2835d33afdc0fce38dbdbbe8ef631a6f22f7b8d9d682a962a9574e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_yanbaoPPT_935.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_yanbaoPPT_935.jpg",
+    "91b2e3550c456136c83c4a13cfbcedcd673dec6458569dc52f379bae7c9f000c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/yanbaopptmerge_yanbaoPPT_935.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/yanbaopptmerge_yanbaoPPT_935.jpg",
+    "0bdce380c9d41690c12938f5e1fa77110705e0e1088f60f3ee2787d25e69c581"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/yanbaopptmerge_yanbaoPPT_935.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/yanbaopptmerge_yanbaoPPT_935.jpg",
+    "b1cce10e7d0047d809fd90d7e70d1d5849e72a0e06c6bffd5bb2fa525798504e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/PPT_BaharMartonosi_page_002.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/PPT_BaharMartonosi_page_002.png",
+    "a8c32821c7ce122d2a7e3aae71e49d274742e246afd6a51ae04ce45ba4ab4b97"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/PPT_BaharMartonosi_page_002.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/PPT_BaharMartonosi_page_002.png",
+    "7dcdcd387ee67aa4a856f1dab426283839b5f8180c7afc7ab0f78f97a9316bff"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/PPT_BaharMartonosi_page_002.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/PPT_BaharMartonosi_page_002.png",
+    "d24f7fea8a7559f3531d1e9bf68c947dbca261408831e4e94fd2075708040377"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/PPT_BaharMartonosi_page_002.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/PPT_BaharMartonosi_page_002.png",
+    "42dd260a7758da50e2b2275c130972fa546b654f67af1a719ef52205f7095956"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/PPT_BaharMartonosi_page_002.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/PPT_BaharMartonosi_page_002.png",
+    "278ddd2c771ddc9912315de0fd905a1e6c58aa58817e00aed4b86229747fd9ba"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/scihub_jgh.13044.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/scihub_jgh.13044.pdf_2.jpg",
+    "df0246f963938e58726f5e0fa2afcc56cc7fb33e7fbaaedf492757f63dcf66d2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/scihub_jgh.13044.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/scihub_jgh.13044.pdf_2.jpg",
+    "2fa678248b4d0e9afab2d89dd4a4c111ec8b78cd5b158c3094cdc1ffabbb9934"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/scihub_jgh.13044.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/scihub_jgh.13044.pdf_2.jpg",
+    "c2cd171506fe1168ede8b5548fa1dcc7849ea8ffcd3e0b8954791f24e705a0b6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/scihub_jgh.13044.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/scihub_jgh.13044.pdf_2.jpg",
+    "3df009b6597f81d29b4ee8a8bbdc6b6e8968ff0205fab9f684b6fb794ffef88d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/scihub_jgh.13044.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/scihub_jgh.13044.pdf_2.jpg",
+    "4e9f5a279f2875a647d56404dd76faf947ab7a9b5f46e4898fb830af5fa3ee52"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/scihub_s00586-010-1656-7.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/scihub_s00586-010-1656-7.pdf_3.jpg",
+    "2034e44fded7f2e8645bfbed4ca021d3c5c88ccbaddb7fd79989dd76bedd3807"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/scihub_s00586-010-1656-7.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/scihub_s00586-010-1656-7.pdf_3.jpg",
+    "419d8b7131823c9478cf9a9465554e65aaf5996d8aa29434ff6863daa5bbffa9"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/scihub_s00586-010-1656-7.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/scihub_s00586-010-1656-7.pdf_3.jpg",
+    "43a1c7ef382ccdebb8e68f2e7a3e1cdfd346bdcf86973f1b472836709b74face"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/scihub_s00586-010-1656-7.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/scihub_s00586-010-1656-7.pdf_3.jpg",
+    "71aefcd8d821a1b2a9d1bb91646a6aa8a5f4799f68e13c3442af51495ca8e405"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/scihub_s00586-010-1656-7.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/scihub_s00586-010-1656-7.pdf_3.jpg",
+    "e3b0fb6ef0045ace4ef73d9c15349f037663df25d8ef935fe20094161a039bec"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg",
+    "2b7c3c312f904d6d0271e78f2032b322d2a98a2dbea141266873d07229199e62"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg",
+    "8429be8afe5ed94d01df8efa122dd1702860021229d7175fd645e6dc5a6bfb8b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg",
+    "72ddeb967c3d5e586eb7db3fcba59944bc5e7181181485b9ea37f672e02e52b8"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg",
+    "50dcc0e0583bb7ab43cc062db3c78b768db4e9aaf760571dfd10808d6fedf37d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/docstructbench_llm-raw-scihub-o.O-j.ab.2007.10.021.pdf_3.jpg",
+    "ab54bf0427ca021be03ce70422b5b18230ed74d4c5ecf014823cee3d5c494a60"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+    "8207777583de208406c66288a5f89e76d3cf398a19cf89a72250c91fb5b901a8"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+    "ef26f0fc5e535f00898dab75c09c6b68beac2ed38de71905090811472695c47d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+    "620ec94547b25dfcf60e38fa13014555b017cd16fe50fef5c1657486f1ed521a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+    "23d4790c804fc8b973f0a04dd14772205b342fc174d5f4db89e36d4bc14c48a4"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+    "f60911f4f3d14fe5d5d750ffa9cdf88f5c377aea1dcc0dd07509ff4d641a4048"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg",
+    "edf6efd352808472567f5145ffc4a8595e151a82674e3804fab7e638468d061f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg",
+    "bebcf94275bffa34d3720d511b8408b512acada818e65ac4d2a2f89e5833bfce"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg",
+    "943743cd1b0761d1aa5dcc827b52e746d35f708e556175ad213301ce548b7885"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg",
+    "6355f5229ada90a5cd8159033752197965217515277310e58108a5d93a789ae0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/docstructbench_dianzishu_zhongwenzaixian-o.O-61521384.pdf_750.jpg",
+    "1b53fb11281d277964c5c5dc5e0ad60005c7413119509eebaddc83487eaee4df"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg",
+    "6c1fb2b69b063986174243f6c6d38b9f2ff968554b48cfce5fabbdd48bf636f0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg",
+    "86a81d7713ccd2beb4c7b7b2ae9c4bd2bfc137e79c6e3760498a93bcd5b881b7"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg",
+    "5cffbb889f4c6bb03e2a2d4b0b0683c38a22285c204c2c753570a5fa64153190"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg",
+    "c0df2516b07772a8009856a077a517cc9768611b2ba5952490ea1db9a9d64acf"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/yanbaopptmerge_d346b889f1d85c61950a71d4b0ac2752.pdf_89.jpg",
+    "2b10e26751baa6034f90ec38de2e18789e22cdd12323bfa311b20b4f82ee57a9"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+    "a8632497d2a4e81df3f336ec50c50f23630f06005b4f1a177cad59e6db1d2559"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+    "e79f9ebd5323cf527486bbd4fd4f0ec8b854dbe49b09baed071e307a3a24f07f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+    "e62ec144bfb186e3d40a04e8059eefd6dc56324310f71b1a77d94cedc9aaa334"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+    "c1361e332458f0393bffadec74976d208c190e14dcc7172869532541c06457f9"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+    "c926d7428ff1ef7b4d0ee1bfc20318b37cfcdc9ab353b39bcfd249da7ee1cb19"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/book_en_%E5%9B%BD%E5%A4%96%E6%95%B0%E5%AD%A6%E6%95%99%E6%9D%90-%E9%9D%9E%E6%95%B0%E5%AD%A6%E4%B8%93%E4%B8%9A%E6%95%99%E6%9D%90-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-Gilbert%20Strang%E2%80%94Linear%20Algebra%20and%20Its%20Applications%204e_0017.png",
+    "7d81ac9eae5f456c4720eb93d789f390779ae876efa753d18b51b296a3928fe6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/book_en_%E5%9B%BD%E5%A4%96%E6%95%B0%E5%AD%A6%E6%95%99%E6%9D%90-%E9%9D%9E%E6%95%B0%E5%AD%A6%E4%B8%93%E4%B8%9A%E6%95%99%E6%9D%90-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-Gilbert%20Strang%E2%80%94Linear%20Algebra%20and%20Its%20Applications%204e_0017.png",
+    "48702cb1f9dc3ad1a89bd382543e7ac984c2d67203e45e262ef51b56830d18de"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/book_en_%E5%9B%BD%E5%A4%96%E6%95%B0%E5%AD%A6%E6%95%99%E6%9D%90-%E9%9D%9E%E6%95%B0%E5%AD%A6%E4%B8%93%E4%B8%9A%E6%95%99%E6%9D%90-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-Gilbert%20Strang%E2%80%94Linear%20Algebra%20and%20Its%20Applications%204e_0017.png",
+    "e93acc9e0211f41ea2b792db33d449838047899e18af006e60e2180d9bbd79a7"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/book_en_%E5%9B%BD%E5%A4%96%E6%95%B0%E5%AD%A6%E6%95%99%E6%9D%90-%E9%9D%9E%E6%95%B0%E5%AD%A6%E4%B8%93%E4%B8%9A%E6%95%99%E6%9D%90-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-Gilbert%20Strang%E2%80%94Linear%20Algebra%20and%20Its%20Applications%204e_0017.png",
+    "a9caae85add2d494d6d17602f3f00b97a7b524b006cf3bb63e79ff3a0e36ca00"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/book_en_%E5%9B%BD%E5%A4%96%E6%95%B0%E5%AD%A6%E6%95%99%E6%9D%90-%E9%9D%9E%E6%95%B0%E5%AD%A6%E4%B8%93%E4%B8%9A%E6%95%99%E6%9D%90-%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0-Gilbert%20Strang%E2%80%94Linear%20Algebra%20and%20Its%20Applications%204e_0017.png",
+    "9f2f443a6da1389ef9b97039987b494d97c0ad2643d6c3e799598e71a7cfaf87"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/jiaocaineedrop_jiaocai_needrop_en_439.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/jiaocaineedrop_jiaocai_needrop_en_439.jpg",
+    "e6c09c39621d17de97c5403fb2cac1f61d18d43df3b97b93ad0a9e1ded961a7b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/jiaocaineedrop_jiaocai_needrop_en_439.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/jiaocaineedrop_jiaocai_needrop_en_439.jpg",
+    "e8d4ed2b83fa6307ac944058474b7c06350bc86fd9b7636635e86c04a3731c2d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_jiaocai_needrop_en_439.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_jiaocai_needrop_en_439.jpg",
+    "f91e87d21ea852d873c19c16174cdad5c2975bb5887b3f46f78d5bce2087c471"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/jiaocaineedrop_jiaocai_needrop_en_439.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/jiaocaineedrop_jiaocai_needrop_en_439.jpg",
+    "628c80d6620492ad26cd4d4b058f305a4856fd3e3ce28a30ce8fd8a193f4cc9c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/jiaocaineedrop_jiaocai_needrop_en_439.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/jiaocaineedrop_jiaocai_needrop_en_439.jpg",
+    "ef61fc5962fb4b32acd1efbbdea8498b05821436dba4d9a1d6b4c94a7e7c5eb5"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语下册_课本_人教新起点英语5B电子课本_page_011.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_13.%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD%EF%BC%884-5%E5%B9%B4%E7%BA%A7%EF%BC%89_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E4%BA%94%E5%B9%B4%E7%BA%A7%E8%8B%B1%E8%AF%AD%E4%B8%8B%E5%86%8C_%E8%AF%BE%E6%9C%AC_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD5B%E7%94%B5%E5%AD%90%E8%AF%BE%E6%9C%AC_page_011.png",
+    "62f1c564c28627fe38bed9b43709fc39919eeb8e38e9934249c6c92eceee0959"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语下册_课本_人教新起点英语5B电子课本_page_011.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_13.%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD%EF%BC%884-5%E5%B9%B4%E7%BA%A7%EF%BC%89_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E4%BA%94%E5%B9%B4%E7%BA%A7%E8%8B%B1%E8%AF%AD%E4%B8%8B%E5%86%8C_%E8%AF%BE%E6%9C%AC_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD5B%E7%94%B5%E5%AD%90%E8%AF%BE%E6%9C%AC_page_011.png",
+    "27a7915cc790a57bc9938d70e21cf601f8d295de1851e3eee7bfae1d3a29cfaf"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语下册_课本_人教新起点英语5B电子课本_page_011.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_13.%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD%EF%BC%884-5%E5%B9%B4%E7%BA%A7%EF%BC%89_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E4%BA%94%E5%B9%B4%E7%BA%A7%E8%8B%B1%E8%AF%AD%E4%B8%8B%E5%86%8C_%E8%AF%BE%E6%9C%AC_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD5B%E7%94%B5%E5%AD%90%E8%AF%BE%E6%9C%AC_page_011.png",
+    "fe018c94f149dd91481682e9c8a50244ff29661b43940717647391a4421c7f87"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语下册_课本_人教新起点英语5B电子课本_page_011.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_13.%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD%EF%BC%884-5%E5%B9%B4%E7%BA%A7%EF%BC%89_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E4%BA%94%E5%B9%B4%E7%BA%A7%E8%8B%B1%E8%AF%AD%E4%B8%8B%E5%86%8C_%E8%AF%BE%E6%9C%AC_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD5B%E7%94%B5%E5%AD%90%E8%AF%BE%E6%9C%AC_page_011.png",
+    "6e3978a0cf0b9760c1550493c9b8a99ee538d2cf15779e612a1fa0410d641598"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语下册_课本_人教新起点英语5B电子课本_page_011.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_13.%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD%EF%BC%884-5%E5%B9%B4%E7%BA%A7%EF%BC%89_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E4%BA%94%E5%B9%B4%E7%BA%A7%E8%8B%B1%E8%AF%AD%E4%B8%8B%E5%86%8C_%E8%AF%BE%E6%9C%AC_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD5B%E7%94%B5%E5%AD%90%E8%AF%BE%E6%9C%AC_page_011.png",
+    "d0c0c5757bf44d94e7d8999286925f833f0f3d6d881f060b57e7a6a466fa8c4e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/jiaocaineedrop_jiaocai_needrop_en_3428.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/jiaocaineedrop_jiaocai_needrop_en_3428.jpg",
+    "64ad169d7ce1d6f906bfe882ab9ed2bc6b7d7c620fea651803f233840ded8927"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/jiaocaineedrop_jiaocai_needrop_en_3428.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/jiaocaineedrop_jiaocai_needrop_en_3428.jpg",
+    "ec7b8bf44e6cf3e9fb50214303fc2ff2fe96f39c15a9f2ea7738f8fde56e873d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_jiaocai_needrop_en_3428.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_jiaocai_needrop_en_3428.jpg",
+    "94204bd62fdc73553d234c5c61cc102e40b0781c6250bf39b56a0b7f2a5365f2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/jiaocaineedrop_jiaocai_needrop_en_3428.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/jiaocaineedrop_jiaocai_needrop_en_3428.jpg",
+    "60e94d52f65491045f5ac474dbb4f108cebcf220213e6ba4a22640e3784b6a7a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/jiaocaineedrop_jiaocai_needrop_en_3428.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/jiaocaineedrop_jiaocai_needrop_en_3428.jpg",
+    "16cfb06ba1d5fc66cef1c68713ce6e3b3231568613c60c932933cd31b53a021e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4%E4%B9%8B%E8%BD%BB%E6%9D%BE%E6%90%9E%E5%AE%9AKET%E5%86%99%E4%BD%9C25%E5%88%86%20%E3%80%9010%E8%AE%B2%20%E8%A4%9A%E8%BF%9E%E4%B8%80%E3%80%91_%E7%AC%AC05%E8%AE%B2%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_page_001.png",
+    "e75025fbe894690c1b92e46dfeab8cd34abe11be0a3cfb28c6c088ea41f2222b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4%E4%B9%8B%E8%BD%BB%E6%9D%BE%E6%90%9E%E5%AE%9AKET%E5%86%99%E4%BD%9C25%E5%88%86%20%E3%80%9010%E8%AE%B2%20%E8%A4%9A%E8%BF%9E%E4%B8%80%E3%80%91_%E7%AC%AC05%E8%AE%B2%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_page_001.png",
+    "d0abc34b40540641df426324aeca53bcafc65456935197738042e35f69863ac0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4%E4%B9%8B%E8%BD%BB%E6%9D%BE%E6%90%9E%E5%AE%9AKET%E5%86%99%E4%BD%9C25%E5%88%86%20%E3%80%9010%E8%AE%B2%20%E8%A4%9A%E8%BF%9E%E4%B8%80%E3%80%91_%E7%AC%AC05%E8%AE%B2%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_page_001.png",
+    "b5ce5b1e483851965cd99381c0a4d5743d3f147ca5135e0c0344601b2c0551da"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4%E4%B9%8B%E8%BD%BB%E6%9D%BE%E6%90%9E%E5%AE%9AKET%E5%86%99%E4%BD%9C25%E5%88%86%20%E3%80%9010%E8%AE%B2%20%E8%A4%9A%E8%BF%9E%E4%B8%80%E3%80%91_%E7%AC%AC05%E8%AE%B2%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_page_001.png",
+    "55573668b9a928d28cf632696ee7d11d6173f25304a86f45fe013c47bc9ea1e7"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4_KET%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E9%80%90%E9%A1%B9%E7%AA%81%E7%A0%B4%E4%B9%8B%E8%BD%BB%E6%9D%BE%E6%90%9E%E5%AE%9AKET%E5%86%99%E4%BD%9C25%E5%88%86%20%E3%80%9010%E8%AE%B2%20%E8%A4%9A%E8%BF%9E%E4%B8%80%E3%80%91_%E7%AC%AC05%E8%AE%B2%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_%E7%AC%AC%E4%BA%94%E8%AF%BE%E5%86%99%E4%BD%9CPart7%E8%AF%A6%E8%A7%A3_page_001.png",
+    "388a1f9c17ce6c1c01c80e3dec473b4a874f0658af415dc8f0c04c13c564dd6d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/jiaocaineedrop_33137159.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/jiaocaineedrop_33137159.pdf_3.jpg",
+    "f5f67d8b979e4108fd37a204ca4c3590a79a89f800ea1e42ae4ef895cec0a456"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/jiaocaineedrop_33137159.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/jiaocaineedrop_33137159.pdf_3.jpg",
+    "7921a5c2b7fda55bf785198b3dfdfb5e01434b2fe0dcef54f97d1db4aa67bcf1"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_33137159.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_33137159.pdf_3.jpg",
+    "72b17ce09823871e13ae7e247ed4d14692b78e9282b0c40babeada03a88695d8"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/jiaocaineedrop_33137159.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/jiaocaineedrop_33137159.pdf_3.jpg",
+    "cd1a504b4705156f141183890fb2b71a74a428304385fea846ea3d454d43e07d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/jiaocaineedrop_33137159.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/jiaocaineedrop_33137159.pdf_3.jpg",
+    "ad89a6df31e7ef06bb90fd1e8a8fe3de6b50bef733368e9ec041389af0b18049"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/docstructbench_llm-raw-the-eye-o.O-Character%20Sheet%20-%20Form%20Fillable.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/docstructbench_llm-raw-the-eye-o.O-Character%2520Sheet%2520-%2520Form%2520Fillable.pdf_2.jpg",
+    "6361c6478459bb6353de59efceb396f5bcecdaccb08a2344f57220b7dcf32598"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/docstructbench_llm-raw-the-eye-o.O-Character%20Sheet%20-%20Form%20Fillable.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/docstructbench_llm-raw-the-eye-o.O-Character%2520Sheet%2520-%2520Form%2520Fillable.pdf_2.jpg",
+    "abdf99293154bb70e8ca4c4e70095d7823d2b08a34f5d91b86f33a380017543c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/docstructbench_llm-raw-the-eye-o.O-Character%20Sheet%20-%20Form%20Fillable.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/docstructbench_llm-raw-the-eye-o.O-Character%2520Sheet%2520-%2520Form%2520Fillable.pdf_2.jpg",
+    "c0c65c895d706f7bc489c302eeb6d6bf111f5a6bc8931956df0385ecb752d0b1"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/docstructbench_llm-raw-the-eye-o.O-Character%20Sheet%20-%20Form%20Fillable.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/docstructbench_llm-raw-the-eye-o.O-Character%2520Sheet%2520-%2520Form%2520Fillable.pdf_2.jpg",
+    "cba32caf4d85e09e668b3336403661de0d63696200a66305611398f2f503864b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/docstructbench_llm-raw-the-eye-o.O-Character%20Sheet%20-%20Form%20Fillable.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/docstructbench_llm-raw-the-eye-o.O-Character%2520Sheet%2520-%2520Form%2520Fillable.pdf_2.jpg",
+    "b37a6c93bf6868cb0cdc6c84a5af74912ec10fd633122ed7088eb47724864e07"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/jiaocaineedrop_jiaocai_needrop_en_620.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/jiaocaineedrop_jiaocai_needrop_en_620.jpg",
+    "94c949fbd2852f720da2ed8659b27475c21f6b729e4139144c55116a88e83406"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/jiaocaineedrop_jiaocai_needrop_en_620.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/jiaocaineedrop_jiaocai_needrop_en_620.jpg",
+    "f0999efeb33ac87fb7ae4f82a2da074aef6a14ac541aa058630f48d5ea739b14"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_jiaocai_needrop_en_620.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/jiaocaineedrop_jiaocai_needrop_en_620.jpg",
+    "84734ca6beb186609bdeec901189db91b9ffce8c6c5435d7cc4f46a891acc5fe"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/jiaocaineedrop_jiaocai_needrop_en_620.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/jiaocaineedrop_jiaocai_needrop_en_620.jpg",
+    "0ba33be94e6d6f5915dd171f03c5efc051c89095e8d3731676d31ce05c3c6490"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/jiaocaineedrop_jiaocai_needrop_en_620.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/jiaocaineedrop_jiaocai_needrop_en_620.jpg",
+    "afd6d17c73afec924387f18fd7572bf48937915e8a64c45735551d5fe63321ca"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png",
+    "299c61f7c9bd4700cebccd4ba274f9f443cf3d8f9aec5f31f6217bc57d6db734"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png",
+    "5df6227f6c145c90435a6472d6cda5bd0bad57042527fee6261aa33b983c371c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png",
+    "1c32f54735e932f0c5b3cd45a5ff818b153a499d6b506256893452699fbedcf1"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png",
+    "6f6f69125d89c709b26e782f9a97c361227affc90f81d5203b50b6d33cbefad6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png",
+    "12b7765adc20ec129a87352f355d6eda4bf5a5fc836fa5d866a34ec1cb62d9db"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg",
+    "bc2f1415f96fa43021a0d8747e3b9537fc42113fb68a05a1c811f583209f90b6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg",
+    "118bd14a67fe88e196af3f063e086e5b22cfe2a26c543dbc26c61d3f43362f71"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg",
+    "a987a8878e40b9422392ed7b164d654d4eb532af13de10c7952a4365d898c3ae"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg",
+    "ba57f49017e3c7d0c76a64d1a687cb0844be779d379ad09acc7e67128c94dd25"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/docstructbench_dianzishu_zhongwenzaixian-o.O-61520814.pdf_185.jpg",
+    "78ca22754b12e7ebe90f2130df24c3592300f26070a39baa29da08c45c4632af"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/magazine_TheEconomist.2024.02.24_page_076.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/magazine_TheEconomist.2024.02.24_page_076.png",
+    "0dbbb3f0ba011070b0409e6a7e75156f3e2e60a5c1951f89ca84004543822087"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/magazine_TheEconomist.2024.02.24_page_076.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/magazine_TheEconomist.2024.02.24_page_076.png",
+    "b76896bb316f5e13eecddfd80a2e374e5e83a85a013039d07b20063ead724dcd"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/magazine_TheEconomist.2024.02.24_page_076.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/magazine_TheEconomist.2024.02.24_page_076.png",
+    "ddd014b0ce87cec75f8f678048fe1a76aed98668157f7f332022ecef3fcaa5e2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/magazine_TheEconomist.2024.02.24_page_076.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/magazine_TheEconomist.2024.02.24_page_076.png",
+    "bd0056fdeb6aeed9ddc3c7c641974f8c44d776bc6ed58ac251a7151d80eac1c6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/magazine_TheEconomist.2024.02.24_page_076.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/magazine_TheEconomist.2024.02.24_page_076.png",
+    "ae2a61e242c44466602d666e580c24a3682657400fc74a409b705cf985b53344"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+    "ffdd166fac985ad1c3ea48a83ebd45afd218fd0f4de755643bd4d0e8fe8b0c58"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+    "f737765dd0cff17529e67e66b8bbd371e7541badc815af86fd42a5742144bd42"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+    "a57e54056141d8fd50b9adc18cc9a91327b553c8901625e5b76f5a49525557f2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+    "b9d825bf6572b8b696c1881204df0135531ecb05ded15bd2fc7adb9e9bc8e5ca"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+    "65bd46805943fa38a9d4d9c92f7dd8fae08e117b0cc4e219068376f131422db0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/magazine_TheEconomist.2024.03.02_page_028.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/magazine_TheEconomist.2024.03.02_page_028.png",
+    "b03ae1699f5e762b1637b186131bf13d8d9d57450629c048eb2f4e8104d80d66"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/magazine_TheEconomist.2024.03.02_page_028.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/magazine_TheEconomist.2024.03.02_page_028.png",
+    "f3ad6ccc5002fe3072d626a2ff4a184556201cab8b15a2c79b1cbb7a8af667c0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/magazine_TheEconomist.2024.03.02_page_028.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/magazine_TheEconomist.2024.03.02_page_028.png",
+    "c294a1f2a7528458e5ae53fd6644165b8d1abca7e0a008ba6a0eb9a0eb895c63"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/magazine_TheEconomist.2024.03.02_page_028.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/magazine_TheEconomist.2024.03.02_page_028.png",
+    "aac22c9ae2668da65603a64bb847d86f619e1f5607387ea576094212cc20079b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/magazine_TheEconomist.2024.03.02_page_028.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/magazine_TheEconomist.2024.03.02_page_028.png",
+    "46ebac9f8512a516fbe6208eafe35adf0d9f82f3f4b4d45cf5fe9e7820abbf47"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg",
+    "666db62e4ac4bac3d3b5f5a808de2efa8498f5e0e20aa5a30ee917ebd8833723"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg",
+    "c615e890c9eb87b4dfdecaf75e5306fa2575364949dbef6b557d9a21dfa7cab4"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg",
+    "0fa301c51cad7345e433139d3e29e7203eb329a654904102600be3dffd975ef8"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg",
+    "60ec833bcd12be3efc09fca37268a0876db2f007c85f7b2b01f45d8ec2f87ed2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/newspaper_a9c9e3816aa5cb6866d02c10273dc665_1.jpg",
+    "9d9cd8a2909ed795136f738955eb2922b68d79f89a66268df1169ebfa97bb82d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/newspaper_The Guardian UK_0801@magazinesclubnew_page_052.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/newspaper_The%20Guardian%20UK_0801%40magazinesclubnew_page_052.png",
+    "c72074bd2c03d86c5e503d2608dba003f9081b1959eec315bd746a092c170cf0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/newspaper_The Guardian UK_0801@magazinesclubnew_page_052.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/newspaper_The%20Guardian%20UK_0801%40magazinesclubnew_page_052.png",
+    "866148f37b63cad42220005747143dcde8e893d440467f3fd5b33c03474c8525"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/newspaper_The Guardian UK_0801@magazinesclubnew_page_052.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/newspaper_The%20Guardian%20UK_0801%40magazinesclubnew_page_052.png",
+    "00aaae3440023d720a6b706716dd060a6e2e5887332faf9dda08a8aee0290b2d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/newspaper_The Guardian UK_0801@magazinesclubnew_page_052.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/newspaper_The%20Guardian%20UK_0801%40magazinesclubnew_page_052.png",
+    "3449e7db4a5817939e4af7c1a526fae4c2ab8fc0c2ba0faca0206d3838e2ede0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/newspaper_The Guardian UK_0801@magazinesclubnew_page_052.png": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/newspaper_The%20Guardian%20UK_0801%40magazinesclubnew_page_052.png",
+    "02a3967a348b89dcd484e73cd4676f25000666a3561366896d83d7399844c3dc"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg",
+    "c14129fb7d5126ec4d6b357a4567bd17e4c918bf5365dc48aec2a4ff22643dad"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg",
+    "ee12d84d0d7359ebf15a6153c1788ee32ec83318d7015a18aa755ee8e1a72950"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg",
+    "9d31876a19b1de49be87be7c73d9b89a5336e605b8378902dc7ab7af7ffa6e5e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg",
+    "5f7eaf0437ee5f73287aec84576ae4f99115ff6f8c6edb8eeafeae2a6c92d37d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/newspaper_2a645bfcbcd473423581cd9f1ceb778e_1.jpg",
+    "c7f107582a51448ac82c2a9608cb4b162909dacc1d1766facde70bb8e6eef040"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg",
+    "5daad9ddd1a06bac24d17a4cdba00810f628f7f566b25a64bef9f3e1b3935d4c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg",
+    "ef64267a1b96392d47d769ab4969862a5e084f5e18d224d694afb256c93924f6"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg",
+    "89784a7048d0b347f4fe3d8b810bdcbffbca18eb718bb72f7b0fb65191cf76e0"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg",
+    "c29c4461cb0849c3335e6edf6f1e47117476a46372f1b560039e9a3b96aea4e5"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/newspaper_baa51a22898f0d534a6c404ba8f12fb1_1.jpg",
+    "4c9a0c78aac965d64091dfb4c09555047e6fb7ce64a234b19962c9345adb6ba2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg",
+    "26b1ea2a51ae4c8c7f6e05375f8a32d07d9f5a7d9b96754fc00bbc65cbcf9d3f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg",
+    "416516ca6deb7efe8e55fdfbb4cb250e1de0b9a8c8375ddca0df33d55481055a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg",
+    "cb347e3fcf36f58371d2701bb77a1d3c1a4eb40ee9fa916235bb3195088f34f7"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg",
+    "15defcc4bd631d5c11f16a534cd41c782e4793bfe7d56d87080aeb12ac0fddf1"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_15.jpg",
+    "82ac85bf9ce2071c996a50765f730134a750c521a0c679d2359b29575b107c8c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg",
+    "94830975a2efd89df234c712dcdef664912227fd5d9afa2357b6333c000a2ec5"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg",
+    "fabe792560ca660c0c8f97b0b2fbd9d450f8ace1f7941576a978b4afe260b21e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg",
+    "1b241140f8cc299d5b6b35aaf6fa8a3142a14a05e6212ddfde6f15cf11956ebc"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg",
+    "653537a89c55908a6b3521ec30d9942f1f92b3100459be236bc11772a957fbb2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_60.jpg",
+    "1da80350c9bcc0f57d84364146b512e898a0194361080de2873f52acd1e0775f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_9e951846094758afac08c620144e3a76_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_9e951846094758afac08c620144e3a76_15.jpg",
+    "baa9382aae808150c442c740bad596a6c7b7a4d0c03e7eabf5230d67f896c921"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_9e951846094758afac08c620144e3a76_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_9e951846094758afac08c620144e3a76_15.jpg",
+    "c645c9cb2ccc5de2550b8b34ef0ec1632a0ea0f4d960543bbb49214ea859268d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_9e951846094758afac08c620144e3a76_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_9e951846094758afac08c620144e3a76_15.jpg",
+    "4ca7cb9cd157e4ba028e2ebec5b2f3f57e0694ef2338cb6a91ea4ce600140b5c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_9e951846094758afac08c620144e3a76_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_9e951846094758afac08c620144e3a76_15.jpg",
+    "5493262514d36b5b849db3772d3966e531b5ac133e6110126c9f6a22fd1b6522"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_9e951846094758afac08c620144e3a76_15.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_9e951846094758afac08c620144e3a76_15.jpg",
+    "79cd20c90d259e116a29d2e69e04ee3e6064f2a0d1d4a3d65297ce371f3c3f23"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg",
+    "7bfe65f55fcf84cbfb561c6f675185b6e68835cf519b5e47b70dbc9bc831062a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg",
+    "2f1bb6980bab818795249b7aff485827955332f8d2e8cac70099b73729177e70"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg",
+    "1eb3acec96dccc8f228db6ccb0e4a093a97fc2beb9bc560d64a02fc5f69354ad"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg",
+    "6039173b6ad8309bebe11682bb4b2aceea66facfe1a818e9e341522382701629"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_f7f010b78016aeebd76e56d9283eb67f_5.jpg",
+    "e247f04ac5fff70b19f5caca711847a0faf15ac73bbca4379dfde523686dbecb"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg",
+    "a97d40ac292eaed068dd57b70b073b766b646f4b8276cd2b46a3a06c4b564437"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg",
+    "5a6fc51d44b3859247defadeb560397cd4fc7564878f9761abe100954d7bbb2a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg",
+    "daa1fcb70532db4591345023406111b6378750c5ad04274f8694dae4ea1e4a1f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg",
+    "e7a7e4872bd3670239ace3de0516d627967a840055a2e5a88b51afc0d8a40497"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_79.jpg",
+    "14c4c97506139759e4f25f5047b3f6af6b20f5c135ae37f2ec26ae1d02c05baa"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg",
+    "40a72c4b72dc49ff69009afd4f15e4388933057601b83d1c588dcdea41692d70"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg",
+    "fa55b0de8c6853990a2e5e69d23c9e02d4623c88e5bf717f4c2f295999e24d3a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg",
+    "2788114be7620854f13609746b84ee52a51cca20b024236f63b47f832b214f1a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg",
+    "36967d320837188a660ebe4950508368f392b6983afddf8094bbd9069eaa1c32"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg",
+    "b034f0232ac42c09df25a5a66da60df6fda33e2c9457bfa0bc061bd57047222b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg",
+    "8125aca637b15eb9385e77ecc1a060132e0d57596009befe66729b2228099a69"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg",
+    "88d6ec499910091b2e08eeca8bc5007e6b9944ccd485c0b43b3986c3ee32857f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg",
+    "ac0a6d5ba468c18d3119cc5f0c3dd090edc256683d6c9b3c7f1f71379d188137"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg",
+    "6249244a7cdad07be46e67050feb7f0aaf0f91c3e1d107b7e0597634671c0ee5"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_56.jpg",
+    "1612744b663692ba6d336532fbe5cce0b69e2e78b1c3d0902bc0ece8db831245"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg",
+    "a22f766dfc2b2907fdbba6c0bda1c318a42409295c2f79946a59f2415da8db69"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg",
+    "fbe2536c79eb9d8446e5f17be73bc1618219f3107f1c76dcc09092b052fb142d"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg",
+    "55356c991f1629f09c469aad557be40a164939bc8000f0846b63515217b192ff"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg",
+    "1e05b01edb01459f90f962123322605b17917509ef343cf4cd72b2eaa905409e"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_11.jpg",
+    "e92e5c252852178976ffe872c977751766bd01d233a567ac09eea1afdf2c381a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg",
+    "598377b4246d9006cb9a9b4a9dbaac96501167c23750b055b8f461d00da95f57"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg",
+    "7cc5fab3dca36971459163b3f421f4c15f13ca6879229d3a624e6b734c7d5ce1"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg",
+    "30a5d6fba8322aa1d7aaedb559983b6c8d86822d0002c14468f53ee95013ed5c"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg",
+    "a8bf49196a7152707a2a89e684ceaef17ed998139058ca7afb6c72090a271e74"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_30.jpg",
+    "2ea16fc7f9f3763437795bf28de188a53ef478520ee655a27d9eb669f471c123"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg",
+    "926db3e599672a8f8c2940a0c8f7ff714e167a3bcbf05e7d41800ea7f99cc9bc"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg",
+    "26a22241c19845d7809c9af3d1bf69d626ddb6cd6c33cb2ca7577dd167ab7820"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg",
+    "32b95b28b1bb25d15c85b5b05d3e3a19f5d5c03a643054638d9fcab02445482b"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg",
+    "ba510b9a90f531aa5251659db1bf7c3bf97c4ff4f08e0198aae7fbf8cb268494"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg",
+    "bddd61f9b49dc5b2c290c2990b3db6a826f9364f0bdfb2de782a0e707399d811"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+    "efd65a6356dd58848350fe74bda793432fe4f14ce0049c9d86ead3c8b931500a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+    "ee40b3b907605bc4a64ffc37ec387243f924aa8bf55419150276c93a7f51ffcc"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+    "a6b6aa4ebab28e5af0224af5e60080d661a3b96267a29d6f2efe264e6c26dc66"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+    "cc50c23f256b6044cdc38eb76f9d8ad940c5d8c2d5b23cf1f4bb15810bf1bd84"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+    "a79c8a4a7dada045953efd5fe8596e8c8052711b79421f7eb4e84724ab48ae75"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg",
+    "20d6d22a693e772738c5292629ffeb26c7f15e517befe49eb88689a49fc9153a"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg",
+    "e899b3b1758869959662263ca58bb7383c8c160d20bcc9146763d3219d661a28"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg",
+    "4ed4b363d288c46d80a6eedeae2c34e29b4b798256f80bd7e4f9b1319ccd8086"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg",
+    "b99c8490ce396806fb85cb007bedd23e3e0f5317e0b78d3c5c3c57c8eb8c06dd"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/yanbaopptmerge_bde265c4886a63cc9a96575991522f2abfce961325fcd4884fabd9a79c423ffa.pdf_2.jpg",
+    "0abc1f38ddc290787d4c174f3f1343459e3743cd7f18695f8392ee064b4f3815"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg",
+    "b7b4b850d15cd21fce81c3838814e111b1af3c10f7d54f7d562a2d44e56a3b7f"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg",
+    "9c551d4be2cf8f012128e2ef6fa4bd76e93521d6fadb0cf5d034e556c2092349"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg",
+    "0f759a639286fbc1d1dd1f256026df332e301b83c5dda623fd0ca535d1125580"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg",
+    "edce545fec196c6dac46753dd46e5a8de56111aeca35febca97700edb1bf5edd"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/eastmoney_d0313ed730f58180b1f005a3607c2a77dc3672410e8f7ee1de3b814668da9bcb.pdf_5.jpg",
+    "c11632fe3fc383c9c0b6e1851beacc10340ef5e1c0fdb4c0fb257b35e08fb7d2"
+  ],
+  "sources/real5/Real5-OmniDocBench-Illumination/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Illumination/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg",
+    "1d892728afad9237790697a175e55ba187dee7646847d4d9d394ab817b7535dd"
+  ],
+  "sources/real5/Real5-OmniDocBench-Scanning/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Scanning/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg",
+    "2d82866a7b22f94f83ec6063dfa282eb3d16e29ba34d12579bf466d0038883df"
+  ],
+  "sources/real5/Real5-OmniDocBench-Screen-Photography/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Screen-Photography/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg",
+    "dfb00af90a2148176af15cd959036827a4c71be512124981dbd3f4ce1fbb0f70"
+  ],
+  "sources/real5/Real5-OmniDocBench-Skew/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Skew/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg",
+    "1e76a95b66cd185d53a091956ce7da1bdc27a076cd937b9226b259845875f095"
+  ],
+  "sources/real5/Real5-OmniDocBench-Warping/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg": [
+    "https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench/resolve/a39bf7a7ddcb523732186a08f914f0199d33bd10/Real5-OmniDocBench-Warping/yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg",
+    "b69935dc09d77712bd41b58009bfa4b630e40c67fd92c584405b10c1eb1874ab"
+  ]
+}

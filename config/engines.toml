@@ -1,0 +1,123 @@
+# Endpoints and credential variable names live here; NEVER put secrets in this file.
+# Duplicate a section under a fresh [engines.id] to keep multiple configurations.
+[engines.mupdf]
+kind = "pymupdf"
+label = "PyMuPDF"
+version = "local"
+params = {sort = true}
+
+[engines.mupdf_flow]
+kind = "pymupdf"
+label = "PyMuPDF · 内容流顺序"
+version = "local"
+params = {sort = false}
+
+[engines.mupdf_grid]
+kind = "pymupdf"
+label = "PyMuPDF · 表格线检测"
+version = "local"
+params = {sort = false, tables = true, strategy = "lines"}
+
+[engines.pypdf]
+kind = "pypdf"
+label = "pypdf"
+version = "local"
+params = {extraction_mode = "plain"}
+
+[engines.pypdf_layout]
+kind = "pypdf"
+label = "pypdf · layout"
+version = "local"
+params = {extraction_mode = "layout"}
+
+[engines.pdfium]
+kind = "pdfium"
+label = "PDFium"
+version = "local"
+params = {}
+
+[engines.mineru]
+kind = "mineru"
+label = "MinerU · 2.x /file_parse"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8000/file_parse"
+timeout = 300
+params = { backend = "pipeline", parse_method = "auto", lang_list = "ch", table_enable = true, formula_enable = true }
+
+# docbench_page_dpi is a local control. It is never forwarded to the server.
+[engines.mineru_pages]
+kind = "mineru"
+label = "MinerU · 逐页 PNG"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8000/file_parse"
+timeout = 600
+params = { docbench_page_dpi = 160, backend = "pipeline", parse_method = "ocr", lang_list = "ch", table_enable = true, formula_enable = true }
+
+[engines.mineru_zip]
+kind = "mineru_zip"
+label = "MinerU · /v1/file_parse"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8003/v1/file_parse"
+timeout = 360
+params = {ocr_mode = "auto", wait_timeout = 300}
+
+[engines.ppocr]
+kind = "ppocr"
+label = "PaddleOCR · OCR"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8080/ocr"
+params = { useDocOrientationClassify = false, useDocUnwarping = false, useTextlineOrientation = true }
+
+[engines.ppocr_pages]
+kind = "ppocr"
+label = "PaddleOCR · 逐页 PNG"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8080/ocr"
+timeout = 600
+params = { docbench_page_dpi=160, useDocOrientationClassify = false, useDocUnwarping = false, useTextlineOrientation = true }
+
+[engines.structure]
+kind = "pplayout"
+label = "PP-StructureV3"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8080/layout-parsing"
+params = { useDocOrientationClassify = false, useDocUnwarping = false }
+
+[engines.paddle_vl]
+kind = "pplayout"
+label = "PaddleOCR-VL"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8081/layout-parsing"
+params = {}
+
+[engines.vision]
+kind = "vision"
+label = "视觉模型 · Chat Completions"
+version = "请改为部署的版本"
+url = "http://127.0.0.1:8001/v1/chat/completions"
+# key_env = "MY_VISION_KEY"
+format = "markdown"
+timeout = 600
+params = {model = "your-model", dpi = 160, max_tokens = 4096, temperature = 0, prompt = "忠实转录这一页，按阅读顺序保留全部可见文字、页码、符号和每一位数字。每个表格只输出一次 HTML，保留所有行列、空白格和跨度。其余内容输出纯文本。不要解释、改写、猜测或添加代码围栏。空白页返回空字符串。"}
+
+[engines.custom]
+kind = "custom"
+label = "自定义接口 · 文件上传"
+version = "demo"
+url = "http://127.0.0.1:9000/parse"
+transport = "multipart" # or base64 or binary
+file_field = "file"
+# key_env = "MY_API_TOKEN"
+# key_header = "Authorization"
+# key_prefix = "Bearer "
+result_path = "data.text"
+format = "text"
+params = {}
+
+[engines.offline]
+kind = "offline"
+label = "导入本地解析结果"
+version = "v1"
+folder = "predictions"
+format = "text"
+params = {}
