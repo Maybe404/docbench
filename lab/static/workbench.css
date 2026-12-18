@@ -1193,3 +1193,77 @@ dialog.big .close {
     max-height: 25vh;
   }
 }
+
+/* Anonymous review */
+.blind {
+  max-width: 1000px;
+  margin: 24px auto;
+  font: 15px/1.6 system-ui;
+  color: #202738;
+  overflow-wrap: anywhere;
+}
+.blind small {
+  color: #59637a;
+  letter-spacing: 0.05em;
+}
+.blind h2 {
+  font-size: 26px;
+  margin: 6px 0 18px;
+}
+.blind details {
+  background: white;
+  border: 1px solid #dce0ea;
+  border-radius: 12px;
+  padding: 13px 18px;
+  margin: 8px 0;
+}
+.blind summary {
+  cursor: pointer;
+}
+.blind img {
+  display: block;
+  max-width: 100%;
+  margin: 14px auto;
+  border: 1px solid #dee1ee;
+}
+.blind strong {
+  color: #404abb;
+}
+.blind .bWarn {
+  color: #b43420;
+}
+.bStats,
+.bBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.bStats div {
+  flex: 1;
+  min-width: 140px;
+  padding: 14px 18px;
+  background: #eff1fe;
+  color: #313984;
+  border-radius: 14px;
+}
+.bStats b {
+  display: block;
+  font-size: 25px;
+}
+.bBar {
+  padding: 16px 0;
+}
+.bBar select,
+.bBar input {
+  border: 1px solid #cad0df;
+  padding: 9px 12px;
+  background: white;
+  border-radius: 9px;
+  font-size: 14px;
+  width: auto;
+}
+.bBar input {
+  flex: 1;
+  min-width: 160px;
+}

@@ -124,6 +124,14 @@ def history():
     return sorted(states, key=lambda s: s["created"], reverse=True)
 
 
+@app.get("/api/blind-report", include_in_schema=False)
+def blind_report(req: Request):
+    path = core.HOME / "private" / "blind" / "report.json"
+    if not req.state.operator or not path.is_file() or path.is_symlink() or path.parent.is_symlink():
+        return {}
+    return core.read(path)
+
+
 @app.get("/api/judge-report", include_in_schema=False)
 def judge_report(req: Request):
     path = core.HOME / "private" / "judge-report.json"

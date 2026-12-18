@@ -185,3 +185,13 @@ key_env = "DOCBENCH_MAGPIE_TOKEN"
 format = "markdown"
 timeout = 600
 params = {model = "syncotech-flash/Qwen/Qwen4-35B-A3B", dpi = 160, max_tokens = 8192, temperature = 0, prompt = "忠实转录这一页，按阅读顺序保留全部可见文字、页码、符号和每一位数字。每个表格只输出一次 HTML，保留所有行列、空白格和跨度。其余内容输出纯文本。不要解释、改写、猜测或添加代码围栏。空白页返回空字符串。"}
+
+[engines.paddle_vl_18]
+kind = "vision"
+label = "PaddleOCR-VL-1.8 · 逐页 OCR"
+version = "PaddleOCR-VL-1.8"
+url = "https://modelrouter.syncotechai.com/v1/chat/completions"
+key_env = "DOCBENCH_PADDLE_VL_KEY"
+format = "markdown"
+timeout = 600
+params = {model = "PaddleOCR-VL-1.8", dpi = 160, max_tokens = 4096, temperature = 0, prompt = "OCR:"}

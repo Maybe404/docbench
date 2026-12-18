@@ -883,17 +883,22 @@ async function caseLibrary(id) {
 }
 
 function auditLinks() {
-  return `<div class="line caseFilter"><a class="button" href="#audit/judge">交叉校验与 Qwen</a><a class="button" href="#audit/business">业务错误对照</a><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
+  return `<div class="line caseFilter"><a class="button" href="#audit/vision">匿名读图复核</a><a class="button" href="#audit/judge">交叉校验与 Qwen</a><a class="button" href="#audit/business">业务错误对照</a><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
 }
 
 async function formsAudit(id, mode) {
   const data = await call(
-    mode === "judge" ? "/api/judge-report" : "/api/forms-audit",
+    mode === "vision"
+      ? "/api/blind-report"
+      : mode === "judge"
+        ? "/api/judge-report"
+        : "/api/forms-audit",
   );
   if (id !== view) return;
   $("main").innerHTML =
     `<h1>离线复核</h1>${auditLinks()}<section id="auditBody"></section>`;
   const body = $("auditBody");
+  if (mode === "vision") return paintBlind(body, data);
   if (mode === "judge") return judgeView(body, data);
   if (!data.results) {
     body.textContent = "本机尚无复核快照或无访问权限";
@@ -1225,4 +1230,89 @@ function judgeView(body, data) {
   }
   $("judgeFilter").onchange = paint;
   paint();
+}
+
+// Anonymous review
+function paintBlind(root, data) {
+  if (!data.rows) {
+    root.textContent = "本机暂无匿名复核或无权限";
+    return;
+  }
+  const { rows, images, paddle } = data;
+  const e = (x) =>
+    String(x ?? "未提取")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  const $ = (s) => root.querySelector(s);
+  const match = (g, s) =>
+    rows.filter((r) => r.group === g && r.status === s).length;
+  const labels = ["MinerU VLM", "scantext 自动", "scantext 原生 VL"];
+  const reasons = {
+    code: "编号含形似字符，注意 O / 0、I / 1 及跨行拼接。",
+    reference: "编号中的 I、1、l 与 O、0 需要逐位核对。",
+    page: "只定位指定锚点所在切片，不代表整表已正确归页。",
+    options: "只核对选项文字，不验证复选框或勾选状态。",
+    blank:
+      "旧口径取上表 5 个期间。续表横线在 481.4、506.9、532.4、558.0、592.0 pt，隔出 4 行。583.2 pt 是灰底起点。此题不能证明丢了整行，禁填格须另验。",
+    tail: "核验末句，候选显示各路实际末句。",
+  };
+  root.innerHTML = `<div class="blind"><small>DOCBENCH　/　QWEN4-35B-A3B　·　103 项</small><h2>局部读图能否纠错？</h2>
+ <div class="bStats"><div>剩余问题 · 旧口径<b>${match("剩余18", "正确")} / 18</b></div><div>规则已修 · 保持正确<b>${match("规则已修", "正确")} / 9</b></div><div>正确对照 · 保持正确<b>${match("正确对照", "正确")} / 76</b></div></div>
+ <p>建议仅提示复核。#4 将正确编号改错。#44 横线支持 4 行，旧参考为 5 个期间，单列待裁决。跨页题只验锚点。没有写回原结果。</p>
+ <details><summary>实验方法与限制</summary><p>逐题发送原图局部及随机去重的匿名候选，可另填 NEW 或弃答。回复冻结后揭盲，忽略空白，保留符号和大小写。76 个对照中仅 4 个有多个不同的非空候选。样本按已知问题选取，不推算生产误改率。模型依据是回复原文，可能有误。</p></details>
+ <details><summary>独立转录 · PaddleOCR-VL-1.8　29 页</summary><p>OCR: · 160 DPI · 4096 tokens。合成 10 份 / 18 页，${["内容", "严格", "数字", "单元格 F1", "整份通过"].map((l, i) => l + " " + (100 * paddle.rates[["content", "strict", "numbers", "cell", "full"][i]]).toFixed(2) + "%").join(" · ")}。公开 11 页中截断计失败，缺证和错误均不通过。该模式未参与匿名候选。</p>${paddle.forms.map((f) => `<p>${e(f.uid)}　原件第 ${f.page} 页　${e(f.result)}　${f.finish === "stop" ? `${f.chars} 字符 · ${f.tables} 表` : "finish_reason = length"}</p>`).join("")}</details>
+ <div class="bBar"><select aria-label="筛选组">${["全部", "剩余18", "规则已修", "正确对照", "误改", "仍错", "争议", "NEW", "多候选"].map((x) => `<option>${x}</option>`).join("")}</select><input type="search" placeholder="搜索文件、字段、值或 #序号" aria-label="搜索记录"><span></span></div><div class="bRows"></div></div>`;
+  const redraw = () => {
+    const f = $("select").value,
+      q = $("input").value.trim().toLowerCase();
+    const list = rows
+      .filter(
+        (r) =>
+          [
+            "全部",
+            r.group,
+            r.status,
+            r.choice,
+            r.kind === "blank" ? "争议" : "",
+            Object.keys(r.options).length > 1 ? "多候选" : "",
+          ].includes(f) &&
+          [r.uid, r.question, r.gold, r.value, ...r.values, "#" + r.id].some(
+            (v) => String(v).toLowerCase().includes(q),
+          ),
+      )
+      .sort(
+        (a, b) =>
+          Number(a.status === "正确") - Number(b.status === "正确") ||
+          a.id - b.id,
+      );
+    $(".bBar span").textContent = list.length + " 项";
+    $(".bRows").innerHTML = list
+      .map(
+        (r) =>
+          `<details data-row="${r.id}"><summary><strong class="${r.status === "正确" ? "" : "bWarn"}">#${r.id}　${r.kind === "blank" ? "争议" : e(r.status)}</strong>　${e(r.uid)} · 第 ${r.page} 页 · ${e(r.key)}　${e(r.group)}<br>${e(r.question)}　<b>${e(r.value || "待复核")}</b></summary><img alt="本题实际发送的局部原图"><p>Qwen　${e(r.choice)} · ${e(r.value)}　｜　参考　${e(r.gold)}<br>${e(reasons[r.kind] || "")}</p><p>模型依据　${e(r.evidence)}</p>${r.values.map((v, j) => `<p>${labels[j]}　${e(Object.keys(r.options).find((k) => r.options[k] === v) || "—")}　${e(v)}</p>`).join("")}<small>回复 SHA-256　${e(r.raw)}</small></details>`,
+      )
+      .join("");
+    for (const d of root.querySelectorAll("[data-row]")) {
+      d.ontoggle = () => {
+        const im = d.querySelector("img");
+        if (!d.open || im.hasAttribute("src")) return;
+        const raw = atob(
+          images[rows.find((r) => r.id === +d.dataset.row).image],
+        );
+        const u = URL.createObjectURL(
+          new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))], {
+            type: "image/png",
+          }),
+        );
+        im.onload = im.onerror = () => URL.revokeObjectURL(u);
+        im.src = u;
+      };
+    }
+    const first = $("[data-row]");
+    if (first) first.open = true;
+  };
+  $("input").oninput = $("select").onchange = redraw;
+  redraw();
 }
