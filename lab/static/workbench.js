@@ -566,8 +566,18 @@ function servicePage() {
     <p class="hint sm">仅列出配置。创建任务前请确认服务可用，示例地址不会自动探测。</p>
     ${[
       ["本地解析", (e) => !e.external],
+      ["scantext-pp · 同步解析，每份最多 10 页", (e) => e.kind === "scantext"],
+      [
+        "MinerU 官方云 · 每份最多 200 页，可能计费",
+        (e) => e.kind === "mineru_cloud",
+      ],
       ["已登记的自定义接口", (e) => e.kind === "custom"],
-      ["其他接口与命令", (e) => e.external && e.kind !== "custom"],
+      [
+        "其他接口与命令",
+        (e) =>
+          e.external &&
+          !["custom", "scantext", "mineru_cloud"].includes(e.kind),
+      ],
     ]
       .map(([name, test]) => {
         const items = list.filter(test);
@@ -578,7 +588,7 @@ function servicePage() {
             .map(
               (e) => `<tr>
           <td><b>${esc(e.label)}</b>${hint(e.id)}</td>
-          <td>${esc(e.transport || (e.kind === "offline" ? "本地预测" : !e.external ? "文字层 PDF" : e.kind))}${e.result_path ? hint(e.result_path) : ""}</td>
+          <td>${esc({ scantext: "原件 · 同步", mineru_cloud: "原件 · 异步" }[e.kind] || e.transport || (e.kind === "offline" ? "本地预测" : !e.external ? "文字层 PDF" : e.kind))}${e.result_path ? hint(e.result_path) : ""}</td>
           <td>${esc(e.version)}${e.url ? hint(e.url) : ""}</td>
           <td>${e.key_env ? badge(e.credential_ready ? "已配置" : "未设置", e.credential_ready ? "ok" : "warn") + hint(e.key_env) : "—"}</td>
           <td>${btn("选用", "useEngine", e.id, "small")}</td></tr>`,

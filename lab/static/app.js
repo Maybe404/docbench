@@ -582,7 +582,7 @@ function newRun(pack, ids, clone, engine) {
       <div class="hint endpoint" ${first ? 'id="endpoint"' : ""}></div>
       <details ${first ? "open" : ""}><summary>解析参数 · JSON</summary>
       <textarea rows="4" aria-label="解析参数 JSON" spellcheck="false" ${first ? 'id="params"' : ""}></textarea>
-      <div class="row"><small>密钥只从环境变量读取</small><button class="link reset">恢复默认值</button></div></details>`;
+      <div class="row"><small>请勿在参数中填写凭证</small><button class="link reset">恢复默认值</button></div></details>`;
     $("targets").append(row);
     l.targets.push(row);
     const service = row.querySelector("select");
@@ -599,7 +599,7 @@ function newRun(pack, ids, clone, engine) {
         selected.version,
         selected.url || (selected.external ? "本地命令" : "本机读取"),
         selected.key_env
-          ? (selected.credential_ready ? "密钥变量 " : "未设置 ") +
+          ? (selected.credential_ready ? "已配置凭证 · " : "未设置 ") +
             selected.key_env
           : "",
       ]
@@ -625,6 +625,7 @@ function newRun(pack, ids, clone, engine) {
     const warnings = [],
       errors = [];
     let total = 0;
+    let cloud = false;
     const targets = l.targets.map(rowConfig);
     const seen = new Set();
     targets.forEach((cfg, i) => {
@@ -656,6 +657,7 @@ function newRun(pack, ids, clone, engine) {
       const dpi = e.kind === "vision" ? params?.dpi : params?.docbench_page_dpi;
       const calls = (dpi ? l.pages : l.files) || 0;
       total += calls;
+      if (e.kind === "mineru_cloud") cloud = true;
       warnings.push(
         i +
           1 +
@@ -671,7 +673,14 @@ function newRun(pack, ids, clone, engine) {
               : "发送原件") +
           " · 最多 " +
           count(calls) +
-          (e.kind === "command" ? " 次命令" : " 次请求"),
+          (e.kind === "mineru_cloud"
+            ? " 份原件上传至 MinerU 公有云，另含申请、轮询和下载，可能计费"
+            : e.kind === "command"
+              ? " 次命令"
+              : " 次请求") +
+          (e.kind === "scantext" && e.url.startsWith("http:")
+            ? " · HTTP 明文传输凭证和文件"
+            : ""),
       );
     });
     if (reset) {
@@ -690,7 +699,11 @@ function newRun(pack, ids, clone, engine) {
         " 份 × " +
         targets.length +
         " 项服务" +
-        (total ? " · 最多 " + count(total) + " 次外部调用" : "")
+        (total
+          ? " · 最多 " +
+            count(total) +
+            (cloud ? " 次外部处理（不含轮询等请求）" : " 次外部调用")
+          : "")
       : "";
     $("addTarget").disabled = targets.length >= 16 || !!l.pending;
     $("serviceTotal").textContent = targets.length;

@@ -30,7 +30,27 @@
 | `vision` | OpenAI 兼容 Chat Completions，每页一张 PNG，非流式、无历史上下文 | 唯一 `choices[0].message.content` 字符串，要求 finish_reason 为 stop 且无 refusal。保存 usage、模型名和输入 PNG 哈希 |
 | `custom` | 已购买的接口，multipart、Base64 JSON、二进制直传 | 同步 JSON 可配置路径，也可读取纯文本 |
 
-接口参考 [MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、[PaddleX](https://github.com/PaddlePaddle/PaddleX)。各分支的返回协议可能不同。遇到异步、签名、文件 URL、多阶段任务或 Responses API，请通过外部适配脚本或离线预测接入，不要直接把任务 ID 当作答案。
+接口参考 [MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、[PaddleX](https://github.com/PaddlePaddle/PaddleX)。各分支的返回协议可能不同。没有专用适配器时，遇到异步、签名、文件 URL、多阶段任务或 Responses API，请通过外部适配脚本或离线预测接入，不要直接把任务 ID 当作答案。
+
+### 专用服务
+
+仅在确认文档授权、服务地址与费用后提交。每个配置会独立发送原件。密钥优先读环境变量，未设置时读 DocBench 工作目录下的专用文件。文件仅含一行密钥，macOS 和 Linux 上权限设为 `0600`。请勿共享 `private/`。工作台显示“已配置”仅表示有凭证。共享实例仍需单独放行服务 ID。
+
+**scantext-pp** 使用 `SCANTEXT_API_KEY` 或 `private/scantext.token`。在 `private/scantext.url` 写入完整同步地址，默认指向本机 12911 端口。建议 HTTPS。显式指定 RFC 1918 内网 IPv4 的 HTTP 地址和固定路径时，文件和凭证以明文发送。每份最多 10 页，超过时整批拒绝，不截取前 10 页。
+
+- `scantext_auto` 通过 `POST /api/v1/parse/sync` 上传 file，按页、块顺序读取纯文本。结构化表格保留合并跨度，跳过被覆盖的占位格。降级和缺失结构会提示复核。原始响应保留路径和来源，默认关闭逐字坐标。
+- `scantext_vl` 使用同一接口的 `vl_native`，按页读取 PaddleOCR-VL 的 Markdown。与自动路由比较时要考虑两者输出格式的差异。
+
+**[MinerU 官方 v4](https://mineru.net/apiManage/docs)** 使用 `MINERU_API_TOKEN` 或 `private/mineru.token`。每份最多 200 页、200 MB。每个文件独立调用 `POST /api/v4/file-urls/batch`，PUT 至签名地址，轮询 `GET /api/v4/extract-results/batch/{batch_id}` 后下载结果。只有官方 API 收到 Bearer。存储域名按文档限制，域名变化、文件标识不符、ZIP 超过 32 MiB 或 full.md 不唯一均会失败。超时后云端可能仍在处理，重跑前先核对官方任务和额度。
+
+| 对照场景 | VLM | Pipeline |
+|---|---|---|
+| 原生 PDF，is_ocr=false | `mineru_cloud_vlm` | `mineru_cloud_pipeline` |
+| 扫描、混合页、错误字符映射，is_ocr=true | `mineru_cloud_vlm_ocr` | `mineru_cloud_pipeline_ocr` |
+
+两组默认启用表格与公式，语言 ch。固定同一批样本，横向比较模型，纵向比较 OCR 开关。开关记录的是提交参数，云端实际路由不可见。VLM 的公式开关只影响行内公式。API 版本不锁定模型权重。按原生、扫描、双栏、合并表头、数字与公式分别看错误，公式转录分数不代表数学等价。
+
+使用[官方输出](https://opendatalab.github.io/MinerU/reference/output_files/)中的 full.md 做 Markdown 投影与表格评分。归档 Markdown、批次号、输入和 ZIP 摘要，不归档签名地址、附件或整个 ZIP。多页全文不推断页界，不用来验收页级对应、坐标或跨页表头归属。离线 replay 不联网。
 
 ### 两种测试方式
 
@@ -85,7 +105,7 @@ params = { language = "zh", table = true }
 - `transport = "base64"` 将原件 Base64 放进 `file_field` 对应的 JSON 字段。二进制上传用 `transport = "binary"` 且不附加业务参数。响应为纯 UTF-8 时设置 `plain_response = true` 并删除所有 JSON 路径和状态字段。纯文本结果必须用 `format = "text"`，避免被当成标记解析。
 - 若 `data.pages` 已经是 `[{"number":1,"text":"…","tables":[…]}]`，删掉 `page_path`，返回逐页结构。表格格式见[标注指南](ANNOTATION.md)。只有声明的 Markdown、HTML 才会尝试表格投影。
 
-密钥由启动进程的环境变量提供。可用系统凭证管理器或在本地终端临时设置。不要把密钥贴进网页、TOML、命令参数、网址或样本。使用普通 HTTP 仅限本机。内网无密钥服务若确有需要可在 TOML 明确设置 `allow_insecure_lan = true`。默认关闭跟随重定向和继承系统代理。服务端、文档和响应均需来自可信环境。
+密钥由启动进程的环境变量提供。可用系统凭证管理器或在本地终端临时设置。不要把密钥贴进网页、TOML、命令参数、网址或样本。除下文 scantext-pp 的专用内网配置外，携带凭证的普通 HTTP 仅限本机。内网无密钥服务若确有需要可在 TOML 明确设置 `allow_insecure_lan = true`。默认关闭跟随重定向和继承系统代理。服务端、文档和响应均需来自可信环境。
 
 ## 示例二　离线推理
 

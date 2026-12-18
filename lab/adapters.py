@@ -300,6 +300,10 @@ def map_payload(payload, e, n, uid, digest):
     fmt = e.get("format", "text")
     if kind in ("pymupdf", "pdfium", "pypdf"):
         return native_result(payload)
+    if kind in ("scantext", "mineru_cloud"):
+        from .providers import prediction
+
+        return prediction(payload, e, n, digest)
     if kind == "offline":
         obj = loads(payload)
         require(
@@ -366,6 +370,12 @@ def parse(data, ext, n, e, keep, uid, pack):
     k = e["kind"]
     if k in ("pymupdf", "pdfium", "pypdf"):
         return native(data, ext, e, keep)
+    if k in ("scantext", "mineru_cloud"):
+        from .providers import request_document
+
+        payload = request_document(data, ext, n, e, MAX_REPLY)
+        keep(payload)
+        return map_payload(payload, e, n, uid, sha(data))
     if k == "offline":
         path = HOME / e["folder"] / slug(pack) / (slug(uid) + ".json")
         require(path.is_file() and path.stat().st_size <= MAX_REPLY, "离线文件缺失或过大")

@@ -99,4 +99,4 @@ python -m lab resume RUN_A
 | [测试与维护](docs/MAINTENANCE.md) | 目录结构、离线复核、测试、升级、排错 |
 | [原始需求](REQUIREMENTS.md) · [补样计划](plan.md) | 业务目标和仍需收集的原件 |
 
-可用 `DOCBENCH_HOME` 指向一个独立目录，数据集从其中的 `datasets/` 加载，结果写入其中的 `runs/`。可用 `DOCBENCH_CONFIG` 指向自己的 TOML 文件。建议使用绝对路径。轻量解析器只读取 PDF 文字层。模型和外部命令都需显式确认，密钥仅通过环境变量传入。原件、模型返回和报告可能包含敏感信息，请限制本机目录访问权限并核查数据授权。
+可用 `DOCBENCH_HOME` 指向一个独立目录，数据集从其中的 `datasets/` 加载，结果写入其中的 `runs/`。可用 `DOCBENCH_CONFIG` 指向自己的 TOML 文件。建议使用绝对路径。轻量解析器只读取 PDF 文字层。模型和外部命令都需显式确认，密钥通过环境变量传入，scantext-pp 和 MinerU 官方云也支持[本机受限文件](docs/ENGINES.md#专用服务)。原件、模型返回和报告可能包含敏感信息，请限制本机目录访问权限并核查数据授权。

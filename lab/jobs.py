@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from filelock import FileLock, Timeout
 
-from .config import LOCAL, configure, runtime
+from .config import LOCAL, configure, credential, runtime
 from .core import (
     ROOT,
     RUNS,
@@ -78,7 +78,7 @@ def plan_for(run):
 def gate(engine, allow):
     require(engine["kind"] in LOCAL or allow, "请确认本次接口传输或命令执行")
     if engine.get("key_env"):
-        require(os.environ.get(engine["key_env"]), "请先设置环境变量 " + engine["key_env"])
+        require(credential(engine), "请先设置环境变量 " + engine["key_env"])
 
 
 def write_state(d, plan, status, done, message="", current=""):
@@ -122,6 +122,11 @@ def prepare(
         require(
             all(r["ext"] == "pdf" for r in selected),
             "该基线仅读 PDF 文字层，请选择 PDF 测试集或使用 OCR/视觉接口",
+        )
+    if config["kind"] in ("scantext", "mineru_cloud"):
+        limit = 10 if config["kind"] == "scantext" else 200
+        require(
+            all(r["pages"] <= limit for r in selected), f"当前接口每份最多 {limit} 页，请调整样本范围"
         )
     selection = sha(dump(selected))
     if expected_selection:

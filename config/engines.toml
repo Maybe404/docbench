@@ -121,3 +121,57 @@ version = "v1"
 folder = "predictions"
 format = "text"
 params = {}
+
+[engines.scantext_auto]
+kind = "scantext"
+label = "scantext-pp · 自动路由"
+version = "0.3.0"
+url = "http://127.0.0.1:12911/api/v1/parse/sync"
+key_env = "SCANTEXT_API_KEY"
+timeout = 600
+params = { mode = "auto", include_chars = false }
+
+[engines.scantext_vl]
+kind = "scantext"
+label = "scantext-pp · PaddleOCR-VL 原生"
+version = "0.3.0"
+url = "http://127.0.0.1:12911/api/v1/parse/sync"
+key_env = "SCANTEXT_API_KEY"
+timeout = 600
+params = { mode = "vl_native", include_chars = false }
+
+[engines.mineru_cloud_vlm]
+kind = "mineru_cloud"
+label = "MinerU 官方 · VLM · OCR 关"
+version = "API v4"
+url = "https://mineru.net/api/v4/file-urls/batch"
+key_env = "MINERU_API_TOKEN"
+timeout = 900
+params = { model_version = "vlm", is_ocr = false, enable_table = true, enable_formula = true, language = "ch" }
+
+[engines.mineru_cloud_vlm_ocr]
+kind = "mineru_cloud"
+label = "MinerU 官方 · VLM · OCR 开"
+version = "API v4"
+url = "https://mineru.net/api/v4/file-urls/batch"
+key_env = "MINERU_API_TOKEN"
+timeout = 900
+params = { model_version = "vlm", is_ocr = true, enable_table = true, enable_formula = true, language = "ch" }
+
+[engines.mineru_cloud_pipeline]
+kind = "mineru_cloud"
+label = "MinerU 官方 · Pipeline · OCR 关"
+version = "API v4"
+url = "https://mineru.net/api/v4/file-urls/batch"
+key_env = "MINERU_API_TOKEN"
+timeout = 900
+params = { model_version = "pipeline", is_ocr = false, enable_table = true, enable_formula = true, language = "ch" }
+
+[engines.mineru_cloud_pipeline_ocr]
+kind = "mineru_cloud"
+label = "MinerU 官方 · Pipeline · OCR 开"
+version = "API v4"
+url = "https://mineru.net/api/v4/file-urls/batch"
+key_env = "MINERU_API_TOKEN"
+timeout = 900
+params = { model_version = "pipeline", is_ocr = true, enable_table = true, enable_formula = true, language = "ch" }

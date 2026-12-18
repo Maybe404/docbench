@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import os
 import platform
 import re
@@ -17,7 +18,7 @@ from . import core
 from .core import CONF, ROOT, VERSION, dump, hashfile, require, sha, slug
 
 LOCAL = ("pymupdf", "pypdf", "pdfium", "offline")
-HTTP = ("vision", "custom", "mineru", "mineru_zip", "pplayout", "ppocr")
+HTTP = ("scantext", "mineru_cloud", "vision", "custom", "mineru", "mineru_zip", "pplayout", "ppocr")
 KINDS = LOCAL + HTTP + ("command",)
 
 
@@ -79,6 +80,56 @@ def add_custom(profile):
     return name
 
 
+MINERU_URL = "https://mineru.net/api/v4/file-urls/batch"
+
+
+def _private_ip(host):
+    try:
+        addr = ipaddress.ip_address(host)
+        return any(
+            addr in ipaddress.ip_network(cidr)
+            for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+        )
+    except ValueError:
+        return False
+
+
+def scantext_url():
+    path = core.HOME / "private" / "scantext.url"
+    return path.read_text().strip() if path.is_file() else ""
+
+
+def credential(e):
+    name = e.get("key_env")
+    if not name:
+        return ""
+    kind = e["kind"]
+    if kind == "mineru_cloud":
+        require(e["url"] == MINERU_URL and name == "MINERU_API_TOKEN", "MinerU 官方地址或凭证配置有误")
+    elif kind == "scantext":
+        require(
+            name == "SCANTEXT_API_KEY"
+            and e["url"] == (scantext_url() or "http://127.0.0.1:12911/api/v1/parse/sync"),
+            "scantext-pp 地址变化，请重新配置",
+        )
+    else:
+        return os.getenv(name, "")
+    if name in os.environ:
+        return os.environ[name].strip()
+    path = core.HOME / "private" / ("mineru.token" if kind == "mineru_cloud" else "scantext.token")
+    try:
+        if (
+            path.is_file()
+            and not path.is_symlink()
+            and path.stat().st_size <= 8192
+            and (os.name == "nt" or not path.stat().st_mode & 0o077)
+        ):
+            return path.read_text(encoding="ascii").strip()
+    except (UnicodeError, OSError):
+        pass
+    return ""
+
+
 def profiles():
     with CONF.open("rb") as f:
         items = tomllib.load(f)["engines"]
@@ -88,6 +139,8 @@ def profiles():
             require(name not in items and obj["kind"] == "custom", "本地服务 ID 冲突或协议有误")
             items[name] = obj
     for name, obj in items.items():
+        if obj["kind"] == "scantext" and scantext_url():
+            obj["url"] = scantext_url()
         _defaults(name, obj)
     return items
 
@@ -111,6 +164,12 @@ def _defaults(name, obj):
         require(
             url.scheme == "https"
             or url.hostname in ("localhost", "127.0.0.1", "::1")
+            or (
+                kind == "scantext"
+                and obj["url"] == scantext_url()
+                and url.path == "/api/v1/parse/sync"
+                and _private_ip(url.hostname)
+            )
             or (obj.get("allow_insecure_lan") is True and not obj.get("key_env")),
             "远程接口应使用 HTTPS。无凭证内网服务可在配置中显式启用 allow_insecure_lan",
         )
@@ -135,7 +194,7 @@ def options():
             "external": e["kind"] not in LOCAL,
             "revision": fingerprint(e),
             "key_env": e.get("key_env", ""),
-            "credential_ready": not e.get("key_env") or bool(os.getenv(e["key_env"])),
+            "credential_ready": not e.get("key_env") or bool(credential(e)),
             "transport": e.get("transport", ""),
             "format": e.get("format", "text"),
             "result_path": e.get("result_path", ""),
@@ -156,6 +215,10 @@ def configure(name, params=None, timeout=None, revision=None):
     if params is not None:
         require(type(params) is dict and len(dump(params)) <= 32768, "参数须为 JSON 对象，最多 32 KB")
         no_credentials(params)
+        if e["kind"] in ("mineru_cloud", "scantext"):
+            for key in ("model_version", "is_ocr", "mode"):
+                if key in e["params"]:
+                    require(params.get(key) == e["params"][key], "切换模式请直接选用对应服务")
         e["params"] = params
     return _validate(e)
 
@@ -193,6 +256,37 @@ def _validate(e):
         require(
             not set(args) & {"stream", "messages", "tools", "functions", "n"}, "请使用单结果非流式模式"
         )
+    if k == "mineru_cloud":
+        require(
+            set(args) == {"model_version", "is_ocr", "enable_table", "enable_formula", "language"}
+            and args["model_version"] in ("vlm", "pipeline")
+            and all(type(args[x]) is bool for x in ("enable_table", "enable_formula", "is_ocr"))
+            and isinstance(args["language"], str)
+            and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", args["language"]),
+            "MinerU 官方参数有误",
+        )
+    if k == "scantext":
+        require(args.get("mode") in ("auto", "vl_native"), "scantext-pp 模式有误")
+        for key, value in args.items():
+            if key in ("ocr_dpi", "hybrid_dpi"):
+                require(type(value) is int and 72 <= value <= 600, "DPI 范围 72–600")
+            elif key != "mode":
+                require(
+                    key
+                    in (
+                        "include_chars",
+                        "vl_enabled",
+                        "ppocr_enabled",
+                        "use_layout_detection",
+                        "use_chart_recognition",
+                        "use_seal_recognition",
+                        "use_ocr_for_image_block",
+                        "use_doc_orientation_classify",
+                        "use_doc_unwarping",
+                    )
+                    and type(value) is bool,
+                    "scantext-pp 参数有误",
+                )
     if k in HTTP:
         require(
             not set(args)
