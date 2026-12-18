@@ -1096,3 +1096,27 @@ dialog.big .close {
 #caseList button {
   border-radius: 10px;
 }
+
+.auditRow {
+  border-top: 1px solid #dedee3;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.auditRow summary {
+  cursor: pointer;
+  line-height: 2;
+}
+.auditRow details {
+  padding: 10px 16px;
+  margin-top: 12px;
+  background: #f7f7f9;
+}
+.auditRow del,
+.auditRow ins {
+  background: #fce4df;
+  padding: 2px 4px;
+  text-decoration: none;
+}
+.auditRow ins {
+  background: #e3ebff;
+}

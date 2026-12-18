@@ -124,6 +124,14 @@ def history():
     return sorted(states, key=lambda s: s["created"], reverse=True)
 
 
+@app.get("/api/forms-audit", include_in_schema=False)
+def forms_audit(req: Request):
+    path = core.HOME / "private" / "forms-audit.json"
+    if not req.state.operator or not path.is_file() or path.is_symlink():
+        return {}
+    return core.read(path)
+
+
 @app.get("/api/cases", include_in_schema=False)
 def cases(req: Request):
     path = core.HOME / "private" / "cases.json"

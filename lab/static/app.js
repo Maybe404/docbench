@@ -331,6 +331,7 @@ async function render() {
         sets: "数据集",
         review: "人工复核",
         cases: "错误案例",
+        audit: "离线复核",
         services: "解析服务",
         rules: "评分说明",
         api: "API 接入",
@@ -342,6 +343,7 @@ async function render() {
     if (tab === "review")
       return await reviewPage(id, location.hash.slice(1).split("/"));
     if (tab === "batch") return await batchPage(arg, id);
+    if (tab === "audit") return await formsAudit(id, arg);
     if (tab === "cases") return await caseLibrary(id);
     if (tab === "services") return servicePage();
     if (tab === "api") return apiPage();
@@ -1221,7 +1223,7 @@ async function openReport(h, v) {
       opt("", "全部状态") +
       opt("issue", "主项差异或提示") +
       [
-        ["content", "内容有误"],
+        ["content", "内容差异（含标点与表示）"],
         ["strict", "严格文本差异"],
         ["numbers", "数字有误"],
         ["shape", "格位或跨度有误"],
@@ -1969,7 +1971,7 @@ document.addEventListener("click", async (e) => {
       dialog("全部指标与原始计数", breakdown(resultView.report.summary));
     if (k === "filter") {
       $("itemStatus").value = x;
-      await Promise.all([loadItems(1), runReviewStrip(run, v)]);
+      await loadItems(1);
       $("list").scrollIntoView({ behavior: "smooth" });
     }
     if (k === "pause") {

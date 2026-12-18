@@ -787,7 +787,7 @@ async function caseLibrary(id) {
   const entries = await call("/api/cases");
   if (id !== view) return;
   $("main").innerHTML =
-    `<h1>错误案例</h1><p class="hint">逐页对照原件和服务输出。同页可能有多种问题，标为「保留」仅代表本次观察点符合。目审不计入自动评分。</p>`;
+    `<h1>错误案例</h1>${auditLinks()}<p>下方筛选只针对目审记录，选择渠道仍包含保留和缺证。查看全部字符差异请打开上方的内容差异。</p><p class="hint">逐页对照原件和服务输出。同页可能有多种问题，标为「保留」仅代表本次观察点符合。目审不计入自动评分。</p>`;
   if (!entries.length) {
     $("main").innerHTML += hint("当前工作区暂无案例");
     return;
@@ -872,5 +872,99 @@ async function caseLibrary(id) {
     ".caseFilter select,.caseFilter input",
   ))
     el.oninput = filter;
+  const jump = location.hash.split("/")[1];
+  const entry = entries.find((e) => e.run + "-" + e.page === jump);
+  if (entry) {
+    $("case-engine").value = entry.engine;
+    $("case-file").value = entry.file;
+    $("caseSearch").value = String(entry.page);
+  }
   filter();
+}
+
+function auditLinks() {
+  return `<div class="line caseFilter"><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
+}
+
+async function formsAudit(id, mode) {
+  const data = await call("/api/forms-audit");
+  if (id !== view) return;
+  $("main").innerHTML =
+    `<h1>离线复核</h1>${auditLinks()}<section id="auditBody"></section>`;
+  const body = $("auditBody");
+  if (!data.results) {
+    body.textContent = "本机尚无复核快照或无访问权限";
+    return;
+  }
+  if (mode === "content") {
+    const { docs, run, total, edits } = data.content;
+    body.innerHTML = `<h2>MinerU VLM · ${(100 - (100 * edits) / total).toFixed(2)}% 内容准确率</h2>
+ <p>10 份合成 PDF · ${total} 个去空白参考字符 · ${edits} 次编辑 · ${docs.filter((d) => d.edits).length} 份存在差异　<a href="#run/${sid(run)}">原批次</a></p>
+ <p class="caseNote">金额、日期、编号错误与标点、公式写法差异都计入编辑距离。以下按整份文本对齐，连续编辑会合成一段。位置从 1 开始，∅ 代表空串。与 11 页真实报表独立。</p>
+ ${docs.map((d) => `<details class="auditRow"><summary><b>${esc(d.uid)}</b>　${d.edits} 次编辑 / ${d.size} 字符</summary><button class="small auditOpen" data-uid="${esc(d.uid)}">原件、答案与输出</button>${d.ops.map((x) => `<p>第 ${x.ref[0] + 1} 位　${esc(x.before)}<del>${esc(x.expected || "∅")}</del> → <ins>${esc(x.actual || "∅")}</ins>${esc(x.after)}</p>`).join("") || "去空白内容一致"}</details>`).join("")}`;
+    for (const button of body.querySelectorAll(".auditOpen")) {
+      button.onclick = () =>
+        inspectSample(sid(button.dataset.uid), sid(run)).catch((e) =>
+          notice(e.message),
+        );
+    }
+    return;
+  }
+  const all = data.results;
+  const engines = [...new Set(all.map((r) => r.engine))];
+  body.innerHTML = `<h2>结构复核 · ${all.filter((r) => r.manual === r.auto).length} / ${all.length} 个页次标签一致</h2>
+ <p>${esc(data.version)} · 仅评标注点。错误优先于错页，其次为缺证。保留仅表示已检查项通过。目审的“存疑”单列为分歧。</p>
+ <p class="caseNote">灰底按禁填候选区检查，白底按可填候选区检查。空格保留不代表输出能区分两者。页归属使用切片页号，标题使用原件物理页号。</p>
+ <div class="line caseFilter"><select id="auditEngine" aria-label="渠道">${opt("", "全部渠道")}${engines.map((v) => opt(v, v, v === "MinerU VLM")).join("")}</select>
+ <select id="auditStatus" aria-label="复核状态">${["全部页次", "目审分歧", "含错误", "含错页", "含缺证"].map((v) => opt(v)).join("")}</select><span id="auditTotal"></span></div><div id="auditRows"></div>`;
+  function renderRows() {
+    const engine = $("auditEngine").value,
+      filter = $("auditStatus").value;
+    const rows = all.filter(
+      (r) =>
+        (!engine || engine === r.engine) &&
+        (filter === "全部页次" ||
+          (filter === "目审分歧"
+            ? r.auto !== r.manual
+            : r.counts[filter.slice(1)])),
+    );
+    $("auditTotal").textContent = rows.length + " 个页次";
+    const fmt = (v) =>
+      esc(
+        v === null
+          ? "未提供可定位证据"
+          : v === ""
+            ? "空格"
+            : typeof v === "string"
+              ? v
+              : JSON.stringify(v),
+      );
+    $("auditRows").innerHTML = rows
+      .map(
+        (
+          r,
+        ) => `<details class="auditRow"><summary>${badge(r.auto, r.auto === "错误" ? "bad" : r.auto === "保留" ? "" : "warn")} <b>${esc(r.file)} · 第 ${+r.page} 页</b>　${esc(r.engine)}　目审 ${esc(r.manual)} ${r.manual !== r.auto ? "· 分歧" : ""}　${Object.entries(
+          r.counts,
+        )
+          .map(([k, v]) => esc(k) + " " + +v)
+          .join(" / ")}</summary>
+ <p>目审记录　${esc(r.note)}</p><a href="#cases/${sid(r.run)}-${+r.page}">对照原件与输出${r.original !== r.run ? "（已保存的重试）" : ""}</a>
+ ${["错误", "错页", "缺证", "通过"]
+   .filter((k) => r.counts[k])
+   .map(
+     (k) =>
+       `<details ${["错误", "错页"].includes(k) ? "open" : ""}><summary>${k} · ${+r.counts[k]}</summary>${r.tests
+         .filter((t) => t.status === k)
+         .map(
+           (t) =>
+             `<p><b>${esc(t.kind)} · ${esc(t.label)}</b><br>预期　${fmt(t.expected)}<br>实际　${fmt(t.actual)}</p>`,
+         )
+         .join("")}</details>`,
+   )
+   .join("")}</details>`,
+      )
+      .join("");
+  }
+  $("auditEngine").onchange = $("auditStatus").onchange = renderRows;
+  renderRows();
 }
