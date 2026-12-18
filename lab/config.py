@@ -104,7 +104,12 @@ def credential(e):
     if not name:
         return ""
     kind = e["kind"]
-    if kind == "mineru_cloud":
+    if name == "DOCBENCH_MAGPIE_TOKEN":
+        require(
+            kind == "vision" and e["url"] == "http://127.0.0.1:3425/v1/chat/completions",
+            "Magpie 仅限指定本机地址",
+        )
+    elif kind == "mineru_cloud":
         require(e["url"] == MINERU_URL and name == "MINERU_API_TOKEN", "MinerU 官方地址或凭证配置有误")
     elif kind == "scantext":
         require(
@@ -116,7 +121,11 @@ def credential(e):
         return os.getenv(name, "")
     if name in os.environ:
         return os.environ[name].strip()
-    path = core.HOME / "private" / ("mineru.token" if kind == "mineru_cloud" else "scantext.token")
+    path = (
+        core.HOME
+        / "private"
+        / {"vision": "magpie.token", "mineru_cloud": "mineru.token", "scantext": "scantext.token"}[kind]
+    )
     try:
         if (
             path.is_file()

@@ -883,15 +883,18 @@ async function caseLibrary(id) {
 }
 
 function auditLinks() {
-  return `<div class="line caseFilter"><a class="button" href="#audit/business">业务错误对照</a><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
+  return `<div class="line caseFilter"><a class="button" href="#audit/judge">交叉校验与 Qwen</a><a class="button" href="#audit/business">业务错误对照</a><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
 }
 
 async function formsAudit(id, mode) {
-  const data = await call("/api/forms-audit");
+  const data = await call(
+    mode === "judge" ? "/api/judge-report" : "/api/forms-audit",
+  );
   if (id !== view) return;
   $("main").innerHTML =
     `<h1>离线复核</h1>${auditLinks()}<section id="auditBody"></section>`;
   const body = $("auditBody");
+  if (mode === "judge") return judgeView(body, data);
   if (!data.results) {
     body.textContent = "本机尚无复核快照或无访问权限";
     return;
@@ -1165,4 +1168,61 @@ function businessView(body, data) {
   ))
     el.oninput = draw;
   draw();
+}
+
+function judgeView(body, data) {
+  if (!data.cases) {
+    body.textContent = "暂无本机交叉校验报告";
+    return;
+  }
+  const action = {
+    keep: "漏检",
+    review: "提示复核",
+    replace: "建议改用原生 VL",
+  };
+  const labels = [
+    "scantext 自动 + 原生 VL",
+    "Qwen + 原生 VL",
+    "scantext 自动 + Qwen",
+  ];
+  body.innerHTML = `<h2>交叉校验 · ${data.cases.length} 个已知异常</h2>
+ <p class="caseNote">基准为 MinerU VLM。程序先读取匿名预测并冻结决策，再核对答案。样本已参与规则设计，只用于回归。下方的 Qwen 结果是独立转录，不参与第一轮决策。</p>
+ <div style="overflow:auto"><table><thead><tr><th>校验渠道</th><th>自动修对</th><th>提示复核</th><th>漏检</th><th>正确字段误报</th><th>正确字段改错</th></tr></thead><tbody>${data.variants.map((v, i) => `<tr><td>${labels[i]}</td><td>${+v.controls.fixed}</td><td>${+v.actions.review}</td><td>${v.actions.keep || 0}</td><td>${+v.controls.false_alarm} / ${+v.controls.correct}</td><td>${v.controls.corrupted || 0} / ${+v.controls.correct}</td></tr>`).join("")}</tbody></table></div>
+ <p class="hint">正确对照限于合成样本的可对齐字段。保留原始预测，未回写文档。表格页界和缺行只提醒复核。</p>
+ <div class="line caseFilter"><select id="judgeFilter" aria-label="决策筛选">${opt("", "全部异常")}${Object.entries(
+   action,
+ )
+   .map(([k, v]) => opt(k, v))
+   .join(
+     "",
+   )}${opt("extra", "仅 Qwen 补回")}${opt("missing", "Qwen 未补回")}</select><b id="judgeCount"></b>
+ <a href="#run/${sid(data.qwen[0])}">Qwen · 合成 18 页</a><a href="#run/${sid(data.qwen[1])}">Qwen · 公开 11 页</a></div><div id="judgeList"></div>`;
+  function paint() {
+    const f = $("judgeFilter").value;
+    const items = data.cases.filter(
+      (c) =>
+        !f ||
+        f === c.event.action ||
+        (f === "extra" && c.qok && !c.old) ||
+        (f === "missing" && !c.qok),
+    );
+    $("judgeCount").textContent = items.length + " 项";
+    $("judgeList").innerHTML = items
+      .map(
+        (
+          c,
+        ) => `<details class="auditRow"><summary>${badge(action[c.event.action], c.event.action === "keep" ? "bad" : "")}　<b>${esc(c.kind)} · ${esc(c.uid)} 第 ${+c.page} 页</b>　${c.qok ? (c.old ? "Qwen 同项正确" : "仅 Qwen 补回") : "Qwen 未补回"}</summary>
+  <p>原答案　${esc(c.expected)}<br>MinerU VLM　${esc(c.original || "未输出")}<br>判定依据　${esc(c.event.reason || "三路一致，仍可能同错")}${c.event.action === "replace" ? "<br>采用原生 VL　" + esc(c.event.values[c.event.source]) : ""}<br>Qwen　${esc(c.q?.actual || "无可确认的同项证据")}</p><button class="small" data-judge="${esc(c.uid)}" data-page="${+c.num}" data-case-run="${sid(data.qwen[c.uid.startsWith("health") || c.uid.startsWith("labor") ? 1 : 0])}">核对原件与 Qwen 输出</button></details>`,
+      )
+      .join("");
+    for (const b of body.querySelectorAll("[data-judge]"))
+      b.onclick = () =>
+        inspectSample(
+          sid(b.dataset.judge),
+          b.dataset.caseRun,
+          +b.dataset.page,
+        ).catch((e) => notice(e.message));
+  }
+  $("judgeFilter").onchange = paint;
+  paint();
 }

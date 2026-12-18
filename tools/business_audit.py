@@ -147,7 +147,7 @@ def band(uid, page, t):
     return None
 
 
-def report(forms):
+def report(forms, extra=None):
     records = defaultdict(dict)
     scores = defaultdict(Counter)
     sources = {}
@@ -190,7 +190,17 @@ def report(forms):
     for r in forms["results"]:
         sources[r["uid"]] = r["sha256"]
         add(r["engine"], r["run"], r["uid"], r["page"], r["num"], "cnforms11", form_checks(r))
-    require(len(files) == 4 * 29, "页次不完整")
+    engines = list(ORDER)
+    if extra:
+        name, by_page = extra
+        engines.append(name)
+        for (uid, page), (run, num, pack, checks) in by_page.items():
+            require(
+                uid in sources and service.detail(run, uid)["sample"]["sha256"] == sources[uid],
+                "附加批次原件不一致",
+            )
+            add(name, run, uid, page, num, pack, checks)
+    require(len(files) == len(engines) * 29, "页次不完整")
     cases = []
     for (uid, page, num, pack, key), entries in records.items():
         if all(v["level"] == PASS for v in entries.values()):
@@ -211,7 +221,7 @@ def report(forms):
             c["page"],
         )
 
-    return dict(version="business-1", engines=ORDER, scores=scores, cases=sorted(cases, key=priority))
+    return dict(version="business-1", engines=engines, scores=scores, cases=sorted(cases, key=priority))
 
 
 def main():

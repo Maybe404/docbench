@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 import tempfile
 from base64 import b64encode
@@ -12,6 +11,7 @@ from zipfile import ZipFile
 
 import httpx
 
+from .config import credential
 from .core import HOME, loads, require, save, sha, slug
 from .formats import canonical
 from .media import render
@@ -165,7 +165,7 @@ def remote(data, ext, n, e, keep):
     params = dict(e["params"])
     fmt = e.get("format", "text")
     h = {}
-    key = os.environ.get(e.get("key_env", ""), "")
+    key = credential(e)
     if e.get("key_env"):
         require(key, "请设置密钥环境变量 " + e["key_env"])
         h[e.get("key_header", "Authorization")] = e.get("key_prefix", "Bearer ") + key
