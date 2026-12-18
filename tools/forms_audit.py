@@ -47,7 +47,7 @@ def content(run):
     return dict(run=run, docs=sorted(docs, key=lambda x: -x["edits"]), total=total, edits=edits)
 
 
-def main():
+def main(*, publish=True):
     ref = build()
     digest = sha(dump(ref))
     target = DIR / ("reference-" + digest + ".json")
@@ -113,7 +113,8 @@ def main():
         content=synth,
     )
     save(DIR / ("audit-" + sha(dump(report)) + ".json"), report)
-    save(BASE / "forms-audit.json", report)
+    if publish:
+        save(BASE / "forms-audit.json", report)
     print(digest, sha(dump(report)))
     for engine in ENGINES.values():
         rows = [r for r in results if r["engine"] == engine]
@@ -123,6 +124,7 @@ def main():
             [(r["page"], r["manual"], r["auto"]) for r in rows if r["manual"] != r["auto"]],
         )
         print(sum((r["counts"] for r in rows), Counter()))
+    return report
 
 
 if __name__ == "__main__":

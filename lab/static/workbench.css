@@ -1120,3 +1120,76 @@ dialog.big .close {
 .auditRow ins {
   background: #e3ebff;
 }
+
+.bizBody {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.bizBody #caseList button,
+#bizDetail {
+  overflow-wrap: anywhere;
+}
+#bizDetail > .line {
+  margin: 0 0 12px;
+}
+.bizCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(230px, 1fr);
+  gap: 18px;
+}
+#bizViewport {
+  margin: 8px 0;
+  border: 1px solid #dedee3;
+  overflow: auto;
+  max-height: 58vh;
+  background: #fafafa;
+}
+#bizImage {
+  position: relative;
+}
+#bizImage img {
+  display: block;
+  width: 100%;
+}
+#bizImage span {
+  position: absolute;
+  box-sizing: border-box;
+  outline: 2px solid #c67a13;
+  background: #feb73324;
+  pointer-events: none;
+}
+#bizViewport.bizZoom {
+  height: 42vh;
+}
+.bizZoom #bizImage {
+  min-width: 780px;
+}
+.bizRead > div {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+.bizRead small,
+.bizRead strong {
+  display: block;
+}
+.bizRead strong {
+  margin: 4px 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.bizSelected {
+  background: #fff3ef;
+  border-radius: 8px;
+}
+@media (max-width: 1050px) {
+  .bizCompare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .bizBody {
+    display: block;
+  }
+  .bizBody #caseList {
+    max-height: 25vh;
+  }
+}

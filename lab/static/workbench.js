@@ -883,7 +883,7 @@ async function caseLibrary(id) {
 }
 
 function auditLinks() {
-  return `<div class="line caseFilter"><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
+  return `<div class="line caseFilter"><a class="button" href="#audit/business">业务错误对照</a><a class="button" href="#cases">目审记录</a><a class="button" href="#audit/content">MinerU VLM · 内容差异</a><a class="button" href="#audit/forms">11 页 · 四路结构复核</a></div>`;
 }
 
 async function formsAudit(id, mode) {
@@ -896,6 +896,7 @@ async function formsAudit(id, mode) {
     body.textContent = "本机尚无复核快照或无访问权限";
     return;
   }
+  if (mode === "business") return businessView(body, data.business);
   if (mode === "content") {
     const { docs, run, total, edits } = data.content;
     body.innerHTML = `<h2>MinerU VLM · ${(100 - (100 * edits) / total).toFixed(2)}% 内容准确率</h2>
@@ -967,4 +968,201 @@ async function formsAudit(id, mode) {
   }
   $("auditEngine").onchange = $("auditStatus").onchange = renderRows;
   renderRows();
+}
+
+function businessView(body, data) {
+  if (!data) {
+    body.textContent = "尚未生成业务复核快照";
+    return;
+  }
+  const [vlm, auto, native, old] = data.engines;
+  const kinds = [
+    ...new Set(
+      data.cases.flatMap((c) =>
+        Object.values(c.values)
+          .filter((v) => v.level !== "一致")
+          .map((v) => v.kind),
+      ),
+    ),
+  ];
+  const levels = ["关键", "需复核", "仅格式", "缺证"];
+  const brief = (t) =>
+    !t ? "无同项证据" : t.actual === "" ? "未输出" : t.actual;
+  const match = (c, e) => c.values[e]?.level === "一致";
+  const causes = {
+    金额: "金额与原件不符，直接影响结算。请同时核对调整额和结算总额。",
+    日期: "日期字段发生变化，不能沿用原件的业务日期。",
+    时间: "时间字段不同，可能改变事件顺序。",
+    正负号: "符号改变会影响收支方向或数值范围。",
+    编号: "编号逐字符匹配，保留前导零，区分 I、l、1 以及 O、0。",
+    数字: "数值或对应分值不一致。需核对数量、档位或范围。",
+    整行遗漏: "缺少原文中的整行或选项，可能遗漏操作要求。",
+    跨页归属:
+      "结构行被放在其他页，按页回查会失败。文字可能仍在合并后的表格里。",
+    表头归属: "列与父表头或字段不对应，不能直接按列取数。",
+    空白行丢失:
+      "续表只保留四排独立空格，签字栏跨十列进入表内。无法确定少的是哪一个期间。",
+    续表标识: "缺少续表字样，后续自动拼表可能受影响。",
+    表示格式: "按限定规则还原全半角或摄氏度表示后内容一致。",
+    标点: "标点变化可能影响断句，暂列复核。",
+    底色证据: "空白不代表允许填写。缺少可核验的底色标记。",
+  };
+  body.innerHTML = `<h2>业务错误对照</h2><p class="hint">10 份合成文件和 11 页真实报表 · 仅使用历史结果。按检查项计数，同一页可有多项。原生 PaddleOCR-VL 为 scantext-pp 的另一条路径。</p>
+ <div class="line caseFilter bizFilters">
+ <select aria-label="解析渠道" id="bizEngine">${data.engines.map((e) => opt(e, e === old ? e + "（历史）" : e)).join("")}</select>
+ <select aria-label="严重程度" id="bizLevel">${opt("", "全部程度")}${levels.map((l) => opt(l, l, l === "关键")).join("")}</select>
+ <select aria-label="错误类型" id="bizKind">${opt("", "全部类型")}${kinds.map((k) => opt(k)).join("")}${kinds.includes("正负号") ? "" : opt("正负号", "正负号（0）")}</select>
+ <select aria-label="scantext 同项" id="bizMatch">${opt("", "scantext 同项对照")}${opt("hit", "至少一路一致")}${opt("miss", "无一致证据")}</select>
+ <input id="bizQuery" placeholder="文件、页码、原文或结果"></div>
+ <p id="bizCount"></p><div class="caseBody bizBody"><aside id="caseList"></aside><section id="bizDetail"></section></div>`;
+  const title = (c) =>
+    c.uid.startsWith("health")
+      ? "卫生规范"
+      : c.uid === "labor08"
+        ? "劳动工资"
+        : c.uid;
+  const severity = (v) =>
+    badge(
+      v.level,
+      v.level === "关键" ? "bad" : v.level === "需复核" ? "warn" : "",
+    );
+  function show(c, e) {
+    const t = c.values[e],
+      pane = $("bizDetail"),
+      pack = sid(c.pack),
+      uid = sid(c.uid);
+    const src = `/api/preview/${pack}/${uid}/${+c.num}?dpi=144`;
+    const peers = [e, ...data.engines.filter((k) => k !== e && k !== old)];
+    const mapping =
+      c.uid === "office-014-weasyprint-mapping" &&
+      ["金额", "日期", "时间", "数字", "编号"].includes(t.kind);
+    const note = mapping
+      ? "此样本的 PDF 文字层包含错误字符映射。数值与可见原件冲突，不能据此确定服务内部采用了哪条路径。"
+      : "";
+    const band = t.band;
+    const specific =
+      t.kind === "跨页归属" && c.page === 87
+        ? "scantext 自动保留了页界，但第 28 题丢了分值，不能直接替换整页。"
+        : t.kind === "整行遗漏" && c.page === 15
+          ? "两路 scantext 都有建议复查和建议转诊，只有自动路由同时保留了本页位置。"
+          : t.kind === "空白行丢失" && c.uid === "labor08"
+            ? "两路 scantext 都无法独立对齐该续表，不能证明能补回空白行。"
+            : "";
+    pane.innerHTML = `<div class="line caseFilter">${severity(t)} <b>${esc(t.kind)} · ${esc(title(c))} 第 ${+c.page} 页</b> <a href="/api/file/${pack}/${uid}">下载原件${c.pack === "cnforms11" ? "切片" : ""}</a></div>
+ <div class="bizCompare"><div>
+ <div class="line"><b>原件</b><button id="bizZoom" class="small">${band ? "查看整页" : "放大"}</button></div>
+ <div id="bizViewport"><div id="bizImage"><img alt="原件第 ${+c.page} 页">${band ? `<span style="left:${band[0] * 100}%;top:${band[1] * 100}%;width:${band[2] * 100}%;height:${band[3] * 100}%"></span>` : ""}</div></div>
+ <small>${esc(c.uid)} · ${esc(t.label)}</small>
+ </div><div class="bizRead"><div><small>标准答案</small><strong>${esc(t.expected)}</strong></div>
+ ${peers
+   .map((k) => {
+     const v = c.values[k];
+     return `<div class="${k === e ? "bizSelected" : ""}"><small>${esc(k)}　${v ? severity(v) : ""}</small><strong>${esc(brief(v))}</strong>${v ? `<button class="link" data-biz-run="${esc(v.run)}">查看该路完整输出</button>` : ""}</div>`;
+   })
+   .join("")}
+ </div></div>
+ <p class="caseNote">${esc(causes[t.kind] || "请结合原件和该路输出复核标注范围内的差异。")} ${esc(note)} ${esc(specific)}</p>
+ <p class="hint">一致仅表示同一检查项符合。跨页归属、内容和表头分别核对，不能直接替换整页。缺少同项证据时不推断正确。</p>`;
+    const box = $("bizViewport"),
+      img = box.querySelector("img");
+    let zoom = !!band;
+    function position() {
+      box.classList.toggle("bizZoom", zoom);
+      if (zoom && band) {
+        box.scrollTop =
+          img.clientHeight * (band[1] + band[3] / 2) - box.clientHeight / 2;
+        box.scrollLeft = Math.max(0, img.clientWidth * band[0] - 18);
+      } else box.scrollTop = box.scrollLeft = 0;
+    }
+    call(src, undefined, true)
+      .then(async (response) => {
+        if (
+          response.headers.get("X-Input-Sha256") !== c.sha256 ||
+          Number(response.headers.get("X-Page")) !== c.num
+        )
+          throw Error("原件或页号已变化，请重新核对");
+        const file = await response.blob();
+        if (!img.isConnected) return;
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          position();
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          box.textContent = "无法显示原件";
+        };
+        img.src = url;
+      })
+      .catch((err) => {
+        box.textContent = err.message;
+      });
+    $("bizZoom").onclick = () => {
+      zoom = !zoom;
+      position();
+      $("bizZoom").textContent = zoom ? "查看整页" : "放大";
+    };
+    for (const b of pane.querySelectorAll("[data-biz-run]"))
+      b.onclick = () =>
+        inspectSample(uid, sid(b.dataset.bizRun), +c.num).catch((err) =>
+          notice(err.message),
+        );
+  }
+  function draw() {
+    const e = $("bizEngine").value,
+      l = $("bizLevel").value,
+      k = $("bizKind").value,
+      q = $("bizQuery").value.toLowerCase().trim(),
+      m = $("bizMatch");
+    m.hidden = e !== vlm;
+    const rows = data.cases.filter((c) => {
+      const t = c.values[e];
+      return (
+        t &&
+        t.level !== "一致" &&
+        (!l || t.level === l) &&
+        (!k || t.kind === k) &&
+        (e !== vlm ||
+          !m.value ||
+          (match(c, auto) || match(c, native)) === (m.value === "hit")) &&
+        [c.uid, title(c), c.page, t.expected, t.actual, t.label]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)
+      );
+    });
+    $("bizCount").textContent =
+      rows.length +
+      " 项 · " +
+      new Set(rows.map((c) => c.uid + "/" + c.page)).size +
+      " 页" +
+      (e === vlm
+        ? "　其中 scantext 至少一路同项一致 " +
+          rows.filter((c) => match(c, auto) || match(c, native)).length +
+          " 项"
+        : "");
+    $("caseList").innerHTML = rows
+      .map((c) => {
+        const v = c.values[e];
+        return `<button>${severity(v)} ${esc(v.kind)}<br><b>${esc(title(c))} · ${+c.page} 页</b><small>${esc(v.expected.slice(0, 30))}</small></button>`;
+      })
+      .join("");
+    const buttons = [...$("caseList").children];
+    buttons.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          buttons.forEach((el) => el.classList.toggle("chosen", el === b));
+          show(rows[i], e);
+        }),
+    );
+    if (buttons.length) buttons[0].click();
+    else
+      $("bizDetail").textContent =
+        "这一组合没有记录。可调整严重程度或错误类型。";
+  }
+  for (const el of body.querySelectorAll(
+    ".bizFilters select,.bizFilters input",
+  ))
+    el.oninput = draw;
+  draw();
 }
