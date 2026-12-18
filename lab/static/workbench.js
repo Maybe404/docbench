@@ -74,9 +74,13 @@ async function workspace(v, home) {
   const history = init.history;
   $("main").innerHTML =
     `<div class="row"><h1>${title}</h1><div class="line counts"><a href="#sets">${count(init.packs.length)} 套数据集</a><span>${count(init.packs.reduce((n, p) => n + p.count, 0))} 份输入</span><a href="#services">${init.engines.length} 项服务配置</a></div></div>` +
-    (home ? overview(stats) : "") +
+    (home
+      ? history.length
+        ? `<details class="distribution"><summary>运行分布与最新判定</summary>${overview(stats)}</details>`
+        : overview(stats)
+      : "") +
     (history.length
-      ? `<section class="card space"><div class="row pad"><h2>${home ? "运行记录" : "全部运行"} <small id="runTotal"></small></h2>
+      ? `<section class="card space history-list"><div class="row pad"><h2>${home ? "运行记录" : "全部运行"} <small id="runTotal"></small></h2>
     <div class="line filters"><input id="runSearch" type="search" placeholder="服务、数据集或批次" aria-label="搜索运行">
     <select id="runState" aria-label="运行状态">${opt("", "全部状态") + [...new Set(history.map((h) => h.status))].map((k) => opt(k, statuses[k])).join("")}</select>
     <select id="runPack" aria-label="按数据集筛选">${opt("", "全部数据集") + [...new Set(history.map((h) => h.pack))].map((k) => opt(k, packName(k))).join("")}</select></div></div>

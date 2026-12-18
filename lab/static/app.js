@@ -1,5 +1,10 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
+$("quickNew").onclick = (event) => {
+  event.preventDefault();
+  $("new").click();
+};
+$("fold").onclick = () => document.body.classList.toggle("folded");
 const esc = (v) =>
   String(v ?? "").replace(
     /[&<>"']/g,
@@ -308,6 +313,10 @@ async function render() {
     const obj = await call("/api/init");
     if (id !== view) return;
     init = obj;
+    const latest = init.history[0];
+    $("latestTask").innerHTML = latest
+      ? `<small>最近运行</small><b>${esc(latest.label)}</b><small>${esc(packName(latest.pack))} · ${count(latest.total)} 份</small><a class="primary button" href="${runLink(latest)}">${latest.batch ? "查看对照" : "查看报告"}</a>`
+      : "";
     $("queueCount").textContent = "";
     if (!["home", "history"].includes(tab)) refreshQueueCount(id);
     $("place").textContent =
@@ -1490,6 +1499,7 @@ async function inspectSample(uid, run = null, page = 1, previous = {}) {
       opt("240", "高清") +
       "</select>" +
       '<select id="zoom" aria-label="预览缩放">' +
+      opt("fit", "整页") +
       opt(100, "适宽") +
       opt(150, "150%") +
       opt(220, "220%") +
@@ -1547,10 +1557,15 @@ async function inspectSample(uid, run = null, page = 1, previous = {}) {
   $("renderer").onchange = $("resolution").onchange = () => loadImage(st);
   $("zoom").onchange = () => {
     const im = $("viewer").querySelector("img");
-    if (im) im.style.width = $("zoom").value + "%";
+    if (im) setPreviewSize(im);
   };
   loadImage(st);
   paintPane(st);
+}
+function setPreviewSize(im) {
+  const zoom = $("zoom").value;
+  im.classList.toggle("fit-page", zoom === "fit");
+  im.style.width = zoom === "fit" ? "auto" : zoom + "%";
 }
 function movePage(i) {
   const st = previewState;
@@ -1609,7 +1624,7 @@ async function loadImage(st) {
     im.alt = s.id + " 第 " + num + " 页";
     await im.decode();
     if (st.m !== modal || st.req !== q) return;
-    im.style.width = $("zoom").value + "%";
+    setPreviewSize(im);
     $("viewer").replaceChildren(im);
     if (r.headers.get("x-render-warnings") === "1") {
       const warning = document.createElement("div");
@@ -1668,7 +1683,7 @@ async function paintPane(st) {
       '<div class="block warn">多返回的页面只能在原始输出中查看，已计入整篇比对。</div>';
   if (!st.canPage)
     h +=
-      '<div class="block warn">接口只返回整篇内容，没有可靠页码。切换左侧页面不会切分预测。</div>';
+      '<div class="block warn">接口只返回整篇内容，没有可靠页码。切换原件页码不会切分预测。</div>';
   if (rec?.warnings.length)
     h += '<div class="block warn">' + esc(rec.warnings.join(" · ")) + "</div>";
   if (tab === "diff") {
