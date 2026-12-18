@@ -145,3 +145,35 @@ def test_scantext(home, monkeypatch):
         )
     )
     assert providers.prediction(payload, vl, 1, "abc")["pages"][0]["text"] == "报告"
+
+
+def test_page_evidence_keeps_blank_and_table():
+    layout = {"pdf_info": [{"page_idx": i, "para_blocks": []} for i in range(3)]}
+    data = [
+        dict(type="text", page_idx=0, text="甲"),
+        dict(type="table", page_idx=2, table_body="<table><tr><td colspan='2'>金额</td></tr></table>"),
+    ]
+    buf = io.BytesIO()
+    with ZipFile(buf, "w") as z:
+        z.writestr("layout.json", json.dumps(layout))
+        z.writestr("doc_content_list.json", json.dumps(data))
+    with ZipFile(buf) as z:
+        obj = providers.zip_evidence(z, 3, 8192)
+    e = {"kind": "mineru_cloud"}
+    obj.update(input_sha256="sample", markdown="不应覆盖分页结果")
+    pred = providers.prediction(core.dump(obj), e, 3, "sample")
+    assert pred["paginated"] and [p["text"] for p in pred["pages"]] == ["甲", "", "金额"]
+    assert pred["pages"][2]["tables"][0][0]["cs"] == 2
+    with pytest.raises(core.Invalid):
+        providers.page_evidence(layout, [dict(data[0], page_idx=-1)], 3)
+    layout["pdf_info"][1]["para_blocks"] = [{"type": "text"}]
+    with pytest.raises(core.Invalid):
+        providers.page_evidence(layout, data, 3)
+    layout["pdf_info"][1]["page_idx"] = 0
+    with pytest.raises(core.Invalid):
+        providers.page_evidence(layout, data, 3)
+
+
+def test_unresolved_table_does_not_duplicate_or_fill_body():
+    pred = providers.page_prediction([[{"type": "table", "page_idx": 0, "table_body": ""}]], 1)
+    assert pred["pages"][0]["warnings"] and not pred["pages"][0]["tables"]

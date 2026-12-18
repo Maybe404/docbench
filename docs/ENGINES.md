@@ -50,7 +50,9 @@
 
 两组默认启用表格与公式，语言 ch。固定同一批样本，横向比较模型，纵向比较 OCR 开关。开关记录的是提交参数，云端实际路由不可见。VLM 的公式开关只影响行内公式。API 版本不锁定模型权重。按原生、扫描、双栏、合并表头、数字与公式分别看错误，公式转录分数不代表数学等价。
 
-使用[官方输出](https://opendatalab.github.io/MinerU/reference/output_files/)中的 full.md 做 Markdown 投影与表格评分。归档 Markdown、批次号、输入和 ZIP 摘要，不归档签名地址、附件或整个 ZIP。多页全文不推断页界，不用来验收页级对应、坐标或跨页表头归属。离线 replay 不联网。
+[官方输出](https://opendatalab.github.io/MinerU/reference/output_files/)优先按 layout.json 核对物理页序和空页，按 *_content_list.json 的 page_idx 分页投影。保留分页块和 full.md，拒绝重号、越界、非空页缺块或只有一份分页文件。旧记录及仅有 full.md 的结果沿用全文投影，多页不推断页界。批次号、原件和 ZIP 摘要可用于核对来源，离线回放不请求云端。
+
+上游可能把续表合并到首页，后续页留下空表块。遇到这种情况，保留原始归属并标记缺失内容，不靠答案反推行号。图片路径、图题不能证明识别了节点与边或图表序列。
 
 ### 两种测试方式
 

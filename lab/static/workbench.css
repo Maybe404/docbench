@@ -984,3 +984,115 @@ dialog.big .close {
     background: white;
   }
 }
+
+.caseFilter {
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.caseBody,
+.casePanes {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 20px;
+}
+.casePanes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.casePanes > div > .line {
+  height: 44px;
+}
+#caseList {
+  max-height: 74vh;
+  overflow: auto;
+}
+#caseList button {
+  display: block;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  width: 100%;
+  line-height: 1.8;
+  padding: 12px;
+  border: 1px solid transparent;
+  background: white;
+  box-shadow: none;
+}
+#caseList button.chosen,
+#caseList button:hover {
+  background: #f5f5f6;
+  border-color: #ddd;
+}
+#caseList small {
+  display: block;
+  color: #63636a;
+  overflow-wrap: anywhere;
+}
+#caseDetail {
+  min-width: 0;
+}
+.caseNote {
+  padding: 12px 16px;
+  background: #f6f6f7;
+  border-left: 3px solid #26262a;
+}
+.caseScroll {
+  max-height: 53vh;
+  overflow: auto;
+}
+.caseScroll img {
+  width: 100%;
+  max-width: none;
+  border: 1px solid #dedee1;
+}
+.caseScroll img.enlarged {
+  width: 190%;
+}
+.caseScroll table {
+  font-size: 12px;
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+.caseScroll td {
+  border: 1px solid #ccc;
+  max-width: 285px;
+  white-space: pre-wrap;
+  padding: 5px;
+  min-width: 30px;
+  overflow-wrap: anywhere;
+}
+.caseScroll pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.caseScroll details {
+  margin: 12px 0;
+}
+@media (max-width: 1100px) {
+  .casePanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .caseBody {
+    display: block;
+  }
+  #caseList {
+    max-height: 25vh;
+    margin-bottom: 16px;
+  }
+}
+
+.caseScroll td.caseGap {
+  background: #f4f4f5;
+  color: #777;
+  text-align: center;
+}
+#caseEngines {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#caseList button {
+  border-radius: 10px;
+}

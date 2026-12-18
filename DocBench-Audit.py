@@ -205,7 +205,7 @@ def structure(pages):
     }
 
 
-def measure(ref, pred, status):
+def measure(ref, pred, status, policy="db-1.0"):
     ok = status == "ok"
     a = ref["pages"]
     b = pred["pages"] if ok else []
@@ -241,8 +241,17 @@ def measure(ref, pred, status):
         and re.findall(letters, exp) == re.findall(letters, hyp)
         and digits(exp) == digits(hyp)
         and left["tables"] == right["tables"]
-        and all(not page.get("warnings") for page in b)
     )
+    if policy == "db-1.1":
+        d["matched_full"] = d["verified_full"]
+        d["unlocated_full"] = int(not located)
+        x, y = [
+            digits(re.sub(r"(?<=\d)[ \xa0]*([,，])[ \xa0]*(?=\d{3}\b|\d{3}[^\d])", r"\1", v))
+            for v in [exp, hyp]
+        ]
+        d["grouped_n"] = len(x)
+        d["grouped_edits"] = distance(x, y)
+    d["verified_full"] = int(d["verified_full"] and all(not page.get("warnings") for page in b))
     d["verified_strict"] = int(
         d["verified_full"] and all(nl(x["text"]) == nl(y["text"]) for x, y in zip(a, b))
     )
@@ -278,6 +287,12 @@ def metrics(c):
     ):
         span = group if group != "shape" else "cells"
         rates[name] = ratio(2 * c[group + "_ok"], c[span] + c["pred_" + span])
+    if "matched_full" in c:
+        rates.update(
+            matched_full=ratio(c["matched_full"], c["full"]),
+            unlocated_full=ratio(c["unlocated_full"], c["full"]),
+            grouped=1 - c["grouped_edits"] / c["grouped_n"] if c["grouped_n"] else None,
+        )
     return rates
 
 
@@ -293,7 +308,7 @@ def audit(root, run):
     folder = root / "runs" / run
     lock = read(folder / "digests.json")
     plan = read(folder / "plan.json", lock["plan.json"])
-    check(plan["policy"] == "db-1.0" and plan["id"] == run, "Unsupported plan")
+    check(plan["policy"] in ("db-1.0", "db-1.1") and plan["id"] == run, "Unsupported plan")
     report = read(folder / "report.json", lock["report.json"])
     rows = read(folder / "rows.json", lock["rows.json"])
     pack = plan["pack"]
@@ -331,7 +346,7 @@ def audit(root, run):
                 details = read(f / "evaluation.json", row["files"]["evaluation.json"])
                 counts = conditions(truth, pred, row["status"], details)
             else:
-                counts = measure(truth, pred, row["status"])
+                counts = measure(truth, pred, row["status"], plan["policy"])
             compare(context, counts, row["counts"], row["rates"])
             check(line["status"] == row["status"], context)
             for k, v in counts.items():

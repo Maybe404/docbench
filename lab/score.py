@@ -13,7 +13,7 @@ from rapidfuzz.distance import Levenshtein as edit
 from .core import grid, require
 from .formats import normalize_space
 
-POLICY = "db-1.0"
+POLICY = "db-1.1"
 NUMBER = re.compile(r"[+\-−]?\d+(?:[,，]\d{3})*(?:[.．]\d+)?[%％‰]?")
 
 
@@ -182,7 +182,7 @@ def text_counts(a, b, c):
         c["numbers_exact"] += int(NUMBER.findall(a) == NUMBER.findall(b))
 
 
-def score(truth, pred, failed=False):
+def score(truth, pred, failed=False, *, policy=POLICY):
     """Score full text globally and *also* page-by-page; never infer page boundaries."""
     scope = truth["scope"]
     refs = truth["pages"]
@@ -259,7 +259,7 @@ def score(truth, pred, failed=False):
     if scope == "full":
         if not c["word_sequence_ok"] and c["content_exact"]:
             warnings.append("忽略空白后内容相同，但英文字母词边界发生变化")
-        c["verified_full"] = int(
+        matched = int(
             not failed
             and paginated
             and len(refs) == len(units)
@@ -267,8 +267,18 @@ def score(truth, pred, failed=False):
             and c["word_sequence_ok"]
             and c["tables_ok"] == c["tables"] == c["pred_tables"]
             and c["numbers_exact"] == c["numeric_docs"]
-            and not any(p.get("warnings") for p in units)
         )
+        c["verified_full"] = int(matched and not any(p.get("warnings") for p in units))
+        if policy == POLICY:
+            c["matched_full"] = matched
+            c["unlocated_full"] = int(not paginated)
+            # A diagnostic only. Never repair order or merge adjacent numbers for acceptance.
+            seqs = [
+                NUMBER.findall(re.sub(r"(?<=\d)[ \u00a0]*([,，])[ \u00a0]*(?=\d{3}(?!\d))", r"\1", s))
+                for s in ("\n".join(p["text"] for p in seq) for seq in (refs, units))
+            ]
+            c["grouped_n"] = len(seqs[0])
+            c["grouped_edits"] = edit.distance(*seqs)
         c["verified_strict"] = int(
             c["verified_full"]
             and all(strict(p["text"]) == strict(u["text"]) for p, u in zip(refs, units))
@@ -295,6 +305,15 @@ def rates(d):
     return dict(
         literal=accuracy("literal"),
         content=accuracy("content"),
+        **(
+            dict(
+                matched_full=ratio("matched_full", "full"),
+                grouped=accuracy("grouped"),
+                unlocated_full=ratio("unlocated_full", "full"),
+            )
+            if "matched_full" in c
+            else {}
+        ),
         strict=accuracy("strict"),
         numbers=accuracy("numbers"),
         content_cer=ratio("content_edits", "content_n"),

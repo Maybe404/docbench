@@ -212,3 +212,17 @@ def test_blank_cells_do_not_boost_subsets():
     ref = dict(scope="tables", pages=[dict(number=1, tables=[a])])
     m = rates(score(ref, canonical([dict(text="1 x", tables=[b])]))["counts"])
     assert m["shape"] == 1 and m["cell"] == 2 / 3 and m["numeric_cell"] == 0 and m["nonempty_cell"] == 0.5
+
+
+def test_diagnostics_are_not_acceptance():
+    from lab.score import rates, score
+
+    ref = {"scope": "full", "pages": [{"text": "1,234.50"}]}
+    pred = {"paginated": True, "pages": [{"text": "1 , 234.50", "warnings": ["warn"]}]}
+    r = rates(score(ref, pred)["counts"])
+    assert r["grouped"] == 1 and r["numbers"] < 1 and not r["full"]
+    pred["pages"][0]["text"] = "1,234.50"
+    c = score(ref, pred)["counts"]
+    assert c["matched_full"] and not c["verified_full"]
+    assert "matched_full" not in score(ref, pred, policy="db-1.0")["counts"]
+    assert not grade("1 234", "1234")["verified_full"]

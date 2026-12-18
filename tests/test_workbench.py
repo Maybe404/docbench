@@ -310,3 +310,13 @@ def test_local_api_key_separate_from_team_and_ui(client, home, monkeypatch):
     path.write_text(secret)
     monkeypatch.setenv("DOCBENCH_SHARED_ORIGIN", "https://team.example.test")
     assert client.get("/api/init", headers={**auth, "Host": "team.example.test"}).status_code == 403
+
+
+def test_case_notes_are_local_only(client, home, monkeypatch):
+    path = home / "private" / "cases.json"
+    assert client.get("/api/cases").json() == []
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(dump([dict(note="only here")]))
+    assert client.get("/api/cases").json() == [dict(note="only here")]
+    monkeypatch.setenv("DOCBENCH_API_TOKEN", "a" * 40)
+    assert client.get("/api/cases", headers={"Authorization": "Bearer " + "a" * 40}).json() == []

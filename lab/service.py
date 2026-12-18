@@ -377,7 +377,7 @@ def replay(run):
     from .score import POLICY
 
     plan = plan_for(run)
-    require(plan["policy"] == POLICY, "评分策略版本不同")
+    require(plan["policy"] in ("db-1.0", POLICY), "评分策略版本不同")
     seal, rows = catalog(plan["pack"])
     require(plan["seal"] == seal and sha(dump(plan["items"])) == plan["selection"], "数据集版本不符")
     require(artifact(run, "plan.json") == dump(plan), "任务清单发生变化")
@@ -400,7 +400,9 @@ def replay(run):
             require(dump(reconstructed) == dump(pred), "原始响应映射回放不一致 " + r["id"])
             nonempty = any(p["text"].strip() or p["tables"] for p in reconstructed["pages"])
             require(nonempty == (r["status"] == "ok"), "空输出判定不符")
-        result = score(t, pred or {"paginated": True, "pages": []}, r["status"] != "ok")
+        result = score(
+            t, pred or {"paginated": True, "pages": []}, r["status"] != "ok", policy=plan["policy"]
+        )
         for k in ["counts", "checks", "errors", "pages"]:
             require(dump(result[k]) == dump(ev[k]), "回放不一致 " + k + " " + r["id"])
         require(result["counts"] == r["counts"] and rates(r["counts"]) == r["rates"], "指标不符")

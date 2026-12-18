@@ -13,7 +13,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import access, batches, config, review
+from . import access, batches, config, core, review
 from . import service as svc
 from .batches import current, schedule, slot
 from .core import Invalid, dump, pair, require
@@ -122,6 +122,14 @@ def workspace_css():
 def history():
     states = (batches.visible(s) for s in svc.history())
     return sorted(states, key=lambda s: s["created"], reverse=True)
+
+
+@app.get("/api/cases", include_in_schema=False)
+def cases(req: Request):
+    path = core.HOME / "private" / "cases.json"
+    if not req.state.operator or not path.is_file() or path.is_symlink():
+        return []
+    return core.read(path)
 
 
 @app.get("/api/init")

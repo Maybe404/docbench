@@ -141,7 +141,10 @@ const measuring = {
   numeric_docs: "数字序列全对率",
   content_exact: "内容全对率",
   strict_exact: "严格文本全对率",
-  full: "逐页内容与结构通过率",
+  full: "整份通过率（含告警拦截）",
+  matched_full: "整份匹配率（告警前）",
+  grouped: "数字序列（去千分位空格）",
+  unlocated_full: "缺少分页的全文占比",
   page: "逐页内容通过率",
   cell: "单元格 F1",
   shape: "格位与跨度 F1",
@@ -327,6 +330,7 @@ async function render() {
         batch: "服务对照",
         sets: "数据集",
         review: "人工复核",
+        cases: "错误案例",
         services: "解析服务",
         rules: "评分说明",
         api: "API 接入",
@@ -338,6 +342,7 @@ async function render() {
     if (tab === "review")
       return await reviewPage(id, location.hash.slice(1).split("/"));
     if (tab === "batch") return await batchPage(arg, id);
+    if (tab === "cases") return await caseLibrary(id);
     if (tab === "services") return servicePage();
     if (tab === "api") return apiPage();
     if (tab === "sets") {

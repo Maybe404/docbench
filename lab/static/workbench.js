@@ -748,3 +748,129 @@ function peerSummary(peers) {
       "。服务间一致不代表正确。",
   );
 }
+
+// Review notes stay in the workspace. Render only escaped text and validated cell coordinates.
+function caseGrid(cells) {
+  if (!cells.length) return hint("表格未能展开，请查看原始标记与告警");
+  let width = 0,
+    height = 0;
+  const anchors = new Map();
+  for (const cell of cells) {
+    width = Math.max(width, cell.c + (cell.cs || 1) - 1);
+    height = Math.max(height, cell.r + (cell.rs || 1) - 1);
+    anchors.set(cell.r + ":" + cell.c, cell);
+  }
+  if (width * height > 100000 || width > 1000)
+    return hint("网格过大，请核对结构化记录");
+  const through = new Map();
+  let html = '<div class="caseScroll"><table>';
+  for (let r = 1; r <= height; r++) {
+    html += "<tr>";
+    for (let col = 1; col <= width; col++) {
+      if (through.get(col) >= r) continue;
+      const c = anchors.get(r + ":" + col);
+      if (!c) {
+        html += '<td title="未返回该格" class="caseGap">·</td>';
+        continue;
+      }
+      const rs = +c.rs || 1,
+        cs = +c.cs || 1;
+      html += `<td title="行 ${r} 列 ${col} · ${rs} × ${cs}" rowspan="${rs}" colspan="${cs}">${esc(c.text)}</td>`;
+      for (let k = col; k < col + cs; k++) through.set(k, r + rs - 1);
+    }
+    html += "</tr>";
+  }
+  return html + "</table></div>";
+}
+
+async function caseLibrary(id) {
+  const entries = await call("/api/cases");
+  if (id !== view) return;
+  $("main").innerHTML =
+    `<h1>错误案例</h1><p class="hint">逐页对照原件和服务输出。同页可能有多种问题，标为「保留」仅代表本次观察点符合。目审不计入自动评分。</p>`;
+  if (!entries.length) {
+    $("main").innerHTML += hint("当前工作区暂无案例");
+    return;
+  }
+  const menu = (key, title) =>
+    `<select aria-label="${title}" id="case-${key}">${opt("", title)}${[...new Set(entries.map((x) => x[key]))].map((v) => opt(v)).join("")}</select>`;
+  $("main").insertAdjacentHTML(
+    "beforeend",
+    `<div class="line filters caseFilter">${menu("engine", "全部渠道")}${menu("file", "全部文件")}${menu("type", "全部场景")}${menu("level", "全部判定")}<input id="caseSearch" placeholder="搜索页码、字段、错误点"><span id="caseCount"></span></div>
+  <div class="caseBody"><aside id="caseList"></aside><section id="caseDetail"></section></div>`,
+  );
+  let seq = 0;
+  async function show(e) {
+    const ticket = ++seq,
+      pane = $("caseDetail");
+    pane.innerHTML = `<div class="line">${badge(e.level, e.level === "错误" ? "bad" : e.level === "保留" ? "" : "warn")}<b>${esc(e.file)} · 第 ${+e.page} 页</b>${esc(e.type)}</div>
+    <p>原件　${esc(e.expected)}</p><div class="line" id="caseEngines"></div><p class="caseNote">${esc(e.note)}</p><div class="casePanes"><div><div class="line"><b>原件</b><button id="zoomCase" class="small">放大</button></div><div class="caseScroll"><img alt="原件第 ${+e.page} 页" src="/api/preview/${sid(e.pack)}/${sid(e.uid)}/${+e.num}?dpi=144"></div></div><div id="caseOutput">正在读取…</div></div>`;
+    for (const other of entries.filter(
+      (x) => x.uid === e.uid && x.pack === e.pack && x.page === e.page,
+    )) {
+      const b = document.createElement("button");
+      b.textContent = other.engine;
+      b.className = other === e ? "small primary" : "small";
+      b.onclick = () => show(other);
+      $("caseEngines").append(b);
+    }
+    $("zoomCase").onclick = () =>
+      pane.querySelector("img").classList.toggle("enlarged");
+    try {
+      const obj = await call(
+        "/api/runs/" + sid(e.run) + "/sample/" + sid(e.uid),
+      );
+      if (ticket !== seq || view !== id) return;
+      if (obj.sample.sha256 !== e.sha256) throw Error("样本哈希已变化");
+      const pages = obj.prediction?.pages || [];
+      $("caseOutput").innerHTML =
+        `<div class="line"><b>${esc(e.engine)}</b><select aria-label="输出页" id="outputPage">${pages.map((_, i) => opt(i, "输出第 " + (i + 1) + " 页", i + 1 === e.num)).join("")}</select><a href="#run/${sid(e.run)}">批次</a></div><div class="caseScroll" id="caseContent"></div>`;
+      const paint = () => {
+        const page = pages[+$("outputPage").value];
+        $("caseContent").innerHTML = page
+          ? hint((page.warnings || []).join(" · ")) +
+            page.tables.map(caseGrid).join("") +
+            `<details ${!page.tables.length ? "open" : ""}><summary>纯文本</summary><pre>${esc(page.text)}</pre></details><details><summary>原始投影文本</summary><pre>${esc(page.literal)}</pre></details>`
+          : hint("无解析结果");
+      };
+      $("outputPage").onchange = paint;
+      paint();
+    } catch (err) {
+      if (ticket === seq && view === id)
+        $("caseOutput").textContent = err.message;
+    }
+  }
+  function filter() {
+    const q = $("caseSearch").value.trim().toLowerCase();
+    const visible = entries.filter(
+      (e) =>
+        ["engine", "file", "level", "type"].every(
+          (k) => !$("case-" + k).value || $("case-" + k).value === e[k],
+        ) &&
+        [e.note, e.expected, e.uid, e.page].join(" ").toLowerCase().includes(q),
+    );
+    $("caseCount").textContent = visible.length + " 条";
+    $("caseList").innerHTML = visible
+      .map(
+        (e, i) =>
+          `<button data-case="${i}">${badge(e.level, e.level === "错误" ? "bad" : e.level === "保留" ? "" : "warn")} ${esc(e.type)}<br><b>${esc(e.file)} · ${+e.page} 页</b><small>${esc(e.engine)} · ${esc(e.uid)}</small></button>`,
+      )
+      .join("");
+    const select = (b) => {
+      for (const el of $("caseList").children)
+        el.classList.toggle("chosen", el === b);
+      show(visible[+b.dataset.case]);
+    };
+    for (const b of $("caseList").children) b.onclick = () => select(b);
+    if (visible.length) select($("caseList").firstElementChild);
+    else {
+      seq++;
+      $("caseDetail").textContent = "没有符合条件的案例";
+    }
+  }
+  for (const el of document.querySelectorAll(
+    ".caseFilter select,.caseFilter input",
+  ))
+    el.oninput = filter;
+  filter();
+}
