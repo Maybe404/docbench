@@ -1,0 +1,5 @@
+﻿left,right,total,paired,agree,same_wrong,agree_correct,unpaired,differ,extra_agreed,extra_left,extra_right,files,with_slots,with_agreement,with_same_error
+PP-OCRv5_mobile,PP-OCRv6_medium,492,462,449,8,441,30,13,0,0,0,86,66,66,8
+PP-OCRv6_medium,apple,492,461,415,0,415,31,46,0,0,0,86,66,66,0
+mupdf_flow,pdfium,492,216,216,113,103,276,0,0,0,0,86,66,39,22
+PP-OCRv6_medium,mupdf_flow,492,212,104,1,103,280,108,0,0,0,86,66,27,1

@@ -6,6 +6,8 @@
 
 [多服务评测与 API 接入](docs/WORKBENCH.md) · [配置解析器](docs/ENGINES.md) · [双栏错序](docs/diff.png) · [数字错误](docs/digits.png) · [格位错误](docs/cells.png)
 
+[选型实测 · 文字全对，82 个单元格只对了 1 个](docs/SELECTION.md)记录了同批合成文件与公开报表在 21 种配置下的表现，附[逐份数据](reports/paired/selection-20261218/documents.csv)和[复核说明](docs/SELECTION-REPLAY.md)。
+
 ## 从 GitHub 安装
 
 仓库包含程序、三个合成示例和汇总报告。完整数据与运行记录单独分发。准备 64 位 Python 3.12 和 Git，将 DocBench-1.0-full.zip 保存到下载目录。在已克隆的项目根目录运行以下命令。

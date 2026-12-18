@@ -186,6 +186,36 @@ format = "markdown"
 timeout = 600
 params = {model = "syncotech-flash/Qwen/Qwen4-35B-A3B", dpi = 160, max_tokens = 8192, temperature = 0, prompt = "忠实转录这一页，按阅读顺序保留全部可见文字、页码、符号和每一位数字。每个表格只输出一次 HTML，保留所有行列、空白格和跨度。其余内容输出纯文本。不要解释、改写、猜测或添加代码围栏。空白页返回空字符串。"}
 
+[engines.magpie_deepseek_v41_flash]
+kind = "vision"
+label = "DeepSeek-V4.1-Flash-1017 · Magpie"
+version = "syncotech-flash/DeepSeek/DeepSeek-V4.1-Flash-1017"
+url = "http://127.0.0.1:3425/v1/chat/completions"
+key_env = "DOCBENCH_MAGPIE_TOKEN"
+format = "markdown"
+timeout = 600
+params = {model = "syncotech-flash/DeepSeek/DeepSeek-V4.1-Flash-1017", dpi = 160, max_tokens = 8192, temperature = 0, prompt = "忠实转录这一页，按阅读顺序保留全部可见文字、页码、符号和每一位数字。每个表格只输出一次 HTML，保留所有行列、空白格和跨度。其余内容输出纯文本。不要解释、改写、猜测或添加代码围栏。空白页返回空字符串。"}
+
+[engines.magpie_qwen38_flash_next]
+kind = "vision"
+label = "Qwen3.8-Flash-Next-FP8 · Magpie"
+version = "syncotech-flash/Qwen/Qwen3.8-Flash-Next-FP8"
+url = "http://127.0.0.1:3425/v1/chat/completions"
+key_env = "DOCBENCH_MAGPIE_TOKEN"
+format = "markdown"
+timeout = 600
+params = {model = "syncotech-flash/Qwen/Qwen3.8-Flash-Next-FP8", dpi = 160, max_tokens = 8192, temperature = 0, prompt = "忠实转录这一页，按阅读顺序保留全部可见文字、页码、符号和每一位数字。每个表格只输出一次 HTML，保留所有行列、空白格和跨度。其余内容输出纯文本。不要解释、改写、猜测或添加代码围栏。空白页返回空字符串。"}
+
+[engines.magpie_qwen38_27b]
+kind = "vision"
+label = "Qwen3.8-27B H100 weekly · Magpie"
+version = "syncotech-flash/Qwen3.8-27B-h100-weekly"
+url = "http://127.0.0.1:3425/v1/chat/completions"
+key_env = "DOCBENCH_MAGPIE_TOKEN"
+format = "markdown"
+timeout = 600
+params = {model = "syncotech-flash/Qwen3.8-27B-h100-weekly", dpi = 160, max_tokens = 8192, temperature = 0, prompt = "忠实转录这一页，按阅读顺序保留全部可见文字、页码、符号和每一位数字。每个表格只输出一次 HTML，保留所有行列、空白格和跨度。其余内容输出纯文本。不要解释、改写、猜测或添加代码围栏。空白页返回空字符串。"}
+
 [engines.paddle_vl_18]
 kind = "vision"
 label = "PaddleOCR-VL-1.8 · 逐页 OCR"
@@ -195,3 +225,21 @@ key_env = "DOCBENCH_PADDLE_VL_KEY"
 format = "markdown"
 timeout = 600
 params = {model = "PaddleOCR-VL-1.8", dpi = 160, max_tokens = 4096, temperature = 0, prompt = "OCR:"}
+
+[engines.wps_json]
+kind = "offline"
+label = "WPS · PDF 转 JSON（离线）"
+version = "wps-v7-projection-1"
+folder = "predictions/wps_json"
+format = "text"
+wps_format = "json"
+params = {}
+
+[engines.wps_docx]
+kind = "offline"
+label = "WPS · PDF 转 Word（离线）"
+version = "wps-v7-projection-1"
+folder = "predictions/wps_docx"
+format = "text"
+wps_format = "docx"
+params = {}

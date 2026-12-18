@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>DocBench 解析选型实测</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<aside>
+  <a class="brand" href="#home" aria-label="DocBench 首页"><svg viewBox="0 0 30 30" width="26" height="26" fill="none" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="#20212a"/><path d="M8 8h7.5a7 7 0 1 1 0 14H8V8Z" stroke="white" stroke-width="2.1"/><path d="M12 12h4a3 3 0 1 1 0 6h-4" stroke="#c8bfff" stroke-width="2.1"/></svg>DocBench</a>
+  <div class="group">解析选型实测</div>
+  <nav>
+    <a href="#home"><i>01</i>背景与结论</a>
+    <a href="#scores"><i>02</i>服务对比</a>
+    <a href="#reader"><i>03</i>逐页看原件</a>
+    <a href="#probes"><i>04</i>103 项复核</a>
+    <a href="#extension"><i>05</i>扩大样本后</a>
+    <a href="#article"><i>06</i>实验手记全文</a>
+    <a href="#methods"><i>07</i>方法与数据</a>
+  </nav>
+  <div class="sidebottom">2026.12.18<br>DocBench · db-1.1<br>本机离线报告</div>
+</aside>
+<main>
+<header id="home">
+  <div class="overline"><span>技术笔记</span><b>/</b> 文档解析 <b>/</b> 2026.12.18</div>
+  <h1>文字全对，82 个单元格只对了 1 个</h1>
+  <p class="lead">一张倾斜的物资交接单，WPS Word 没漏掉一个字，合计却落到了表格外。为了给业务报表选解析服务，我们用 15 份文件、29 页原件，检查 21 种配置能否让下一步程序正确取数。</p>
+  <div class="answers">
+    <div><b>抽取表格</b><p>先看 MinerU VLM。合成集 11 张表全部匹配，但错误文字层把 <strong>−123.96</strong> 读成了 <strong>−723.96</strong>。金额需要再看原图。</p></div>
+    <div><b>读字与查错</b><p>Qwen4 的内容准确率为 <strong>99.87%</strong>，10 份中 5 份整份通过。它能认对上述金额，盲审时也改坏过一个正确编号。</p></div>
+    <div><b>保留版式</b><p>WPS Word 补出了 JSON 没有的表格。7 个卫生表单页的指定检查都通过，倾斜和拍照交接单各只对齐了 <strong>1 格、0 格</strong>。</p></div>
+  </div>
+</header>
+<section id="scores">
+  <div class="line"><h2>同一批原件，各路交付了什么</h2><button data-do="get" data-val="summary.csv" class="small">下载对比表 ↓</button></div>
+  <p class="sub">全文分数来自 10 份合成文件、18 页。另 11 页公开原件只检查指定关系。样本专挑难例，不能外推日常成功率。</p>
+  <div class="line controls"><div id="modes" class="tabs"></div><select aria-label="按服务类型筛选" id="engineGroup"><option value="all">全部 21 种配置</option><option value="magpie">四个视觉模型</option><option value="products">文档解析服务</option><option value="local">本机 OCR 与文字层</option></select></div>
+  <div id="scoretable" class="scroll"><p class="note">正在从本机载入证据。如未显示对比表，请使用新版 Chrome 或 Safari 打开。</p></div><p id="scorenote" class="note"></p>
+  <details id="byFile"><summary>按文件比较 21 种配置，点分数回看原页</summary>
+    <div class="tabs" id="matrixMode"></div>
+    <p class="note">每列是一份合成 PDF。浅红表示分数偏低，颜色只用来找差异。横线表示没有可评的分母。整份通过按全部条件计算。</p>
+    <div id="matrix" class="scroll map"></div>
+  </details>
+  <details><summary>同批样本换个组合，排名还稳吗</summary>
+    <p>Qwen4 比 Flash Next 的内容分高 0.33 个百分点。重采样得到的差值区间包含 0，这批文件不足以确定谁通常更好。表内同时列出本机扩展对照。</p>
+    <div id="estimates" class="scroll"></div>
+    <p class="note">每次按来源组有放回地取样，同一组的两路结果一起取。重算 10,000 次，取第 2.5 和第 97.5 百分位。差值均为左减右，单位为百分点。它反映这批样本的敏感性，不能推算日常流量。</p>
+  </details>
+  <details><summary>看懂 89% 与 99% 的差距</summary>
+  <p>四个模型收到相同的逐页图像。机房能耗月报的第二页全部像素都是白色，DeepSeek 和 27B 在这里失败，整份 863 字没有得分。下表保留正式分数，另外列两种对照，解释有多少损失来自流程。</p><div class="scroll" id="white"></div>
+  <p class="note">9 份对照统一去掉同一份文件。10 份模拟只检测纯白像素，原处留空页，沿用其余页面已存结果，包括失败后单独取得的末页。未给正式成绩补分。近白色、淡印章和有底纹的扫描页不适用。</p>
+  </details>
+  <details><summary>DeepSeek 为什么在工资表中途停下</summary>
+    <p>把同一张第 9 页、同一个提示重新提交一次，只改变输出上限。第一次中途停止，第二次用时 236.51 秒，完整返回两张表。表头归属和合并各通过 23 项，仍有 48 个可填和 44 个禁填位置缺少底色证据。旧检查把“1月2月3月”当成一个单元格，逐月列出的四组期间需要重新核对。</p>
+    <div id="tokenControl"></div>
+    <p class="note">单页参数诊断只说明这次加长预算后能写完。它没有进入对比表，也不能保证下一次输出相同。</p>
+  </details>
+</section>
+<section id="reader">
+  <h2>把错误放回原件里看</h2><p class="sub">选择典型问题，或直接翻看 29 页。点任一服务可以查看同一页的输出。预览与显示高亮均不参与评分。</p>
+  <div id="storybar" class="pills"></div>
+  <div id="story"></div>
+  <div class="line readerctl"><div class="line"><select id="source" aria-label="原件"></select><select id="pageno" aria-label="原件页码"></select></div>
+  <div class="line"><button data-do="prevPage" title="前一页" aria-label="前一页">←</button><span id="index"></span><button data-do="nextPage" title="后一页" aria-label="后一页">→</button></div>
+  </div>
+  <div class="duo">
+   <article>
+   <div class="head"><b id="sourceLabel">原件</b><div class="line"><button id="boxes" data-do="boxes">显示行框</button><button data-do="zoom" data-val="source">放大 ↗</button></div></div>
+   <div id="sourceDoc" class="paper"></div>
+   <div id="sourceNote" class="foot"></div>
+   </article>
+   <article>
+   <div class="head"><select id="chosen" aria-label="对照服务"></select><span id="badge"></span></div>
+   <div class="tabs tabs2" id="reading"></div>
+   <div id="evidence"></div><div id="outNote" class="foot"></div>
+   </article>
+  </div>
+  <details id="others" open><summary>同一页，其他服务的表现</summary><div class="scroll" id="across"></div><p id="acrossnote" class="note"></p></details>
+</section>
+<section id="probes">
+  <div class="line"><h2>如果让模型复核，会改坏多少</h2><button data-do="get" data-val="cases.csv" class="small">下载逐项状态 ↓</button></div>
+  <p>用 MinerU VLM 先前标出的 27 个疑点和 76 个正确对照做盲审。Qwen4 看到的是局部截图和匿名候选值。按原判据，它修对 22 项，其中 13 项来自规则未解决的 18 项，同时误改 1 个正确对照。这批题来自已知差异，同一页可以有多题。</p>
+  <p class="note">第 44 题对“空白行”的定义有争议，单独标出。去掉这题后为 22/26。下方服务列取自各路独立解析，与盲审是两次不同的实验。</p>
+  <h3>两种 OCR 一致，也可能错在同一处</h3>
+  <p>另外做了一个离线对照。只读各路转录文字，按字段类型和出现顺序提出建议，再对答案。MinerU VLM 能从正文定位出 95 个数字、日期或编号字段，其中原来 19 个有问题，76 个正确。余下 8 题涉及页归属、漏句和表格关系，不参与这次对照。</p>
+  <div id="agreement" class="scroll"></div>
+  <p class="note">同类字段数量不等、有缺项或候选不一致时转复核。替换列是模拟建议，没有改动历史数据。16 个可修正值中，绝大多数来自同一份错映射文件。规则是在看过这批样本后设计的，仍需用未看过的材料验证。</p>
+  <div class="pills"><button data-do="jumpCase" data-val="4">#4　正确编号被误改</button><button data-do="jumpCase" data-val="87">#87　两路一起串栏</button><button data-do="jumpCase" data-val="59">#59　小写 l 和数字 1</button><button data-do="jumpCase" data-val="44">#44　空白行争议</button></div>
+  <div class="filter">
+   <input type="search" id="search" placeholder="搜索题号、原件或字段" aria-label="搜索复核项">
+   <select id="caseGroup" aria-label="案例分组"><option value="error">27 个原疑点</option><option value="all">全部 103 项</option><option>剩余18</option><option>规则已修</option><option>正确对照</option><option>误改</option><option>仍错</option><option>有争议</option></select>
+   <select id="caseEngine" aria-label="选择待检查的服务"></select>
+   <select id="caseState" aria-label="按结果筛选"><option value="">全部状态</option><option>相符</option><option>不同</option><option>未定位</option><option>整份失败</option><option>页失败</option><option>空输出</option></select>
+  </div>
+  <div class="cases"><div id="questions"></div><div id="caseBody"></div></div>
+  <p class="note">“不同”指定位出的值与冻结参考不相同。“未定位”包括没有结构证据、相同类型的字段数量不符等情形。即使正文里有这个字，也可能无法判定它属于哪一格。页归属题使用切片内序号。</p>
+</section>
+<section id="extension">
+<h2>把样本扩大到 300 份</h2>
+<p>用现有 complex300 做本地交叉检查。6 个文字层配置处理了 140 份 PDF，3 条本机 OCR 路线处理了 300 份文件。没有把扩展样本发送给云端，也不能从这张表推断云服务的相对表现。</p>
+<div id="extended" class="scroll"></div>
+<p class="note">96 份全文包含主表的 10 份，另列剔除后 86 份。44 份条件测试和 96 份局部标注只看给定检查，64 份表格只看结构。横线表示未运行或不适用。只有文本输出时，没有可交付的结构单元格。</p>
+<details><summary>按 36 种场景看每种本机方案的表现</summary>
+  <div id="scenariosMode" class="tabs"></div>
+  <div class="scroll map" id="sceneMap"></div>
+  <p class="note" id="sceneNote"></p>
+</details>
+<div id="extraText"></div>
+<h3>另 86 份里，两路一致有多可靠</h3>
+<p>只保留与主集来源分组不重叠的全文 PDF，沿用相同的字段查找规则。按页和字段类型核对，出现次数与答案不符时整组记作无法配对。相同且错表示两路给出同一个错误值。一致的数量要结合覆盖范围看。</p>
+<div class="scroll" id="pairs"></div>
+<p>两个文字层工具在 216 个位置完全一致，其中 113 处同错，112 处来自刻意做坏的文字层。PP-OCRv5 和 v6 也有 8 处同错，全部是被其他栏文字打断的编号。PP-OCRv6 与 Apple Vision 的 415 处一致值在这次都与参考相符，还有 46 处分歧、31 处无法配对。</p>
+<p class="note">这里的参考字段仅限现有模式能识别的日期、金额和编号等。计数按原文出现位置，双路都没找到的字段也留在分母里。本表没有测试 Qwen 或 MinerU 在这 86 份上的表现。</p>
+</section>
+<section id="article">
+  <div class="line"><h2>实验手记全文</h2><button data-do="expandArticle" aria-expanded="false">展开全部</button></div>
+  <p class="sub">按问题阅读。从一张交接单追到原始输出，看看哪些差异会让下一步取数出错。</p>
+  __ARTICLE__
+</section>
+<section id="methods">
+<h2>这次实验能回答什么</h2>
+<p>选型时，先问程序要用哪一列、哪一个金额，能不能指回原页。主表回答这批具体输入发生了什么。它没有覆盖所有供应商、长文档或生产流量。文档足够接近自己的业务时，才值得借用这里的结论。</p>
+<div id="methodText"></div>
+<div id="downloads" class="pills"></div><p class="note" id="hash"></p>
+</section>
+<footer>DocBench &nbsp; / &nbsp; 文档解析选型笔记 <a href="#home">回到开头 ↑</a></footer>
+</main>
+<dialog id="zoom"><div class="line"><b id="zoomName"></b><button data-do="close">关闭 ×</button></div><div id="zoomPane"></div></dialog>
+<script id="dataset" type="application/octet-stream">__DATA__</script>
+<script type="module">/*SCRIPT*/</script>
+</body></html>

@@ -142,6 +142,28 @@ def test_compare_requires_exact_selection(home):
         svc.compare(a, c)
 
 
+def test_compare_different_builds_requires_both_replays(home, monkeypatch):
+    from lab import jobs
+
+    a = create("starter", "mupdf", limit=1)
+    execute(a)
+    runtime = jobs.runtime()
+    runtime["code"]["another_module.py"] = "1" * 64
+    monkeypatch.setattr(jobs, "runtime", lambda: runtime)
+    b = create("starter", "pypdf", limit=1)
+    execute(b)
+    comparison = svc.compare(a, b)
+    assert comparison["rechecked"] and len(comparison["replay_code_sha256"]) == 64
+    for changed in (a, b):
+        record, folder = svc.record_for(changed, read(location(changed) / "rows.json")[0]["id"])
+        raw = folder / record["raw"][0]["name"]
+        original = raw.read_bytes()
+        raw.write_bytes(b"corrupt")
+        with pytest.raises(Invalid):
+            svc.compare(a, b)
+        raw.write_bytes(original)
+
+
 def test_two_renderers_and_missing_page(home):
     b = (home / "datasets/starter/input/s00008-native.pdf").read_bytes()
     for engine in ("mupdf", "pdfium"):

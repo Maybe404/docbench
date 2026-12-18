@@ -54,6 +54,38 @@
 
 上游可能把续表合并到首页，后续页留下空表块。遇到这种情况，保留原始归属并标记缺失内容，不靠答案反推行号。图片路径、图题不能证明识别了节点与边或图表序列。
 
+### Magpie 的四条视觉模型路线
+
+共用本机 `http://127.0.0.1:3425/v1/chat/completions`。凭证由 `DOCBENCH_MAGPIE_TOKEN` 或 `private/magpie.token` 提供，只能发往这个地址。网关可能继续转发到外部计费服务。首次运行前确认上游权限和原件的对外授权。
+
+| 工作台配置 | 请求中的 model |
+|---|---|
+| `magpie_qwen4` | `syncotech-flash/Qwen/Qwen4-35B-A3B` |
+| `magpie_qwen38_flash_next` | `syncotech-flash/Qwen/Qwen3.8-Flash-Next-FP8` |
+| `magpie_qwen38_27b` | `syncotech-flash/Qwen3.8-27B-h100-weekly` |
+| `magpie_deepseek_v41_flash` | `syncotech-flash/DeepSeek/DeepSeek-V4.1-Flash-1017` |
+
+四路均把 PDF 渲染为 160 DPI 图像逐页转录，使用相同提示词、temperature 0、max_tokens 8192 和 Markdown 投影。通过 `sent_png_sha256` 核对实际发出的图片。这里的名称标识网关路由，服务端实际权重与推理参数可能变化。空白页仍要返回字符串。`null`、截断、拒答均会导致该份失败。详见[选型实测](SELECTION.md)中的单页对照。
+
+### WPS 转换与离线评测
+
+`wps_json` 读取 [WPS PDF 转文档](https://open.wps.cn/documents/app-integration-dev/docs-center/convert/api-docs/ocr/pdf-to-docs)返回的 JSON。按原页号及原始行次序读文字，保留行框，不推断单元格。仅在尺寸、裁剪和旋转可核实时将框换算为 PDF 页面坐标。
+
+`wps_docx` 提取 Word 正文、表格、`gridSpan`、`vMerge` 和单元格明确声明的灰白底色。表格按行展开成文本，另保留结构。分节边界可以辅助定位，字体或编辑软件会影响实际分页。多页存在显式分页冲突、分节数不符时只保留文档级内容，不猜页码。嵌套表、旧版横向合并、跨度冲突会报错。没有证据的样式、图层与页眉页脚不充当业务结构。
+
+工作台的两项均是**离线读取**。新样本先用 `tools.wps` 采集一次，后续比较不必再次提交。输入清单为 JSON 数组，每行含 `pack`、`id`、`input`、`input_sha256` 和正整数 `pages`。`input` 为与清单同目录的 PDF 文件名。工具会检查内容摘要。认证读取进程环境中的 `WPS_ACCESS_TOKEN` 或 `WPS_APP_ID` 与 `WPS_APP_SECRET`，不自动执行 .env 文件。
+
+只有明确获准向 WPS 提交的 PDF 才能用 `--submit-urls`。该选项指向私有 JSON 文件，内容为输入摘要到短时 HTTPS 链接的映射。链接要便于服务匿名拉取，仅提供对应原件，转换后立即关闭。不要发布目录、答案、配置或采购材料。可用 `--format json` 或 `--format docx` 限定一路，省略时处理两路。提交可能产生费用，参见[官方计价](https://open.wps.cn/documents/app-integration-dev/docs-center/price/detail)。
+
+```sh
+# 已有本机转换缓存时，以下命令不向 WPS 发起请求
+.venv/bin/python -m tools.wps private/wps/cohort/inputs.json
+.venv/bin/python -m lab run complex300 wps_json --ids s00076-tilt s00087-photo
+.venv/bin/python -m lab run complex300 wps_docx --ids s00076-tilt s00087-photo
+```
+
+任务状态与原始文件按内容摘要和格式存入 `private/wps/cache/v7-default`。已有提交只[查询原任务](https://open.wps.cn/documents/app-integration-dev/docs-center/convert/api-docs/ocr/to-docs-status)，未确认提交或失败不会自动重发。成功的离线文件含原始内容、其摘要和可重复生成的投影，存入 `predictions/<引擎>/<数据集>/`。失败另记 `.failed.json`，转换工具会以非零状态退出并报告失败项。保留这些记录参与评测。只有导入和回放的耗时会显示在通用批次报告中，供应商实际耗时另查采集记录。
+
 ### 两种测试方式
 
 - **原件直传**能验证文字层、自动分流、拆页和端到端效果。默认每份请求一次。若接口只返回一整段 Markdown，多页文件可评全文编辑距离，不能定位到页的表格不会被判为匹配，整份通过也不能成立。

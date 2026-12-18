@@ -314,6 +314,10 @@ def map_payload(payload, e, n, uid, digest):
             and (("pages" in obj) != ("text" in obj)),
             "请单独提供预测字段，不可导入答案或同时提交 pages 和 text",
         )
+        if e.get("wps_format"):
+            from .wps import replay
+
+            return replay(obj, e["wps_format"], n)
         return response(obj.get("pages", obj.get("text")), fmt, n, e)
     if kind == "command":
         return response(loads(payload), fmt, n, e)
@@ -378,6 +382,14 @@ def parse(data, ext, n, e, keep, uid, pack):
         return map_payload(payload, e, n, uid, sha(data))
     if k == "offline":
         path = HOME / e["folder"] / slug(pack) / (slug(uid) + ".json")
+        if e.get("wps_format") and not path.exists() and path.with_suffix(".failed.json").is_file():
+            from .wps import failed
+
+            path = path.with_suffix(".failed.json")
+            require(path.stat().st_size <= 1024, "WPS 失败记录过大")
+            raw = path.read_bytes()
+            keep(raw)
+            failed(loads(raw), e["wps_format"], uid, sha(data))
         require(path.is_file() and path.stat().st_size <= MAX_REPLY, "离线文件缺失或过大")
         payload = path.read_bytes()
         keep(payload)

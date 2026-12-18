@@ -57,3 +57,21 @@ def test_magpie_credential_only_on_loopback(home, monkeypatch):
     assert config.credential(e) == "dummy"
     with pytest.raises(core.Invalid):
         config.credential(dict(e, url="https://example.org/v1/chat/completions"))
+
+
+def test_named_magpie_profiles_share_one_image_protocol():
+    from lab.config import configure
+
+    routes = {
+        "magpie_qwen4": "syncotech-flash/Qwen/Qwen4-35B-A3B",
+        "magpie_qwen38_27b": "syncotech-flash/Qwen3.8-27B-h100-weekly",
+        "magpie_qwen38_flash_next": "syncotech-flash/Qwen/Qwen3.8-Flash-Next-FP8",
+        "magpie_deepseek_v41_flash": "syncotech-flash/DeepSeek/DeepSeek-V4.1-Flash-1017",
+    }
+    params = configure("magpie_qwen4")["params"]
+    for name, model in routes.items():
+        engine = configure(name)
+        assert engine["kind"] == "vision"
+        assert engine["url"] == "http://127.0.0.1:3425/v1/chat/completions"
+        assert engine["key_env"] == "DOCBENCH_MAGPIE_TOKEN"
+        assert engine["params"] == dict(params, model=model)

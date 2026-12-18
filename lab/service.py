@@ -12,6 +12,7 @@ from pathlib import Path
 
 from filelock import FileLock, Timeout
 
+from .config import runtime
 from .core import (
     DATA,
     ROOT,
@@ -357,10 +358,18 @@ def compare(run, other):
     require(
         a["policy"] == b["policy"]
         and a["selection"] == b["selection"]
-        and a["runtime"]["code"] == b["runtime"]["code"]
-        and a["runtime"]["packages"] == b["runtime"]["packages"],
-        "样本、顺序、代码或评分依赖不一致，不可直接比较",
+        and a["pack"] == b["pack"]
+        and a["seal"] == b["seal"],
+        "样本、顺序、数据版本或评分策略不一致，不可直接比较",
     )
+    # A change in unrelated modules also changes runtime.code. Require both complete
+    # raw-to-CSV replays to agree with their snapshots before comparing across builds.
+    rechecked = any(
+        a["runtime"][k] != b["runtime"][k] for k in ("code", "packages", "python", "platform")
+    )
+    if rechecked:
+        for name, plan in ((run, a), (other, b)):
+            require(replay(name) == len(plan["items"]), "跨版本离线复核不完整")
     left = load_report(run)
     right = load_report(other)
     require(
@@ -368,7 +377,14 @@ def compare(run, other):
         and left["status"] == right["status"] == "completed",
         "报告样本或状态不符",
     )
-    return {"a": left, "b": right}
+    offline = [plan["id"] for plan in (a, b) if plan["engine"]["kind"] == "offline"]
+    return {
+        "a": left,
+        "b": right,
+        "rechecked": rechecked,
+        "offline": offline,
+        "replay_code_sha256": sha(dump(runtime()["code"])) if rechecked else None,
+    }
 
 
 def replay(run):

@@ -431,6 +431,9 @@ td {
 td .hint {
   font-size: 12px;
 }
+#rows td .link {
+  white-space: nowrap;
+}
 tr:last-child td {
   border-bottom: none;
 }

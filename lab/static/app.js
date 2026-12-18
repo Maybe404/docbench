@@ -931,7 +931,7 @@ function upload() {
   };
 }
 
-function showMetrics(obj) {
+function showMetrics(obj, offline) {
   const r = obj.rates,
     c = obj.counts,
     n = obj.files;
@@ -984,7 +984,9 @@ function showMetrics(obj) {
   items += metric(
     "正常返回",
     count(obj.status.ok) + " / " + count(n),
-    "P95 " + (obj.p95 ?? 0).toFixed(2) + " 秒 · 仅解析",
+    "P95 " +
+      (obj.p95 ?? 0).toFixed(2) +
+      (offline ? " 秒 · 本机重放" : " 秒 · 仅解析"),
   );
   return '<div class="metrics">' + items + "</div>";
 }
@@ -1147,6 +1149,10 @@ async function openReport(h, v) {
     seq: 0,
   };
   const msg = [];
+  if (e.kind === "offline")
+    msg.push("耗时仅含本机读取和转换，未计入供应商的处理时间。");
+  if (e.wps_format === "docx")
+    msg.push("Word 多页结果按分节推定原页，字体和排版可能改变打印页码。");
   if (h.status !== "completed") msg.push("未完成批次，只显示已提交项。");
   if (!c.evaluated) msg.push("无可计分的标准答案，仅展示解析结果。");
   else if (c.evaluated !== o.files)
@@ -1211,7 +1217,7 @@ async function openReport(h, v) {
   $("results").insertAdjacentHTML(
     "beforeend",
     actions +
-      showMetrics(o) +
+      showMetrics(o, e.kind === "offline") +
       '<div class="line" id="reviewStrip"></div>' +
       (msg.length
         ? '<div class="block warn" style="margin-bottom:16px">' +
@@ -1340,14 +1346,16 @@ async function compare(run) {
           '</select></label><div id="cmp"></div>'
         : "<p>还没有样本、顺序一致的其他已完成批次。请使用“复用参数”，选择另一种解析方式后运行。</p>") +
       "</div>",
-    hint("仅比较相同样本与评分环境，不对不同任务计算混合总分。"),
+    hint("仅比较同一批原件、答案与评分策略。环境不同会先离线复核两批结果。"),
   );
   if (!matches.length) return;
   async function update() {
     const other = $("other").value;
     $("cmp").innerHTML = hint("正在核验样本是否一致…");
     try {
-      const { a, b } = await call("/api/compare/" + run + "/" + other);
+      const { a, b, rechecked, offline, replay_code_sha256 } = await call(
+        "/api/compare/" + run + "/" + other,
+      );
       if (m !== modal || other !== $("other").value) return;
       const rows = Object.keys(measuring)
         .filter((k) => a.summary.rates[k] != null || b.summary.rates[k] != null)
@@ -1358,23 +1366,41 @@ async function compare(run) {
         ]);
       rows.push(
         ["正常返回", a.summary.status.ok || 0, b.summary.status.ok || 0],
-        ["P95 秒", a.summary.p95.toFixed(3), b.summary.p95.toFixed(3)],
-      );
-      $("cmp").innerHTML = table(
         [
-          "指标",
-          target.label + " · " + run.slice(-6),
-          matches.find((h) => h.id === other).label + " · " + other.slice(-6),
+          "P95 秒",
+          ...[a, b].map(
+            (r) =>
+              r.summary.p95.toFixed(3) +
+              (offline?.includes(r.id) ? " · 本机重放" : ""),
+          ),
         ],
-        rows
-          .map(
-            (x) =>
-              "<tr>" +
-              x.map((n) => "<td>" + esc(n) + "</td>").join("") +
-              "</tr>",
-          )
-          .join(""),
       );
+      $("cmp").innerHTML =
+        (rechecked
+          ? hint(
+              "两批结果已离线复核 · " +
+                a.policy +
+                (replay_code_sha256
+                  ? " · 代码指纹 " + replay_code_sha256.slice(0, 12)
+                  : "") +
+                "。耗时来自各自的运行环境。",
+            )
+          : "") +
+        table(
+          [
+            "指标",
+            target.label + " · " + run.slice(-6),
+            matches.find((h) => h.id === other).label + " · " + other.slice(-6),
+          ],
+          rows
+            .map(
+              (x) =>
+                "<tr>" +
+                x.map((n) => "<td>" + esc(n) + "</td>").join("") +
+                "</tr>",
+            )
+            .join(""),
+        );
       const metrics = Object.keys(measuring).filter(
         (k) => a.summary.rates[k] != null || b.summary.rates[k] != null,
       );
