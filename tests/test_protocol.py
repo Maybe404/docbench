@@ -336,3 +336,146 @@ def test_saved_model_input(home, mocker):
     for bad in [72.9, 401, True]:
         with pytest.raises(Invalid):
             configure("custom", {"docbench_page_dpi": bad})
+
+
+def test_custom_batch_pauses_and_requires_new_consent(home, mocker, monkeypatch):
+    """Two real HTTP adapters. Empty responses must not trigger paid retries."""
+    from fastapi.testclient import TestClient
+
+    from lab import batches
+    from lab.web import app, token
+
+    base, calls = mocker
+    key = "batch-local-test-token-01234567890123456789"
+    monkeypatch.setenv("DOCBENCH_API_TOKEN", key)
+    with TestClient(
+        app, client=("127.0.0.1", 52000), base_url="http://127.0.0.1", headers={"x-docbench": token}
+    ) as c:
+        targets = []
+        for path in ["blank", "custom"]:
+            e = (
+                c.post(
+                    "/api/operator/services",
+                    json=dict(label=path, version="test", url=base + "/" + path, result_path="data.text"),
+                )
+                .raise_for_status()
+                .json()
+            )
+            targets.append(dict(engine=e["id"], revision=e["revision"], params={}, timeout=8))
+        monkeypatch.setenv("DOCBENCH_SHARED_ENGINES", ",".join(t["engine"] for t in targets))
+        c.headers.pop("x-docbench")
+        c.headers["Authorization"] = "Bearer " + key
+        choice = {"pack": "starter", "track": "native", "limit": 4}
+        digest = c.post("/api/select", json=choice).raise_for_status().json()["selection"]
+        q = dict(**choice, targets=targets, expected_selection=digest)
+        assert c.post("/api/batches", json=q).status_code == 400
+        assert not calls
+        data = c.post("/api/batches", json=dict(q, allow=True)).raise_for_status().json()
+        url = "/api/batches/" + data["batch"]
+        assert batches.slot.acquire(timeout=15)
+        batches.slot.release()
+        states = c.get(url).raise_for_status().json()["runs"]
+        assert [s["status"] for s in states] == ["paused", "interrupted"]
+        assert [s["done"] for s in states] == [3, 0]
+        assert c.post(url + "/resume", json={}).status_code == 400
+        assert len(calls) == 3
+        c.post(url + "/resume", json={"allow": True}).raise_for_status()
+        assert batches.slot.acquire(timeout=15)
+        batches.slot.release()
+        states = c.get(url).raise_for_status().json()["runs"]
+        assert [s["status"] for s in states] == ["completed", "completed"]
+        assert [path for path, _, _ in calls] == ["/blank"] * 4 + ["/custom"] * 4
+        assert all(
+            b"truth_sha256" not in payload and b"input_sha256" not in payload for _, _, payload in calls
+        )
+        assert states[0]["summary"]["status"] == {"empty": 4}
+        assert states[0]["summary"]["counts"]["full"] == 4
+        assert all(replay(r) == 4 for r in data["runs"])
+        assert len(calls) == 8
+
+
+def test_image_batch_agreement_is_not_accuracy(home, mocker, monkeypatch):
+    """Two services return the same unrelated text for a labeled and an unlabeled image."""
+    from fastapi.testclient import TestClient
+
+    from lab import batches
+    from lab.core import ROOT
+    from lab.media import render
+    from lab.web import app, token
+
+    url, calls = mocker
+    fixture = ROOT / "examples/paired"
+    files = [
+        ("files", (name + ".png", render((fixture / (name + ".pdf")).read_bytes(), "pdf", 1, 96)))
+        for name in ("s00000-native", "s00001-native")
+    ]
+    answer = (fixture / "s00000-native.txt").read_bytes()
+    with TestClient(
+        app, client=("127.0.0.1", 52000), base_url="http://127.0.0.1", headers={"x-docbench": token}
+    ) as client:
+        pack = (
+            client.post(
+                "/api/uploads",
+                files=files + [("answers", ("s00000-native.txt", answer))],
+                data={"reviewed": "true"},
+            )
+            .raise_for_status()
+            .json()["pack"]
+        )
+        choice = {"pack": pack}
+        selection = client.post("/api/select", json=choice).raise_for_status().json()
+        assert selection["formats"] == {"png": 2}
+        targets = []
+        for transport, auth in [("base64", "api_key"), ("binary", "bearer")]:
+            service = (
+                client.post(
+                    "/api/operator/services",
+                    json={
+                        "label": transport,
+                        "version": "test",
+                        "url": url + "/custom",
+                        "transport": transport,
+                        "auth": auth,
+                        "result_path": "data.text",
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            monkeypatch.setenv(service["key_env"], "fake-" + transport)
+            targets.append(
+                dict(engine=service["id"], revision=service["revision"], params={}, timeout=10)
+            )
+        group = (
+            client.post(
+                "/api/batches",
+                json={
+                    **choice,
+                    "targets": targets,
+                    "allow": True,
+                    "expected_selection": selection["selection"],
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert batches.slot.acquire(timeout=20)
+        batches.slot.release()
+        left, right = group["runs"]
+        review = client.get("/api/review", params={"batch": group["batch"]}).raise_for_status().json()
+        assert review["total"] == 4 and review["counts"] == {"mismatch": 2, "unscored": 2}
+        for row in selection["sample"]:
+            detail = client.get(f"/api/runs/{left}/sample/{row['id']}").raise_for_status().json()
+            assert detail["peers"]["same_text"] and detail["peers"]["available"] == 2
+            assert detail["review"]["verdict"] == ("unscored" if row["scope"] == "none" else "mismatch")
+        assert replay(left) == replay(right) == 2
+        assert len(calls) == 4
+        for i, (path, headers, payload) in enumerate(calls):
+            assert path == "/custom" and answer not in payload
+            if i < 2:
+                assert headers["X-API-Key"] == "fake-base64"
+                assert set(loads(payload)) == {"file"}
+                payload = b64decode(loads(payload)["file"])
+            else:
+                assert headers["Authorization"] == "Bearer fake-binary"
+            assert sha(payload) == selection["sample"][i % 2]["sha256"]

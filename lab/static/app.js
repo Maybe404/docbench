@@ -225,7 +225,7 @@ function dialog(title, body, sub = "", big = false) {
   cleanup();
   $("modal").className = big ? "big" : "";
   $("panel").innerHTML =
-    '<div class="modalhead row"><div><h2>' +
+    '<div class="modalhead row"><div><h2 id="dialogTitle">' +
     esc(title) +
     "</h2>" +
     sub +
@@ -282,36 +282,6 @@ const historyName = (h) =>
   count(h.total) +
   " 份 · " +
   date(h.created);
-function historyRows() {
-  return (
-    '<div class="card space">' +
-    table(
-      ["评测批次", "数据集", "进度", "状态", "创建时间", ""],
-      init.history
-        .map(
-          (h) =>
-            "<tr><td>" +
-            btn(h.label, "run", h.id) +
-            hint(h.id) +
-            "</td><td>" +
-            esc(packName(h.pack)) +
-            "</td><td>" +
-            h.done +
-            " / " +
-            h.total +
-            "</td><td>" +
-            statusBadge(h.status) +
-            "</td><td>" +
-            esc(date(h.created)) +
-            "</td><td>" +
-            btn("查看 →", "run", h.id) +
-            "</td></tr>",
-        )
-        .join(""),
-    ) +
-    "</div>"
-  );
-}
 function welcome() {
   return (
     '<section class="card inner empty space"><h2>开始第一次本地评测</h2><p class="hint">建议先用 PyMuPDF 测试配对集中的原生 PDF，无需网络或密钥。</p>' +
@@ -321,6 +291,7 @@ function welcome() {
 }
 async function render() {
   clearTimeout(pollTimer);
+  $("toast").textContent = "";
   let id = ++view;
   let [tab, arg] = location.hash.slice(1).split("/");
   tab = tab || "home";
@@ -328,21 +299,40 @@ async function render() {
   document
     .querySelectorAll("nav a")
     .forEach((a) =>
-      a.classList.toggle("on", a.hash === "#" + (tab === "run" ? "home" : tab)),
+      a.classList.toggle(
+        "on",
+        a.hash === "#" + (["run", "batch"].includes(tab) ? "history" : tab),
+      ),
     );
   try {
     const obj = await call("/api/init");
     if (id !== view) return;
     init = obj;
+    $("queueCount").textContent = "";
+    if (!["home", "history"].includes(tab)) refreshQueueCount(id);
+    $("place").textContent =
+      {
+        home: "工作台",
+        history: "运行记录",
+        run: "评测报告",
+        batch: "服务对照",
+        sets: "数据集",
+        review: "人工复核",
+        services: "解析服务",
+        rules: "评分说明",
+        api: "API 接入",
+      }[tab] || "工作台";
+    $("connection").textContent = init.shared ? "共享工作区" : "本机运行";
+    document.title = $("place").textContent + " · DocBench";
+    if (tab === "home" || tab === "history")
+      return await workspace(id, tab === "home");
+    if (tab === "review")
+      return await reviewPage(id, location.hash.slice(1).split("/"));
+    if (tab === "batch") return await batchPage(arg, id);
+    if (tab === "services") return servicePage();
+    if (tab === "api") return apiPage();
     if (tab === "sets") {
       showSets(arg);
-      return;
-    }
-    if (tab === "history") {
-      $("main").innerHTML =
-        "<h1>运行记录</h1>" +
-        hint("按本机时间排列。每批冻结参数、样本顺序、文件哈希和评分版本。") +
-        (init.history.length ? historyRows() : welcome());
       return;
     }
     if (tab === "rules") {
@@ -479,6 +469,7 @@ function setRows() {
             (s.selected.has(r.id) ? "checked" : "") +
             "></td><td>" +
             btn(r.id, "sample", r.id) +
+            (r.split === "user" ? hint(r.source) : "") +
             "</td><td>" +
             esc(label(r.track)) +
             "</td><td>" +
@@ -517,110 +508,189 @@ function rules() {
         "OmniDocBench、XFUND 检查局部片段，不代表全文准确率。olmOCR 检查有无、顺序及表格关系，公式只比较字面。baseline 项不计分。这里的指标为本地诊断，不可与官方排行榜直接比较。",
       ],
       [
+        "自动判定与复核",
+        "比对依据是未舍入的后台计数。数字、内容、格位或条件有明确差异时提示不匹配。主项一致但严格文本有差异、存在警告或条件未执行时提示存疑。仅在标注范围内符合不保证整份业务文档正确。空结果、超时及失败归为执行异常。无可执行标注时不推断准确率。人工意见绑定原始记录版本，保存在独立复核日志中。",
+      ],
+      [
         "预览与溯源",
         "分数由后端从封存的标准答案和预测计算。原件预览是渲染副本，不参与评分。可对照另一渲染器、下载原件及原始响应。模型的 HTML、Markdown 只作为文本显示。发现映射差异时先检查“原始输出”。",
       ],
       [
         "测试边界",
-        "同源变体按组解释，不得按独立业务文档计算置信区间。外部引擎需在 config/engines.toml 中配置。令牌只放在环境变量中。外部调用前请确认授权、数据许可、费用和隐私要求。",
+        "同源变体按组解释，不得按独立业务文档计算置信区间。自定义接口可在解析服务页登记，其他外部引擎在配置文件中登记。令牌只放在环境变量中。外部调用前请确认授权、数据许可、费用和隐私要求。",
       ],
     ]
       .map(([k, s]) => "<h2>" + k + "</h2><p>" + s + "</p>")
       .join("") +
     "</div>";
 }
-function newRun(pack, ids, clone) {
-  if (!init.packs.length) return notice("请先上传文件或解压数据包");
-  let target =
+
+function newRun(pack, ids, clone, engine) {
+  if (!init.packs.length) return upload();
+  if (!init.engines.length) return notice("没有可用服务，请先检查服务配置");
+  const target =
     init.packs.find((x) => x.pack === pack) ||
     init.packs.find((x) => x.pack === "starter") ||
     init.packs[0];
-  let form =
-    '<div class="form"><div class="fields"><label>测试集<select id="packs" ' +
-    (ids ? "disabled" : "") +
-    ">" +
-    init.packs
-      .map((s) => opt(s.pack, s.title, s.pack === target.pack))
-      .join("") +
-    '</select></label><label>解析方式<select id="engine">' +
-    init.engines.map((e) => opt(e.id, e.label)).join("") +
-    "</select></label></div>" +
-    '<div id="endpoint" class="hint"></div><div id="selector" class="space"></div><div id="chosen" class="faint">读取清单…</div>' +
-    '<div class="space"><div class="row"><b>解析参数 · JSON</b>' +
-    btn("恢复配置默认值", "defaults") +
-    '</div><textarea spellcheck="false" id="params" class="sm" rows="5"></textarea>' +
-    hint("参数整体替换默认值。密钥仅通过环境变量传入。") +
-    "</div>" +
-    '<div class="fields space"><label>单份文档总超时（秒）<input type="number" id="timeout" min="1" max="86400"></label></div>' +
-    '<div id="warning"></div><div class="action">' +
-    btn("取消", "close", "", "") +
-    '<button type="button" class="primary" id="submitRun" disabled>开始评测</button></div></div>';
-  let m = dialog(
+  const form = `<div class="form compose">
+    <div class="configBody">
+      <section><div class="row"><h3>评测数据</h3>${btn("上传文件", "uploadNew")}</div>
+        <label>数据集<select id="packs" ${ids ? "disabled" : ""}>${init.packs.map((s) => opt(s.pack, s.title, s.pack === target.pack)).join("")}</select></label>
+        <div id="selector"></div><div id="chosen" class="faint">正在读取清单…</div>
+      </section>
+      <section><div class="row"><h3>解析服务 <small id="serviceTotal"></small></h3><button type="button" id="addTarget" class="small">＋ 添加对照服务</button></div>
+        <div id="targets"></div>
+      </section>
+    </div>
+    <div class="compose-foot"><div id="warning"></div><div class="action"><small id="volume"></small>${btn("取消", "close", "", "")}<button type="button" class="primary" id="submitRun" disabled>开始评测</button></div></div>
+  </div>`;
+  const m = dialog(
     "新建评测",
     form,
-    hint("每次运行都会保存独立快照，旧结果保持不变。"),
+    hint("所有服务使用相同的文件、顺序和标准答案，按选择顺序依次运行。"),
   );
-  launch = { ids, seq: 0, clone };
+  $("modal").className = "compose-modal";
+  launch = { ids, seq: 0, targets: [] };
   const l = launch;
-  if (clone) $("engine").value = clone.engine.id;
-  function engineDefaults(useClone = false) {
-    const e = engines($("engine").value);
-    if (!e) return;
-    $("params").value = JSON.stringify(
-      useClone ? clone.engine.params : e.params,
-      null,
-      2,
-    );
-    $("timeout").value = useClone ? clone.engine.timeout : e.timeout;
-    $("endpoint").innerHTML = esc(
-      [e.version, e.url || "本机读取", e.key_env ? "密钥变量 " + e.key_env : ""]
-        .filter(Boolean)
-        .join(" · "),
-    );
-    $("warning").innerHTML = e.external
-      ? '<div class="block warn">将' +
-        (e.kind === "command"
-          ? "执行配置中的外部命令。"
-          : "向 " + esc(e.url) + " 发送原件或页面，可能产生费用。") +
-        ' 不自动重试。<div id="costNote" class="sm"></div><label class="check sm"><input type="checkbox" id="allow">我已确认传输范围、授权及费用</label></div>'
-      : "";
-    if ($("allow")) $("allow").onchange = ready;
+  $("panel").querySelector("[data-act=uploadNew]").onclick = upload;
+  function rowConfig(el) {
+    const e = engines(el.querySelector("select").value);
+    return {
+      engine: e.id,
+      revision: e.revision,
+      params: el.querySelector("textarea").value,
+      timeout: Number(el.querySelector("input").value),
+    };
   }
-  function ready() {
-    if (m !== modal) return;
-    const e = engines($("engine").value);
-    let parsed;
-    try {
-      parsed = JSON.parse($("params").value);
-    } catch {}
-    const valid =
-      parsed && typeof parsed === "object" && !Array.isArray(parsed);
-    if ($("costNote") && e) {
-      const byPage =
-        e.kind === "vision" || Object.hasOwn(parsed || {}, "docbench_page_dpi");
-      const dpi = e.kind === "vision" ? parsed?.dpi : parsed?.docbench_page_dpi;
-      $("costNote").textContent = !valid
-        ? "参数必须是 JSON 对象"
-        : !l.expected
-          ? "正在确认本次范围…"
-          : e.kind === "command"
-            ? "最多启动 " + count(l.files) + " 次命令"
-            : byPage
-              ? "将按页发送 PNG，PDF 使用 " +
-                dpi +
-                " DPI。本次最多 " +
-                count(l.pages) +
-                " 次请求。"
-              : "发送原件，每份文件一次。本次最多 " +
-                count(l.files) +
-                " 次请求。";
+  function add(e, snapshot = false) {
+    if (l.targets.length >= 16) return;
+    const first = !l.targets.length;
+    const row = document.createElement("div");
+    row.className = "target";
+    row.innerHTML = `<div class="line"><label>服务配置<select ${first ? 'id="engine"' : ""}>${init.engines.map((o) => opt(o.id, o.label, o.id === e.id)).join("")}</select></label>
+      <label class="seconds">超时（秒）<input type="number" min="1" max="86400" ${first ? 'id="timeout"' : ""}></label>
+      ${first ? "" : '<button class="small remove" aria-label="移除服务" title="移除服务">×</button>'}</div>
+      <div class="hint endpoint" ${first ? 'id="endpoint"' : ""}></div>
+      <details ${first ? "open" : ""}><summary>解析参数 · JSON</summary>
+      <textarea rows="4" aria-label="解析参数 JSON" spellcheck="false" ${first ? 'id="params"' : ""}></textarea>
+      <div class="row"><small>密钥只从环境变量读取</small><button class="link reset">恢复默认值</button></div></details>`;
+    $("targets").append(row);
+    l.targets.push(row);
+    const service = row.querySelector("select");
+    const reset = (snapshot = false) => {
+      const selected = engines(service.value);
+      const current = snapshot ? clone.engine : selected;
+      row.querySelector("input").value = current.timeout;
+      row.querySelector("textarea").value = JSON.stringify(
+        current.params,
+        null,
+        2,
+      );
+      row.querySelector(".endpoint").textContent = [
+        selected.version,
+        selected.url || (selected.external ? "本地命令" : "本机读取"),
+        selected.key_env
+          ? (selected.credential_ready ? "密钥变量 " : "未设置 ") +
+            selected.key_env
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      ready(true);
+    };
+    if (!first)
+      row.querySelector(".remove").onclick = () => {
+        row.remove();
+        l.targets = l.targets.filter((x) => x !== row);
+        ready(true);
+      };
+    service.onchange = () => reset();
+    row.querySelector(".reset").onclick = () => reset();
+    row
+      .querySelectorAll("input, textarea")
+      .forEach((el) => (el.oninput = () => ready(true)));
+    reset(snapshot);
+  }
+  function ready(reset = false) {
+    if (modal !== m) return;
+    const warnings = [],
+      errors = [];
+    let total = 0;
+    const targets = l.targets.map(rowConfig);
+    const seen = new Set();
+    targets.forEach((cfg, i) => {
+      const e = engines(cfg.engine);
+      let params;
+      try {
+        params = JSON.parse(cfg.params);
+      } catch {}
+      if (!params || typeof params !== "object" || Array.isArray(params))
+        errors.push(e.label + " 的参数须是 JSON 对象");
+      if (
+        !Number.isInteger(cfg.timeout) ||
+        cfg.timeout < 1 ||
+        cfg.timeout > 86400
+      )
+        errors.push(e.label + " 的超时范围为 1–86400 秒");
+      const key = JSON.stringify([cfg.engine, cfg.timeout, params]);
+      if (seen.has(key)) errors.push("服务和参数重复，请调整后运行");
+      seen.add(key);
+      if (!e.credential_ready)
+        errors.push("请先设置 " + e.key_env + " 并重启服务");
+      if (
+        l.expected &&
+        l.hasImages &&
+        ["pymupdf", "pypdf", "pdfium"].includes(e.kind)
+      )
+        errors.push(e.label + " 仅支持 PDF，请改选图片解析服务");
+      if (!e.external) return;
+      const dpi = e.kind === "vision" ? params?.dpi : params?.docbench_page_dpi;
+      const calls = (dpi ? l.pages : l.files) || 0;
+      total += calls;
+      warnings.push(
+        i +
+          1 +
+          ". " +
+          e.label +
+          " · " +
+          (e.url || "外部命令") +
+          " · " +
+          (dpi
+            ? "按页发送 PNG，PDF " + dpi + " DPI"
+            : e.kind === "command"
+              ? "执行命令"
+              : "发送原件") +
+          " · 最多 " +
+          count(calls) +
+          (e.kind === "command" ? " 次命令" : " 次请求"),
+      );
+    });
+    if (reset) {
+      $("warning").innerHTML =
+        (errors.length
+          ? '<div class="error">' + esc(errors.join("。")) + "</div>"
+          : "") +
+        (warnings.length
+          ? `<div class="block warn"><div id="costNote">${warnings.map(esc).join("<br>")}</div>
+        <label class="check"><input type="checkbox" id="allow" ${!l.expected ? "disabled" : ""}>我已核对以上服务、传输范围和费用，允许本次调用</label></div>`
+          : "");
+      if ($("allow")) $("allow").onchange = () => ready();
     }
+    $("volume").textContent = l.expected
+      ? count(l.files) +
+        " 份 × " +
+        targets.length +
+        " 项服务" +
+        (total ? " · 最多 " + count(total) + " 次外部调用" : "")
+      : "";
+    $("addTarget").disabled = targets.length >= 16 || !!l.pending;
+    $("serviceTotal").textContent = targets.length;
     $("submitRun").disabled =
       !l.expected ||
-      !valid ||
-      !e ||
-      (e.external && !$("allow")?.checked) ||
-      l.pending;
+      !!errors.length ||
+      !targets.length ||
+      (warnings.length && !$("allow")?.checked) ||
+      !!l.pending;
   }
   function query() {
     return ids
@@ -637,33 +707,31 @@ function newRun(pack, ids, clone) {
   async function update(reset = false) {
     const seq = ++l.seq;
     l.expected = null;
-    ready();
-    if ($("allow")) $("allow").checked = false;
+    ready(true);
+    $("chosen").textContent = "确认样本范围…";
     try {
       const pack = $("packs").value;
-      if (reset) {
+      if (reset && !ids) {
         $("selector").innerHTML = "";
-        if (!ids) {
-          const data = await call("/api/select", { pack, limit: 1 });
-          if (m !== modal || seq !== l.seq) return;
-          const seal = data.seal;
-          $("selector").innerHTML =
-            '<div class="fields"><label>文件类别<select id="track">' +
-            tagOptions(seal.tracks, "全部类别") +
-            '</select></label><label>场景标签<select id="tag">' +
-            tagOptions(data.tags, "全部标签") +
-            '</select></label><label>划分<select id="split">' +
-            tagOptions(data.splits, "全部划分") +
-            "</select></label></div>" +
-            '<div class="fields"><label>抽样上限（0 表示全部）<input id="limit" type="number" value="' +
-            (pack.startsWith("user-") || seal.count <= 150 ? 0 : 20) +
-            '" min="0" max="100000"></label><label>抽样种子<input id="seed" type="number" value="42" min="0"></label></div>';
-          if (pack === "starter" || pack === "extended" || pack === "office")
-            $("track").value = "native";
-          for (const el of $("selector").querySelectorAll("input,select"))
-            el.oninput = () => update();
-        }
+        const data = await call("/api/select", { pack, limit: 1 });
+        if (m !== modal || seq !== l.seq) return;
+        const seal = data.seal;
+        $("selector").innerHTML = `<div class="fields">
+          <label>文件类别<select id="track">${tagOptions(seal.tracks, "全部类别")}</select></label>
+          <label>场景标签<select id="tag">${tagOptions(data.tags, "全部标签")}</select></label>
+          <label>划分<select id="split">${tagOptions(data.splits, "全部划分")}</select></label>
+          <label>样本上限（0 为全部）<input id="limit" type="number" value="${seal.count <= 150 ? 0 : 20}" min="0" max="100000"></label>
+          <label>抽样种子<input id="seed" type="number" value="42" min="0"></label></div>`;
+        if (["starter", "extended", "office"].includes(pack))
+          $("track").value = "native";
+        for (const el of $("selector").querySelectorAll("input,select"))
+          el.oninput = () => update();
       }
+      if (
+        !ids &&
+        ["limit", "seed"].some((k) => !$(k).value || !$(k).validity.valid)
+      )
+        throw Error("请填写有效的上限和种子");
       const q = query();
       const s = await call("/api/select", q);
       if (m !== modal || seq !== l.seq) return;
@@ -671,58 +739,45 @@ function newRun(pack, ids, clone) {
       l.query = q;
       l.files = s.count;
       l.pages = s.pages;
+      l.hasImages = Object.keys(s.formats).some((k) => k !== "pdf");
       $("chosen").innerHTML =
-        "<b>" +
-        count(s.count) +
-        " 份文件 · " +
-        count(s.pages) +
-        " 页 · " +
-        count(s.groups) +
-        " 组</b>" +
-        hint(s.seal.info.coverage) +
-        "<details><summary>查看样本 ID" +
-        (s.count > 30 ? "（前 30 份）" : "") +
-        '</summary><div class="mono">' +
-        esc(s.sample.map((x) => x.id).join(" · ")) +
-        "</div></details>";
-      ready();
+        `<b>${count(s.count)} 份文件 · ${count(s.pages)} 页 · ${count(s.groups)} 组</b>
+       ${hint(s.seal.info.coverage)}
+       <details><summary>样本清单${s.count > 30 ? "（前 30 份）" : ""}</summary>
+       ${s.sample.map((x) => `<div class="source-name">${esc(x.split === "user" ? x.source : x.id)} · ${esc(label(x.scope))}</div>`).join("")}</details>`;
+      ready(true);
     } catch (e) {
       if (m === modal && seq === l.seq) {
+        l.expected = null;
         $("chosen").innerHTML = errBox(e);
-        ready();
+        ready(true);
       }
     }
   }
-  $("engine").onchange = () => {
-    engineDefaults();
-    ready();
-  };
-  l.defaults = $("engine").onchange;
   $("packs").onchange = () => update(true);
-  for (const el of [$("params"), $("timeout")])
-    el.oninput = () => {
-      if ($("allow")) $("allow").checked = false;
-      ready();
-    };
+  $("addTarget").onclick = () => {
+    const chosen = l.targets.map((t) => rowConfig(t).engine);
+    add(init.engines.find((e) => !chosen.includes(e.id)) || init.engines[0]);
+    l.targets.at(-1).querySelector("select").focus();
+  };
   $("submitRun").onclick = async () => {
     if (l.pending || !l.expected || $("submitRun").disabled) return;
+    const targets = l.targets.map(rowConfig);
+    const body = {
+      ...l.query,
+      expected_selection: l.expected,
+      allow: !!$("allow")?.checked,
+    };
     l.pending = true;
     ready();
     try {
-      const e = engines($("engine").value);
-      const req = {
-        ...l.query,
-        engine: e.id,
-        revision: e.revision,
-        params: $("params").value,
-        timeout: Number($("timeout").value),
-        expected_selection: l.expected,
-        allow: $("allow")?.checked || false,
-      };
-      const r = await call("/api/runs", req);
+      const result =
+        targets.length === 1
+          ? await call("/api/runs", { ...body, ...targets[0] })
+          : await call("/api/batches", { ...body, targets });
       if (m === modal) {
         hide();
-        go("run/" + r.run);
+        go(result.batch ? "batch/" + result.batch : "run/" + result.run);
       }
     } catch (e) {
       if (m === modal) notice(e.message);
@@ -731,59 +786,111 @@ function newRun(pack, ids, clone) {
       ready();
     }
   };
-  engineDefaults(!!clone);
+  add(engines(clone?.engine.id || engine) || init.engines[0], !!clone);
   update(true);
 }
+
 function upload() {
   const m = dialog(
-    "上传本地文件",
-    '<div class="form"><label>原件 · PDF / JPG / PNG（最多 64 MiB）<input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></label><div class="mono" id="sha"></div>' +
-      '<label class="space">文档类型<select id="type">' +
-      ["upload", "native", "scan", "mixed"]
-        .map((s) => opt(s, label(s)))
-        .join("") +
-      "</select></label>" +
-      '<label>标准答案（选填）<input type="file" id="answer" accept=".json,.txt"></label>' +
-      '<div class="block faint">不提供答案时仅解析，不显示准确率。TXT 必须为 UTF-8，多页用换页符 U+000C 分隔。结构化 JSON 必须携带原件 SHA-256，详见项目指南。' +
-      '<label class="check sm"><input type="checkbox" id="reviewed">我已核对原件与答案的内容及页序</label></div><div class="action">' +
-      btn("取消", "close", "", "") +
-      '<button id="submitUpload" class="primary">保存并选择引擎</button></div></div>',
-    hint("导入只写入本机 datasets/，不会自动调用模型。"),
+    "上传文件",
+    `<div class="form">
+    <label class="drop" id="drop">原件 · 支持拖入多份 PDF、JPG 或 PNG
+    <input type="file" multiple id="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+    <div id="sha" class="mono"></div>
+    <div class="fields sm">
+    <label>数据集名称（选填）<input id="uploadTitle" maxlength="100" placeholder="默认使用文件名"></label>
+    <label>文档类型<select id="type">${["upload", "native", "scan", "mixed"].map((s) => opt(s, label(s))).join("")}</select></label></div>
+    <label>标准答案（选填）<input type="file" multiple id="answer" accept=".json,.txt"></label>
+    <div class="hint">批量上传请用同名文件配对，例如 A.pdf 对应 A.json 或 A.txt。JSON 需含原件 SHA-256，UTF-8 TXT 用换页符 U+000C 分页。</div>
+    <div id="pairs" class="sm"></div>
+    <div class="block faint sm">没有答案的文件仅解析，不计算准确率。每批最多 50 份，单份原件 64 MiB、答案 8 MiB，整个请求限 75 MiB。
+    <label class="check sm"><input type="checkbox" id="reviewed">我已核对每份原件与答案的对应关系、内容及页序</label></div>
+    <div class="action">${btn("取消", "close", "", "")}<button id="submitUpload" class="primary" disabled>保存并选择服务</button></div></div>`,
+    hint("导入只写入本机 datasets/，不会自动调用服务。"),
   );
-  $("answer").onchange = () => {
+  const items = (k) => Array.from($(k).files);
+  const stem = (f) =>
+    f.name
+      .normalize("NFC")
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase();
+  function match() {
+    $("formError").textContent = "";
     $("reviewed").checked = false;
-  };
+    const files = items("file"),
+      answers = items("answer");
+    const one = files.length === 1 && answers.length === 1;
+    const refs = new Map(answers.map((f) => [stem(f), f]));
+    const sources = new Set(files.map(stem));
+    let msg = "";
+    if (files.length > 50) msg = "每批最多 50 份原件";
+    else if (
+      files.some((f) => f.size > 67108864) ||
+      answers.some((f) => f.size > 8388608)
+    )
+      msg = "单个原件或答案过大";
+    else if (
+      [...files, ...answers].reduce((n, f) => n + f.size, 0) >
+      75 * 1024 * 1024
+    )
+      msg = "请分批上传，单次请求最多 75 MiB";
+    else if (sources.size !== files.length || refs.size !== answers.length)
+      msg = "主文件名重复，无法唯一对应";
+    else if (!one && files.length && answers.some((f) => !sources.has(stem(f))))
+      msg = "部分答案无法匹配，请核对主文件名";
+    $("pairs").innerHTML = files.length
+      ? table(
+          ["原件", "对应答案"],
+          files
+            .map(
+              (f) =>
+                `<tr><td>${esc(f.name)}</td><td>${esc((one ? answers[0] : refs.get(stem(f)))?.name || "无答案")}</td></tr>`,
+            )
+            .join(""),
+        )
+      : "";
+    $("submitUpload").disabled = !!msg || !files.length;
+    if (msg) notice(msg);
+  }
+  $("answer").onchange = match;
   $("file").onchange = async () => {
-    $("reviewed").checked = false;
-    const f = $("file").files[0];
+    match();
+    const [f, ...rest] = items("file");
     $("sha").textContent = "";
-    if (!f || f.size > 67108864) return;
-    const h = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
-    if (modal === m && $("file").files[0] === f)
+    if (!f || rest.length || f.size > 67108864) return;
+    const hash = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+    if (m === modal && $("file").files[0] === f)
       $("sha").textContent =
         "SHA-256 " +
-        Array.from(new Uint8Array(h))
-          .map((x) => x.toString(16).padStart(2, "0"))
-          .join("");
+        Array.from(new Uint8Array(hash), (x) =>
+          x.toString(16).padStart(2, "0"),
+        ).join("");
+  };
+  $("drop").ondragover = (e) => {
+    e.preventDefault();
+    $("drop").classList.add("dragging");
+  };
+  $("drop").ondragleave = () => $("drop").classList.remove("dragging");
+  $("drop").ondrop = (e) => {
+    e.preventDefault();
+    $("drop").classList.remove("dragging");
+    $("file").files = e.dataTransfer.files;
+    $("file").onchange();
   };
   $("submitUpload").onclick = async () => {
-    let file = $("file").files[0],
-      answer = $("answer").files[0];
-    if (!file) return notice("请先选择文件");
-    if (file.size > 67108864 || answer?.size > 8388608)
-      return notice("原件最多 64 MiB，答案最多 8 MiB");
-    if (answer && !$("reviewed").checked)
-      return notice("请核对标准答案后勾选确认");
+    const files = items("file"),
+      answers = items("answer");
+    if (answers.length && !$("reviewed").checked)
+      return notice("请先核对并确认答案");
     const body = new FormData();
-    body.append("file", file);
+    files.forEach((f) => body.append("files", f));
+    answers.forEach((f) => body.append("answers", f));
     body.append("track", $("type").value);
-    if (answer) {
-      body.append("answer", answer);
-      body.append("reviewed", "true");
-    }
+    body.append("title", $("uploadTitle").value);
+    body.append("reviewed", String($("reviewed").checked));
     $("submitUpload").disabled = true;
     try {
-      const res = await call("/api/upload", body);
+      const res = await call("/api/uploads", body);
       init = await call("/api/init");
       if (modal === m) newRun(res.pack);
     } catch (e) {
@@ -794,6 +901,7 @@ function upload() {
     }
   };
 }
+
 function showMetrics(obj) {
   const r = obj.rates,
     c = obj.counts,
@@ -920,6 +1028,9 @@ async function openReport(h, v) {
     '<div class="line"><select id="choose" aria-label="切换批次" style="max-width:260px">' +
     init.history.map((s) => opt(s.id, historyName(s), s.id === run)).join("") +
     "</select>" +
+    (h.batch
+      ? '<a class="button small" href="#batch/' + h.batch + '">返回服务对照</a>'
+      : "") +
     btn("复用参数", "clone", run, "small") +
     "</div></div>";
   $("main").innerHTML = intro + '<div id="results" class="space"></div>';
@@ -1072,6 +1183,7 @@ async function openReport(h, v) {
     "beforeend",
     actions +
       showMetrics(o) +
+      '<div class="line" id="reviewStrip"></div>' +
       (msg.length
         ? '<div class="block warn" style="margin-bottom:16px">' +
           esc(msg.join(" ")) +
@@ -1126,7 +1238,7 @@ async function openReport(h, v) {
   }
   for (const key of ["itemTrack", "itemStatus", "itemTag", "search"])
     $(key).oninput = () => loadItems(1);
-  await loadItems(1);
+  await Promise.all([loadItems(1), runReviewStrip(run, v)]);
 }
 async function loadItems(page) {
   const rv = resultView;
@@ -1154,9 +1266,8 @@ async function loadItems(page) {
         "</td><td>" +
         esc(label(r.track)) +
         "</td><td>" +
-        (r.status === "ok" && r.issue
-          ? badge("有差异 / 提示", "warn")
-          : statusBadge(r.status)) +
+        reviewSummary(r.review) +
+        hint(r.status === "ok" ? r.review.reasons[0] : statuses[r.status]) +
         "</td>" +
         keys.map((k) => "<td>" + pct(r.rates[k]) + "</td>").join("") +
         "<td>" +
@@ -1281,7 +1392,7 @@ async function compare(run) {
   $("other").onchange = update;
   await update();
 }
-async function inspectSample(uid, run = null) {
+async function inspectSample(uid, run = null, page = 1, previous = {}) {
   const m = dialog("正在加载…", '<div class="empty">验证原件和答案哈希…</div>');
   const d = await call(
     run
@@ -1325,6 +1436,21 @@ async function inspectSample(uid, run = null) {
       : [];
   const sub =
     '<div class="line">' +
+    (d.peers?.services.length > 1
+      ? '<select id="peer" aria-label="切换同一份原件的解析服务">' +
+        d.peers.services
+          .map((h) =>
+            opt(
+              h.run,
+              h.index + ". " + h.label + " · " + statuses[h.status],
+              h.run === run,
+            ),
+          )
+          .join("") +
+        "</select>"
+      : run
+        ? "<b>" + esc(runById(run)?.label) + "</b>"
+        : "") +
     badge(label(s.track)) +
     "<small>" +
     esc(s.source) +
@@ -1338,12 +1464,16 @@ async function inspectSample(uid, run = null) {
         "</select>"
       : "") +
     (run ? "" : btn("测试此文件", "single", s.id)) +
-    "</div>";
+    "</div>" +
+    peerSummary(d.peers);
   const mood = dialog(
     s.id + " · " + label(s.scope),
-    '<div class="split"><div class="paper"><div class="tools line">' +
+    (scored ? '<div id="reviewPanel"></div>' : "") +
+      '<div class="split"><div class="paper"><div class="tools line">' +
       btn("‹", "prev", "", "small") +
-      '<label>页 <input type="number" value="1" id="pageNo" min="1" max="' +
+      '<label>页 <input type="number" value="' +
+      page +
+      '" id="pageNo" min="1" max="' +
       s.pages +
       '"> / ' +
       s.pages +
@@ -1377,15 +1507,34 @@ async function inspectSample(uid, run = null) {
   const st = (previewState = {
     d,
     m: mood,
-    num: 1,
+    num: page,
     run,
     canPage,
-    tab: views[0][0],
+    tab: views.some(([id]) => id === previous.tab) ? previous.tab : views[0][0],
     rev: 0,
     req: 0,
-    mode: "content",
-    whole: !canPage,
+    mode:
+      previous.mode ??
+      (d.record?.rates.full === 1 && d.record.rates.strict_full === 0
+        ? "strict"
+        : "content"),
+    explicitMode: previous.mode,
+    whole: !canPage || !!previous.whole,
   });
+  if (scored) mountDecision(st);
+  for (const id of ["renderer", "resolution", "zoom"]) {
+    if (previous[id]) $(id).value = previous[id];
+  }
+  if ($("peer"))
+    $("peer").onchange = () =>
+      inspectSample(uid, $("peer").value, st.num, {
+        tab: st.tab,
+        mode: st.explicitMode,
+        whole: st.canPage && st.whole,
+        renderer: $("renderer").value,
+        resolution: $("resolution").value,
+        zoom: $("zoom").value,
+      });
   $("pageNo").onchange = () => movePage(Number($("pageNo").value));
   if ($("jump"))
     $("jump").onchange = () => {
@@ -1508,7 +1657,12 @@ async function paintPane(st) {
   let h = "";
   if (rec?.error) h += '<div class="block bad">' + esc(rec.error) + "</div>";
   if (rec?.status === "empty")
-    h += '<div class="block warn">空结果，按未命中处理</div>';
+    h +=
+      '<div class="block warn">' +
+      (rec.counts.evaluated
+        ? "空结果，按未命中处理"
+        : "空结果，没有适用的评分条件") +
+      "</div>";
   if (st.canPage && d.prediction?.pages.length > d.sample.pages)
     h +=
       '<div class="block warn">多返回的页面只能在原始输出中查看，已计入整篇比对。</div>';
@@ -1520,7 +1674,7 @@ async function paintPane(st) {
   if (tab === "diff") {
     if (rec?.rates.full === 1 && rec.rates.strict_full === 0)
       h += hint(
-        "逐页内容与结构通过，严格文本仍有差异。切到严格投影可以检查空白与换行。",
+        "逐页内容与结构通过，严格文本仍有差异。严格投影保留空白与换行。",
       );
     if (rec?.rates.content_exact === 1 && rec.rates.full === 0)
       h +=
@@ -1551,7 +1705,7 @@ async function paintPane(st) {
       '<small>∅ 表示此处无对应字符</small></div><div id="diff" class="space">正在计算…</div>';
     $("pane").innerHTML = h;
     $("mode").onchange = () => {
-      st.mode = $("mode").value;
+      st.mode = st.explicitMode = $("mode").value;
       paintPane(st);
     };
     if ($("whole"))
@@ -1732,7 +1886,11 @@ async function paintPane(st) {
 }
 $("upload").onclick = upload;
 $("new").onclick = () =>
-  newRun(setState && route === "sets" ? setState.k : undefined);
+  newRun(
+    setState && route === "sets" && location.hash.includes("/")
+      ? setState.k
+      : undefined,
+  );
 document.addEventListener("change", (e) => {
   const id = e.target.dataset.pick;
   if (!id) return;
@@ -1755,7 +1913,7 @@ document.addEventListener("click", async (e) => {
     }
     if (k === "pack") go("sets/" + x);
     if (k === "run") go("run/" + x);
-    if (k === "defaults") launch.defaults();
+
     if (k === "itemPage") await loadItems(Number(x));
     if (k === "setPage") {
       setState.page = Number(x);
@@ -1778,7 +1936,7 @@ document.addEventListener("click", async (e) => {
       dialog("全部指标与原始计数", breakdown(resultView.report.summary));
     if (k === "filter") {
       $("itemStatus").value = x;
-      await loadItems(1);
+      await Promise.all([loadItems(1), runReviewStrip(run, v)]);
       $("list").scrollIntoView({ behavior: "smooth" });
     }
     if (k === "pause") {

@@ -2,6 +2,8 @@
 
 ## 哪些可以直接运行
 
+常见同步 HTTP 服务可在本机「解析服务 → 添加自定义接口」登记，见[工作台接入示例](WORKBENCH.md#登记解析服务)。页面配置写入当前工作区的 `private/docbench-services.json`。需要校验业务成功码、配置页码路径或对接专用协议时使用下文的 TOML。
+
 配置文件为 [config/engines.toml](../config/engines.toml)。复制一个小节并改名即可同时保留多套参数。建议将自己的版本放在 `config/engines.local.toml`，设置 `DOCBENCH_CONFIG` 后启动。文件需 UTF-8。任务开始时冻结配置、原件和答案哈希、评分代码和主要依赖版本。运行期间修改文件不会改变该批次。网页改参数只影响新批次，参数 JSON 整体替换该引擎的 `params`。
 
 | 配置名 | 方式 | 输入和输出 |

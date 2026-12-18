@@ -1,10 +1,10 @@
-# DocBench 1.0 · 文档解析评测工作台
+# DocBench · 文档解析评测工作台
 
 用同一批原件、同一份标准答案和同一种计分规则对比 PDF 文字层、OCR、版面模型、多模态模型及商业接口。网页、命令行和 CSV 使用同一份后端评分记录。没有答案的文件只展示解析结果。
 
 **先用随包的两组样本确定评测流程。** 在 `office` 看印刷画面不变、金额却被读错的情况。在 `starter` 看双栏、错序、隐藏 OCR、扫描件和复杂表格。[预跑结果](docs/BASELINES.md)列出了实际成绩、使用范围和复现方式。
 
-[工作台截图](docs/results.png) · [双栏错序](docs/diff.png) · [数字错误](docs/digits.png) · [格位错误](docs/cells.png)
+[多服务评测与 API 接入](docs/WORKBENCH.md) · [配置解析器](docs/ENGINES.md) · [双栏错序](docs/diff.png) · [数字错误](docs/digits.png) · [格位错误](docs/cells.png)
 
 ## 从 GitHub 安装
 
@@ -31,7 +31,7 @@ sh start.sh
 | macOS / Linux | `sh start.sh` 或 `python3.12 start.py` |
 | 自选端口 | `python start.py --port 8790` |
 
-首次启动会在项目下创建 `.venv` 并从 pip 源安装固定版本的依赖，需要联网。之后依赖文件未变就跳过安装。浏览器打开 **http://127.0.0.1:8787**，关停用 Ctrl+C。若依赖损坏可用 `python start.py --install`。没有捆绑 GPU 模型，页面不引用远程脚本或字体。仅本机使用，勿代理到公网。
+首次启动会在项目下创建 `.venv` 并从 pip 源安装固定版本的依赖，需要联网。之后依赖文件未变就跳过安装。浏览器打开 [本机工作台](http://127.0.0.1:8787)，关停用 Ctrl+C。若依赖损坏可用 `python start.py --install`。没有捆绑 GPU 模型，页面不引用远程脚本或字体。默认仅本机访问，勿直接代理到公网。可信团队共用同一数据区时请先查看[共享模式的权限与限制](docs/WORKBENCH.md#可信团队共享)。
 
 如需手动安装，在项目目录执行以下命令。Windows PowerShell 可用 `.\.venv\Scripts\python.exe` 代替激活后的 `python`。
 
@@ -47,9 +47,9 @@ python -m lab web
 ## 第一轮建议
 
 1. 在「运行记录」打开两批相同样本的结果，点「对比批次」。用标签切换到双栏、逆序写入或错误字符映射。点「离线复核」从已保存的原始返回重新投影、计分和核对 CSV。复核不会发起解析请求。
-2. 点「新建评测」，选 `starter`、原生 PDF、纯文字 PDF、上限 0。选 PyMuPDF，保留 `sort=true`。跑完后点「复用参数」，切换到「PyMuPDF · 内容流顺序」或 PDFium。复用时锁定实际样本 ID 和顺序。
+2. 点「新建评测」，选 `starter`、原生 PDF、纯文字 PDF、上限 0。选 PyMuPDF，保留 `sort=true`。点「添加对照服务」，选「PyMuPDF · 内容流顺序」和 PDFium。启动后各服务使用相同样本和顺序。点任一结果可切换服务核对同一页。
 3. 在「逐份核对」按数字有误、内容有误或表格差异筛选。左侧可切换 MuPDF、PDFium，右侧分别核对逐字差异、单元格、检查条件、预测原串及答案 JSON。预览有疑问就下载原件。带图像输入的接口可按页核验实际发送的 PNG。
-4. 使用 `examples/paired/s00001-native.pdf` 和同名 JSON 试上传带合并格的表格。逐页核对后再勾选确认。自己的文件也可以暂时不附答案。上传后仍需主动选择引擎和启动任务。
+4. 使用 `examples/paired/` 中的 PDF 和同名 JSON 试批量上传，逐页核对后再勾选确认。也可以只传原件。上传后仍需主动选择引擎和启动任务。在「人工复核」筛选不匹配、存疑、执行异常或未计分的结果并记录判断，原分数不变。
 5. 启动本地 OCR 或配好已购买的服务后，先选一张单页、一个多页文件核对原始返回、分页和字段路径，再测试完整数据。原件直传和逐页图片分别报告。详见[接入指南](docs/ENGINES.md)。
 
 ## 常用命令
@@ -90,6 +90,7 @@ python -m lab resume RUN_A
 
 | 资料 | 内容 |
 |---|---|
+| [工作台和 API](docs/WORKBENCH.md) | 批量上传、服务对照、自动判定、人工复核、令牌和可信共享 |
 | [样本清单与授权](docs/DATASETS.md) | 下载范围、输入与答案的配对、剔除记录、生成与恢复 |
 | [解析器接入](docs/ENGINES.md) | MinerU、PaddleOCR、视觉模型、自定义 HTTP、命令行、离线结果 |
 | [标注与质检](docs/ANNOTATION.md) | 单份上传、批量模板、双人复核、争议处理 |

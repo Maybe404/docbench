@@ -149,8 +149,138 @@ def run(port, folder, screens):
             p.wait_for_function("location.hash==='#" + tab + "'")
             p.wait_for_timeout(120)
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), tab
+        check_workbench(p, screens)
         assert not errors, errors
         browser.close()
+
+
+def check_workbench(p, screens):
+    # Create two custom profiles, but never submit real files to these addresses.
+    p.set_viewport_size({"width": 1440, "height": 960})
+    p.click('a[href="#services"]')
+    for title in ("测试甲", "测试乙"):
+        p.click("#register")
+        p.fill('#customForm [name="label"]', title)
+        p.fill('#customForm [name="url"]', "http://127.0.0.1:9000/extract")
+        p.fill('#customForm [name="version"]', "test")
+        p.click("#saveService")
+        expect(p.locator("main")).to_contain_text(title)
+    p.click("#new")
+    p.wait_for_selector("#chosen details")
+    p.select_option("#engine", label="测试甲")
+    p.click("#addTarget")
+    p.locator("#targets select").last.select_option(label="测试乙")
+    expect(p.locator("#costNote")).to_contain_text("测试乙")
+    expect(p.locator("#submitRun")).to_be_disabled()
+    p.check("#allow")
+    expect(p.locator("#submitRun")).to_be_enabled()
+    p.fill("#timeout", "10")
+    expect(p.locator("#allow")).not_to_be_checked()
+    p.keyboard.press("Escape")
+    p.click("#upload")
+    originals = ROOT / "examples" / "paired"
+    p.set_input_files(
+        "#file", [originals / (k + ".pdf") for k in ("s00000-native", "s00001-native", "s00008-native")]
+    )
+    p.set_input_files("#answer", [originals / (k + ".json") for k in ("s00001-native", "s00000-native")])
+    expect(p.locator("#pairs tbody tr")).to_have_count(3)
+    expect(p.locator("#pairs tbody tr").first).to_contain_text("s00000-native.json")
+    expect(p.locator("#pairs tbody tr").last).to_contain_text("无答案")
+    p.fill("#uploadTitle", "对照检查")
+    p.check("#reviewed")
+    p.click("#submitUpload")
+    p.wait_for_selector("#chosen details")
+    expect(p.locator("#chosen")).to_contain_text("3 份文件")
+    p.select_option("#engine", "mupdf")
+    p.click("#addTarget")
+    p.locator("#targets select").last.select_option("mupdf_grid")
+    p.click("#addTarget")
+    p.locator("#targets select").last.select_option("pdfium")
+    expect(p.locator("#volume")).to_contain_text("3 份 × 3 项服务")
+    if screens:
+        p.screenshot(path=str(screens / "multi.png"))
+    p.click("#submitRun")
+    expect(p.locator("h1")).to_have_text("服务对照")
+    expect(p.locator("#main .activity .ok")).to_have_count(3)
+    expect(p.locator("#matrix [data-result]")).to_have_count(9)
+    expect(p.locator("#matrix .pill").filter(has_text="未计分")).to_have_count(3)
+    if screens:
+        p.screenshot(path=str(screens / "batch.png"))
+    p.select_option("#matrixMetric", "cell")
+    p.fill("#matrixQuery", "s00001-native")
+    expect(p.locator("#matrix tbody tr")).to_have_count(1)
+    expect(p.locator("#matrix [data-result]").nth(1)).to_have_text("100.00%")
+    p.locator("#matrix [data-result]").first.click()
+    p.wait_for_selector("#viewer img")
+    expect(p.locator("#peer option")).to_have_count(3)
+    expect(p.locator(".modalhead")).to_contain_text("表格不同")
+    p.select_option("#peer", index=1)
+    expect(p.locator("#reviewPanel .reason")).to_contain_text("存疑")
+    expect(p.locator("#mode")).to_have_value("strict")
+    p.select_option("#renderer", "pdfium")
+    p.select_option("#zoom", "150")
+    p.click('#tabs [data-val="cells"]')
+    p.select_option("#peer", index=0)
+    expect(p.locator("#reviewPanel")).to_contain_text("不匹配")
+    expect(p.locator('#tabs [data-val="cells"].on')).to_be_visible()
+    expect(p.locator("#renderer")).to_have_value("pdfium")
+    expect(p.locator("#zoom")).to_have_value("150")
+    p.wait_for_selector("#viewer img")
+    p.click("#reviewEdit")
+    p.select_option("#actionChoice", "reject")
+    p.fill("#reviewNote", "表格漏报 <script>ignored</script>")
+    p.click("#reviewSave")
+    expect(p.locator("#reviewPanel .reason")).to_contain_text("确认有误")
+    expect(p.locator("#reviewPanel script")).to_have_count(0)
+    if screens:
+        p.screenshot(path=str(screens / "case.png"))
+    p.keyboard.press("Escape")
+    expect(p.locator("#matrix .link").first).to_contain_text("0.00%")
+    expect(p.locator("#matrixMetric")).to_have_value("cell")
+    expect(p.locator("#matrixQuery")).to_have_value("s00001-native")
+    expect(p.locator("#matrix tbody tr")).to_have_count(1)
+    p.locator('a[href^="#review/batch/"]').click()
+    p.wait_for_selector("#reviewList tbody tr")
+    p.click('[data-act="stage"][data-val="resolved"]')
+    expect(p.locator("#reviewList tbody tr")).to_have_count(1)
+    p.reload()
+    p.click('[data-act="stage"][data-val="resolved"]')
+    expect(p.locator("#reviewList")).to_contain_text("确认有误")
+    p.locator('#reviewList button[data-act="examine"]').first.click()
+    p.click("#reviewEdit")
+    expect(p.locator("#reviewForm")).to_contain_text("表格漏报 <script>ignored</script>")
+    p.select_option("#actionChoice", "unsure")
+    p.click("#reviewSave")
+    # Closing immediately after submitting must not prevent a queue refresh.
+    p.keyboard.press("Escape")
+    expect(p.locator("#reviewList tbody tr")).to_have_count(0)
+    p.click('[data-act="stage"][data-val="pending"]')
+    expect(p.locator("#reviewList")).to_contain_text("仍存疑")
+    p.select_option("#reviewVerdict", "unscored")
+    expect(p.locator("#reviewList tbody tr")).to_have_count(3)
+    p.select_option("#reviewVerdict", "")
+    expect(p.locator("#reviewList")).to_contain_text("仍存疑")
+    if screens:
+        p.screenshot(path=str(screens / "review.png"))
+    p.click('a[href="#api"]')
+    p.wait_for_selector("#snippet")
+    assert "DOCBENCH_API_TOKEN" in p.inner_text("#snippet")
+    compile(p.inner_text("#snippet"), "api_example", "exec")
+    p.set_viewport_size({"width": 390, "height": 844})
+    for tab, selector in [
+        ("services", "#register"),
+        ("review", "#reviewStages button"),
+        ("home", "#runSearch"),
+        ("api", "#snippet"),
+    ]:
+        p.click(f'a[href="#{tab}"]')
+        p.wait_for_selector(selector)
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), tab
+        if tab == "review":
+            expect(p.locator("#reviewList tbody tr").first).to_be_visible()
+            assert p.locator("#reviewList .scroll").evaluate("el => el.scrollWidth<=el.clientWidth+1")
+        if screens:
+            p.screenshot(path=str(screens / ("narrow-" + tab + ".png")))
 
 
 def main():
@@ -165,13 +295,31 @@ def main():
             "DOCBENCH_HOME": str(folder),
             "DOCBENCH_CONFIG": str(ROOT / "config/engines.toml"),
         }
+        for key in ("DOCBENCH_SHARED_ORIGIN", "DOCBENCH_SHARED_ENGINES", "DOCBENCH_API_TOKEN"):
+            env.pop(key, None)
+        python = env.get("LAB_PYTHON", sys.executable)
+        subprocess.run([python, "-m", "lab", "api-key"], env=env, cwd=ROOT, check=True)
         proc = subprocess.Popen(
-            [env.get("LAB_PYTHON", sys.executable), "-m", "lab", "web", "--port", str(port)],
+            [python, "-m", "lab", "web", "--port", str(port)],
             env=env,
             cwd=ROOT,
         )
         try:
             run(port, folder, Path(os.environ["SCREEN_DIR"]) if os.environ.get("SCREEN_DIR") else None)
+            for args in [
+                ["--ids", "s00001-native", "--engines", "mupdf_grid"],
+                ["--limit", "5", "--engines", "mupdf", "mupdf_grid", "pdfium"],
+            ]:
+                cli = subprocess.run(
+                    [python, "examples/workbench_api.py", "--url", f"http://127.0.0.1:{port}", *args],
+                    cwd=ROOT,
+                    env=env,
+                    text=True,
+                    stdout=subprocess.PIPE,
+                    check=True,
+                    timeout=45,
+                )
+                assert "/#batch/" in cli.stdout and "completed" in cli.stdout
         finally:
             proc.terminate()
             proc.wait(10)

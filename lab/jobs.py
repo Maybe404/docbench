@@ -97,11 +97,12 @@ def write_state(d, plan, status, done, message="", current=""):
             message=message,
             current=current,
             updated=now(),
+            **({"batch": plan["batch"][0]} if "batch" in plan else {}),
         ),
     )
 
 
-def create(
+def prepare(
     pack,
     engine,
     *,
@@ -126,9 +127,7 @@ def create(
     if expected_selection:
         require(expected_selection == selection, "样本选择已变动，请重新确认")
     run = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:10]
-    d = RUNS / run
-    d.mkdir(exist_ok=False, parents=True)
-    plan = dict(
+    return dict(
         id=run,
         created=now(),
         pack=pack,
@@ -140,10 +139,20 @@ def create(
         runtime=runtime(),
         policy=POLICY,
     )
+
+
+def publish(plan):
+    run = plan["id"]
+    d = RUNS / run
+    d.mkdir(exist_ok=False, parents=True)
     save(d / "plan.json", plan)
     atomic(d / "plan.sha256", sha(dump(plan)).encode())
     write_state(d, plan, "queued", 0)
     return run
+
+
+def create(pack, engine, **kwargs):
+    return publish(prepare(pack, engine, **kwargs))
 
 
 class Worker:

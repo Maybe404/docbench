@@ -1,14 +1,19 @@
-"""Only an operator-edited TOML file can define network destinations or executable commands."""
+"""Service profiles. Only the operator TOML can define commands and arbitrary credential bindings."""
 
 from __future__ import annotations
 
+import os
 import platform
 import re
 import sys
 import tomllib
+import uuid
 from importlib.metadata import version
 from urllib.parse import urlsplit
 
+from filelock import FileLock
+
+from . import core
 from .core import CONF, ROOT, VERSION, dump, hashfile, require, sha, slug
 
 LOCAL = ("pymupdf", "pypdf", "pdfium", "offline")
@@ -37,40 +42,85 @@ def no_credentials(obj):
         )
 
 
+def _services():
+    return core.HOME / "private" / "docbench-services.json"
+
+
+def add_custom(profile):
+    """The local operator can register a new URL, never rebind an existing credential."""
+    path = _services()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    name = "svc-" + uuid.uuid4().hex[:12]
+    obj = {**profile, "kind": "custom"}
+    auth = obj.pop("auth")
+    if auth != "none":
+        obj["key_env"] = "DOCBENCH_KEY_" + name[4:].upper()
+        if auth == "api_key":
+            obj.update(key_header="X-API-Key", key_prefix="")
+    require(obj["label"].strip() and obj["version"].strip(), "请填写服务名称和版本")
+    require(not re.search(r"[\s\\?#@]", obj["url"]), "接口地址不能包含空白、凭证、参数或片段")
+    url = urlsplit(obj["url"])
+    require(url.hostname and url.port != 0, "接口地址无效")
+    for field in ("result_path", "page_path"):
+        if not obj.get(field):
+            obj.pop(field, None)
+    require(not obj.get("plain_response") or obj["format"] == "text", "纯文本响应请选择 text 格式")
+    # Do not accept key names, URLs with credentials, or command fields from API clients.
+    no_credentials(profile)
+    _defaults(name, obj)
+    _validate(obj)
+    with FileLock(str(path) + ".lock"):
+        require(
+            all(e["label"] != obj["label"] for e in profiles().values()), "服务名称已使用，请另取名称"
+        )
+        services = core.read(path) if path.exists() else {}
+        services[name] = obj
+        core.save(path, services)
+    return name
+
+
 def profiles():
     with CONF.open("rb") as f:
         items = tomllib.load(f)["engines"]
     require(items, "未配置引擎")
+    if _services().is_file():
+        for name, obj in core.read(_services()).items():
+            require(name not in items and obj["kind"] == "custom", "本地服务 ID 冲突或协议有误")
+            items[name] = obj
     for name, obj in items.items():
-        slug(name)
-        kind = obj["kind"]
-        require(kind in KINDS, "不支持的适配器 " + name)
-        require(obj.get("format", "text") in ("text", "markdown", "html"), "不支持的结果格式")
-        if kind in HTTP:
-            url = urlsplit(obj["url"])
-            require(
-                url.scheme in ("https", "http")
-                and url.hostname
-                and not url.username
-                and not url.password
-                and not url.query
-                and not url.fragment,
-                "接口 URL 不能为空或携带参数、密码",
-            )
-            require(
-                url.scheme == "https"
-                or url.hostname in ("localhost", "127.0.0.1", "::1")
-                or (obj.get("allow_insecure_lan") is True and not obj.get("key_env")),
-                "远程接口应使用 HTTPS。无凭证内网服务可在配置中显式启用 allow_insecure_lan",
-            )
-        obj.setdefault("timeout", 120)
-        obj.setdefault("params", {})
-        obj.setdefault("label", name)
-        obj.setdefault("version", "unversioned")
-        require(type(obj["timeout"]) is int and 1 <= obj["timeout"] <= 86400, "超时范围 1–86400 秒")
-        no_credentials(obj["params"])
-        obj["id"] = name
+        _defaults(name, obj)
     return items
+
+
+def _defaults(name, obj):
+    slug(name)
+    kind = obj["kind"]
+    require(kind in KINDS, "不支持的适配器 " + name)
+    require(obj.get("format", "text") in ("text", "markdown", "html"), "不支持的结果格式")
+    if kind in HTTP:
+        url = urlsplit(obj["url"])
+        require(
+            url.scheme in ("https", "http")
+            and url.hostname
+            and not url.username
+            and not url.password
+            and not url.query
+            and not url.fragment,
+            "接口 URL 不能为空或携带参数、密码",
+        )
+        require(
+            url.scheme == "https"
+            or url.hostname in ("localhost", "127.0.0.1", "::1")
+            or (obj.get("allow_insecure_lan") is True and not obj.get("key_env")),
+            "远程接口应使用 HTTPS。无凭证内网服务可在配置中显式启用 allow_insecure_lan",
+        )
+    obj.setdefault("timeout", 120)
+    obj.setdefault("params", {})
+    obj.setdefault("label", name)
+    obj.setdefault("version", "unversioned")
+    require(type(obj["timeout"]) is int and 1 <= obj["timeout"] <= 86400, "超时范围 1–86400 秒")
+    no_credentials(obj["params"])
+    obj["id"] = name
 
 
 def fingerprint(eng):
@@ -85,6 +135,10 @@ def options():
             "external": e["kind"] not in LOCAL,
             "revision": fingerprint(e),
             "key_env": e.get("key_env", ""),
+            "credential_ready": not e.get("key_env") or bool(os.getenv(e["key_env"])),
+            "transport": e.get("transport", ""),
+            "format": e.get("format", "text"),
+            "result_path": e.get("result_path", ""),
         }
         for e in profiles().values()
     ]
@@ -103,6 +157,10 @@ def configure(name, params=None, timeout=None, revision=None):
         require(type(params) is dict and len(dump(params)) <= 32768, "参数须为 JSON 对象，最多 32 KB")
         no_credentials(params)
         e["params"] = params
+    return _validate(e)
+
+
+def _validate(e):
     args = e["params"]
     k = e["kind"]
     if k == "pymupdf":

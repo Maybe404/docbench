@@ -8,15 +8,18 @@
 | `lab/adapters.py`、`lab/worker.py` | 输入原件与解析参数，保留原始返回，协议转换和进程隔离 |
 | `lab/formats.py`、`lab/score.py` | 标记文本投影、格位规范、精确差异和汇总 |
 | `lab/jobs.py`、`lab/service.py` | 计划快照、互斥锁、文件级原子提交、恢复、回放 |
-| `lab/web.py`、`lab/static/` | 本机网页和 API。无构建步骤，无远程 CDN |
+| `lab/web.py`、`lab/access.py`、`lab/static/` | 网页、API 与访问控制。无构建步骤，无远程 CDN |
+| `lab/batches.py`、`lab/review.py` | 同组样本与配置校验、串行调度、判定和复核 |
 | `config/` | 解析器配置、上游来源和发行包摘要 |
 | `datasets/<pack>/` | 原件、答案和封存记录。新增版本使用不同包名 |
 | `runs/<run>/` | 每次实际运行的原始文件、计数和报告 |
+| `review/<run>.json` | 复核日志，与原始报告独立存放 |
+| `private/` | 工作区私有配置和可选的本机 API 令牌，不随程序分发 |
 | `reports/` | 发行版审计结果、批量汇总和配对对照。基础包也包含扩展数据的汇总，未安装的原件不能查看或重放 |
 | `tools/` | 下载、合成、清单导入、标注、批量、重采样、上游格式导出 |
 | `tests/` | 纯算法、文件、协议、网页和浏览器回归 |
 
-`DOCBENCH_HOME` 可在启动前指定项目之外的独立存储，默认为代码根目录。变量设置后使用该目录的 datasets、runs、predictions，原目录不自动合并。相对配置和文件操作请在项目根目录执行。若改用 `DOCBENCH_CONFIG`，新 TOML 应含所有需要的配置。
+`DOCBENCH_HOME` 可在启动前指定项目之外的独立存储，默认为代码根目录。变量设置后使用该目录的 datasets、runs、predictions、review、private，原目录不自动合并。相对配置和文件操作请在项目根目录执行。若改用 `DOCBENCH_CONFIG`，新 TOML 应含所有需要的配置。共享访问的要求见[工作台和 API](WORKBENCH.md#可信团队共享)。
 
 ## 批次证据
 

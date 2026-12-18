@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import unicodedata
 import uuid
 from collections import Counter
 from functools import lru_cache
@@ -57,7 +58,7 @@ def isolated(mode, data, ext, num=1, dpi=144, renderer="mupdf", diagnostics=Fals
     return (p.stdout, bool(p.stderr.strip())) if diagnostics else p.stdout
 
 
-def upload(data, name, reference=None, *, reviewed=False, truth_name="", track="upload"):
+def _document(data, name, reference, reviewed, truth_name, track):
     require(0 < len(data) <= 64 * 1024 * 1024, "原件须在 64 MiB 以内")
     ext = Path(name).suffix.lower().lstrip(".")
     if ext == "jpeg":
@@ -84,25 +85,79 @@ def upload(data, name, reference=None, *, reviewed=False, truth_name="", track="
     else:
         truth = dict(scope="none", pages=[{"number": i} for i in range(1, n + 1)])
         state = "无答案，仅用于解析"
-    uid = "file-" + sha(data)[:16]
+    return ext, n, truth, state
+
+
+def upload(data, name, reference=None, *, reviewed=False, truth_name="", track="upload"):
+    return upload_pack([(name, data, truth_name, reference)], reviewed, track)
+
+
+def filename(name):
+    return unicodedata.normalize("NFC", Path((name or "").replace(chr(92), "/")).name)
+
+
+def match_files(files, answers):
+    """Never silently associate answers by upload position, including partial batches."""
+    require(1 <= len(files) <= 50, "一次可导入 1–50 份文档")
+    if len(files) == len(answers) == 1:
+        name, data = files[0]
+        answer, ref = answers[0]
+        require(Path(filename(answer)).suffix.lower() in (".txt", ".json"), "答案仅支持 TXT 或 JSON")
+        return [(name, data, answer, ref)]
+    refs = {}
+    for name, data in answers:
+        path = Path(filename(name))
+        require(path.suffix.lower() in (".txt", ".json"), "答案仅支持 TXT 或 JSON")
+        key = path.stem.casefold()
+        require(key not in refs, "同一个原件只能有一份答案")
+        refs[key] = (path.name, data)
+    seen = set()
+    items = []
+    for name, data in files:
+        name = filename(name)
+        key = Path(name).stem.casefold()
+        require(name and key not in seen, "原件主文件名重复，无法唯一对应答案")
+        seen.add(key)
+        answer, ref = refs.pop(key, ("", None))
+        items.append((name, data, answer, ref))
+    require(not refs, "存在未匹配的答案，请确保批量上传时原件与答案主文件名相同")
+    return items
+
+
+def upload_pack(items, reviewed=False, track="upload", title=""):
     pack = "user-" + uuid.uuid4().hex[:12]
-    label = Path(name.replace("\\", "/")).name[:100]
-    try:
-        with build(pack, label, {"coverage": state}) as b:
-            b.add(
-                uid,
-                data,
-                ext,
-                truth,
-                track=track,
-                tags=["user"],
-                group=sha(data),
-                source=label,
-                n=n,
-                split="user",
-            )
-    except (KeyError, TypeError, AttributeError) as e:
-        raise Invalid("答案 JSON 字段不完整或类型错误") from e
+    require(1 <= len(items) <= 50, "一次可导入 1–50 份文档")
+    title = title.strip() or filename(items[0][0])[:100]
+    require(0 < len(title) <= 120, "数据集名称须为 1–120 字")
+    labeled = sum(ref is not None for _, _, _, ref in items)
+    info = {}
+    with build(pack, title, info) as builder:
+        for name, data, truth_name, ref in items:
+            label = filename(name)
+            try:
+                ext, n, truth, state = _document(data, label, ref, reviewed, truth_name, track)
+                digest = sha(data)
+                builder.add(
+                    "file-" + digest[:16],
+                    data,
+                    ext,
+                    truth,
+                    track=track,
+                    tags=["user"],
+                    group=digest,
+                    source=label,
+                    n=n,
+                    split="user",
+                )
+            except Invalid as e:
+                raise Invalid(f"{label} · {e}") from e
+            except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as e:
+                raise Invalid(f"{label} · 答案格式、字段或编码错误") from e
+        info["coverage"] = (
+            state
+            if len(items) == 1
+            else f"{labeled} 份有答案（用户确认，未独立审校），{len(items) - labeled} 份无答案，仅解析"
+        )
     return pack
 
 
@@ -141,6 +196,7 @@ def selection(pack, **filters):
         "selection": sha(dump(chosen)),
         "count": len(chosen),
         "pages": sum(r["pages"] for r in chosen),
+        "formats": Counter(r["ext"] for r in chosen),
         "sample": chosen[:30],
         "groups": len({x["group"] for x in chosen}),
         "seal": seal,

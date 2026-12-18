@@ -5,40 +5,46 @@ from __future__ import annotations
 import secrets
 import threading
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+from . import access, batches, config, review
 from . import service as svc
-from .config import options
-from .core import Invalid, dump, loads, pair, read, require
-from .jobs import create, execute, gate, location, plan_for, write_state
+from .batches import current, schedule, slot
+from .core import Invalid, dump, pair, require
+from .jobs import create, gate, plan_for
 
 STATIC = Path(__file__).resolve().parent / "static"
-app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+app = FastAPI(title="DocBench", version="1.1", openapi_url=None, docs_url=None, redoc_url=None)
 token = secrets.token_hex(24)
-slot = threading.Lock()
-active = set()
 render_slots = threading.BoundedSemaphore(2)
+
+
+@app.get("/api/openapi.json", include_in_schema=False)
+def schema():
+    if app.openapi_schema is None:
+        result = get_openapi(
+            title=app.title,
+            version=app.version,
+            routes=[r for r in app.routes if r.path.startswith("/api/")],
+            description="选择已登记的服务并对同一批输入运行评测。接口调用需要工作区 Bearer 令牌。",
+        )
+        result["components"]["securitySchemes"] = {"DocBench": {"type": "http", "scheme": "bearer"}}
+        result["security"] = [{"DocBench": []}]
+        app.openapi_schema = result
+    return app.openapi_schema
 
 
 @app.middleware("http")
 async def local(req: Request, call_next):
-    host = req.headers.get("host", "")
-    if host.split(":")[0] not in ("localhost", "127.0.0.1") or "@" in host:
-        return JSONResponse({"message": "仅允许本机访问"}, 403)
-    origin = req.headers.get("origin")
-    if origin and origin != "http://" + host:
-        return JSONResponse({"message": "禁止跨站访问"}, 403)
-    if req.headers.get("sec-fetch-site") == "cross-site":
-        return Response(status_code=403)
-    if req.method != "GET":
-        if req.method != "POST" or not secrets.compare_digest(req.headers.get("x-docbench", ""), token):
-            return JSONResponse({"message": "请刷新本地页面"}, 403)
-        size = req.headers.get("content-length", "")
-        if not size.isdigit() or int(size) > 75 * 1024 * 1024:
-            return JSONResponse({"message": "请求超过上限"}, 413)
+    denied = access.authorize(req, token)
+    if denied is not None:
+        return denied
     r = await call_next(req)
     r.headers["Cache-Control"] = "no-store"
     r.headers["Content-Security-Policy"] = (
@@ -47,6 +53,15 @@ async def local(req: Request, call_next):
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["Referrer-Policy"] = "no-referrer"
     return r
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(request, exc):
+    # Never echo request values. A misconfigured client may send credentials.
+    return JSONResponse(
+        {"detail": [{"loc": e["loc"], "type": e["type"], "msg": e["msg"]} for e in exc.errors()]},
+        422,
+    )
 
 
 @app.exception_handler(ValueError)
@@ -94,20 +109,53 @@ def css():
     return Response((STATIC / "style.css").read_bytes(), media_type="text/css")
 
 
-def current(run):
-    s = svc.status(run)
-    if run in active and s["status"] == "interrupted":
-        s["status"] = "queued"
-    return s
+@app.get("/workbench.js", include_in_schema=False)
+def workspace_script():
+    return Response((STATIC / "workbench.js").read_bytes(), media_type="text/javascript")
+
+
+@app.get("/workbench.css", include_in_schema=False)
+def workspace_css():
+    return Response((STATIC / "workbench.css").read_bytes(), media_type="text/css")
+
+
+def history():
+    states = (batches.visible(s) for s in svc.history())
+    return sorted(states, key=lambda s: s["created"], reverse=True)
 
 
 @app.get("/api/init")
-def init():
+def init(req: Request):
     return {
         "packs": svc.packs(),
-        "engines": options(),
-        "history": [current(s["id"]) for s in svc.history()],
+        "engines": [e for e in config.options() if req.state.operator or access.allowed(e)],
+        "history": history(),
+        "operator": req.state.operator,
+        "api_enabled": bool(access.api_key()),
+        "shared": bool(access.team_origin()),
     }
+
+
+class CustomProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+    label: str = Field(min_length=1, max_length=80)
+    version: str = Field(min_length=1, max_length=80)
+    url: str = Field(max_length=2048)
+    transport: Literal["multipart", "base64", "binary"] = "multipart"
+    auth: Literal["none", "bearer", "api_key"] = "none"
+    file_field: str = Field(default="file", pattern=r"^[a-zA-Z0-9_./-]{1,80}$")
+    format: Literal["text", "html", "markdown"] = "text"
+    plain_response: bool = False
+    result_path: str = Field(default="", max_length=200)
+    page_path: str = Field(default="", max_length=200)
+
+
+@app.post("/api/operator/services", include_in_schema=False)
+def add_service(req: Request, profile: CustomProfile):
+    if not req.state.operator or not req.client or req.client.host not in ("127.0.0.1", "::1"):
+        return JSONResponse({"message": "仅本机操作员可以登记服务"}, 403)
+    name = config.add_custom(profile.model_dump())
+    return next(e for e in config.options() if e["id"] == name)
 
 
 class Choice(BaseModel):
@@ -148,6 +196,21 @@ def upload(
         track=track,
     )
     return {"pack": name}
+
+
+@app.post("/api/uploads")
+def upload_many(
+    files: list[UploadFile] = File(),
+    answers: list[UploadFile] | None = File(None),
+    reviewed: bool = Form(False),
+    track: str = Form("upload"),
+    title: str = Form(""),
+):
+    items = svc.match_files(
+        [(f.filename, f.file.read()) for f in files],
+        [(f.filename, f.file.read()) for f in (answers or [])],
+    )
+    return {"pack": svc.upload_pack(items, reviewed, track, title)}
 
 
 @app.get("/api/truth/{pack}/{uid}")
@@ -203,51 +266,125 @@ class Approval(BaseModel):
     allow: bool = False
 
 
-def schedule(fn, allow, resume=False):
-    require(slot.acquire(blocking=False), "已有测试在运行，请等待或先暂停")
-    try:
-        run = fn()
-        active.add(run)
+class Target(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    engine: str
+    revision: str
+    params: dict | str
+    timeout: int = Field(ge=1, le=86400)
 
-        def task():
-            try:
-                execute(run, allow, resume)
-            except Exception as exc:
-                if isinstance(exc, Invalid) and "任务已在运行" in str(exc):
-                    return
-                try:
-                    d = location(run)
-                    s = read(d / "status.json")
-                    write_state(
-                        d,
-                        plan_for(run),
-                        "invalid",
-                        s["done"],
-                        str(exc)[:300] if isinstance(exc, Invalid) else "任务异常，请检查终端",
-                    )
-                finally:
-                    import traceback
 
-                    traceback.print_exc()
-            finally:
-                active.discard(run)
-                slot.release()
+class Batch(Choice):
+    targets: list[Target] = Field(min_length=1, max_length=16)
+    expected_selection: str
+    allow: bool = False
 
-        threading.Thread(target=task, daemon=False).start()
-        return {"run": run}
-    except Exception:
-        slot.release()
-        raise
+
+@app.post("/api/batches")
+def launch_batch(req: Request, q: Batch):
+    targets = [t.model_dump() for t in q.targets]
+    access.check_profiles(req, targets)
+    choice = q.model_dump(exclude={"targets", "expected_selection", "allow"})
+    runs = schedule(lambda: batches.create(choice, targets, q.expected_selection, q.allow), q.allow)
+    return {"batch": runs[0], "runs": runs}
+
+
+@app.get("/api/batches/{batch}")
+def batch_view(batch: str):
+    states = [current(r) for r in batches.members(batch)]
+    for state in states:
+        run = state["id"]
+        engine = plan_for(run)["engine"]
+        state["params"] = engine["params"]
+        state["version"] = engine["version"]
+        state["external"] = engine["kind"] not in config.LOCAL
+        state["url"] = engine.get("url", "")
+        if state["status"] in ("completed", "paused"):
+            report = svc.load_report(run)
+            require(
+                report["selection"] == state["selection"]
+                and report["status"] == state["status"]
+                and report["summary"]["files"] == state["done"],
+                "任务状态或样本不符",
+            )
+            state["summary"] = report["summary"]
+    return {"batch": batch, "runs": states, "review": review.queue(states, overview=True)}
+
+
+@app.post("/api/batches/{batch}/resume")
+def resume_batch(req: Request, batch: str, a: Approval):
+    for rid in batches.members(batch):
+        if current(rid)["status"] != "completed":
+            access.check_resume(req, plan_for(rid)["engine"])
+    return {"runs": schedule(lambda: batches.pending(batch, a.allow), a.allow, True)}
+
+
+@app.get("/api/batches/{batch}/samples")
+def batch_samples(batch: str, page: int = 1, query: str = ""):
+    require(page > 0, "页码错误")
+    ids = batches.members(batch)
+    chosen = plan_for(batch)["items"]
+    query = query.casefold()
+    matches = [r for r in chosen if query in (r["id"] + " " + r["source"]).casefold()]
+    samples = matches[(page - 1) * 25 : page * 25]
+    rows = [dict(id=r["id"], scope=r["scope"], source=r["source"], results={}) for r in samples]
+    for run in ids:
+        if current(run)["status"] not in ("completed", "paused"):
+            continue
+        records = svc.results(run)
+        history = review.log(run)
+        for sample, item in zip(samples, rows):
+            if record := records.get(sample["id"]):
+                require(
+                    all(record[k] == sample[k] for k in ("sha256", "truth_sha256", "scope")),
+                    "对照样本绑定不一致",
+                )
+                item["results"][run] = dict(
+                    rates=record["rates"], status=record["status"], review=review.detail(record, history)
+                )
+    return {"rows": rows, "total": len(matches)}
 
 
 @app.post("/api/runs")
-def launch(q: Launch):
+def launch(req: Request, q: Launch):
     require(q.revision and q.expected_selection, "请刷新引擎或样本")
     args = q.model_dump()
-    if isinstance(q.params, str):
-        args["params"] = loads(q.params)
-        require(isinstance(args["params"], dict), "参数须是 JSON 对象")
-    return schedule(lambda: create(**args), q.allow)
+    access.check_profiles(req, [args])
+    args["params"] = batches.parameters(q.params)
+    return {"run": schedule(lambda: [create(**args)], q.allow)[0]}
+
+
+@app.get("/api/review")
+def review_list(
+    run: str = "",
+    batch: str = "",
+    verdict: str = "",
+    stage: str = "pending",
+    query: str = "",
+    page: int = 1,
+    overview: bool = False,
+):
+    if batch:
+        states = [current(r) for r in batches.members(batch)]
+    elif run:
+        states = [current(run)]
+    else:
+        states = history()
+    return review.queue(
+        states, run=run, verdict=verdict, stage=stage, query=query, page=page, overview=overview
+    )
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    action: Literal["accept", "reject", "unsure", "reopen"]
+    note: str = Field(default="", max_length=1000)
+    revision: int = Field(ge=0)
+
+
+@app.post("/api/runs/{run}/review/{uid}")
+def review_one(run: str, uid: str, q: Decision):
+    return review.decision(run, uid, **q.model_dump())
 
 
 @app.get("/api/runs/{run}")
@@ -263,18 +400,17 @@ def plan(run: str):
 
 @app.post("/api/runs/{run}/pause")
 def pause(run: str):
-    if run in active:
-        (location(run) / "STOP").touch()
-    else:
-        svc.pause(run)
+    batches.pause(run)
     return {"ok": True}
 
 
 @app.post("/api/runs/{run}/resume")
-def resume(run: str, a: Approval):
+def resume(req: Request, run: str, a: Approval):
     require(current(run)["status"] in ("paused", "interrupted"), "当前状态不允许恢复")
-    gate(plan_for(run)["engine"], a.allow)
-    return schedule(lambda: run, a.allow, True)
+    engine = plan_for(run)["engine"]
+    access.check_resume(req, engine)
+    gate(engine, a.allow)
+    return {"run": schedule(lambda: [run], a.allow, True)[0]}
 
 
 @app.get("/api/runs/{run}/report")
@@ -314,12 +450,19 @@ def items(run: str, page: int = 1, filter: str = "", query: str = "", track: str
         {k: v for k, v in r.items() if k not in ("files", "raw", "warnings")}
         for r in selected[(page - 1) * 25 : page * 25]
     ]
+    history = review.log(run)
+    for value in values:
+        value["review"] = review.detail(rows[value["id"]], history)
     return {"rows": values, "total": len(selected)}
 
 
 @app.get("/api/runs/{run}/sample/{uid}")
 def detail(run: str, uid: str):
-    return svc.detail(run, uid)
+    d = svc.detail(run, uid)
+    d["review"] = review.detail(d["record"], review.log(run))
+    if batch := current(run).get("batch"):
+        d["peers"] = batches.peers(batch, d["sample"])
+    return d
 
 
 @app.get("/api/runs/{run}/diff/{uid}")

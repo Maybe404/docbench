@@ -22,6 +22,7 @@ def main():
     cmd = p.add_subparsers(dest="cmd", required=True)
     web = cmd.add_parser("web")
     web.add_argument("--port", type=int, default=8787)
+    cmd.add_parser("api-key", help="为本机 API 创建私有令牌文件，不打印令牌")
     cmd.add_parser("list")
     up = cmd.add_parser("add")
     up.add_argument("file", type=Path)
@@ -56,6 +57,10 @@ def main():
         uvicorn.run(
             "lab.web:app", host="127.0.0.1", port=args.port, proxy_headers=False, access_log=False
         )
+    elif args.cmd == "api-key":
+        from .access import create_key
+
+        print("已生成本机令牌文件", create_key())
     elif args.cmd == "list":
         for pack in svc.packs():
             print(pack["pack"], pack["title"], pack["count"], pack["tracks"])
