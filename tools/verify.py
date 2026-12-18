@@ -126,7 +126,7 @@ def validate(pack, root=DATA, deep=False):
                             )
                             stats["linked_hand_cells"] += 1
                         origins.add(c["origin"])
-        if r["scope"] == "full" and pack in ("starter", "extended", "office", "handgrid"):
+        if r["scope"] == "full" and pack in ("starter", "extended", "office", "handgrid", "ledger30"):
             h = sha(dump(t["pages"]))
             require(groups.setdefault(r["group"], h) == h, "同源变体答案不一致")
         if r["scope"] in ("tables", "full"):

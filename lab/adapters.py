@@ -318,6 +318,17 @@ def map_payload(payload, e, n, uid, digest):
             from .wps import replay
 
             return replay(obj, e["wps_format"], n)
+        if e.get("require_complete_pages"):
+            flags = obj.get("page_complete")
+            require(
+                isinstance(flags, list)
+                and isinstance(obj.get("pages"), list)
+                and len(flags) == len(obj["pages"]) == n
+                and all(type(flag) is bool for flag in flags),
+                "离线页完成状态与原件不符",
+            )
+            interrupted = [str(i) for i, flag in enumerate(flags, 1) if not flag]
+            require(not interrupted, "输出截断，涉及原页 " + ", ".join(interrupted))
         return response(obj.get("pages", obj.get("text")), fmt, n, e)
     if kind == "command":
         return response(loads(payload), fmt, n, e)
