@@ -5,19 +5,20 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 
 from .pipeline import DEFAULT_ENGINES, Pipeline, public_result
+from .tasks import TaskStore
 
 app = FastAPI(title="DocBench Flow", version="0.1.0", docs_url="/docs", redoc_url=None)
 pipeline = Pipeline()
-jobs: dict[str, dict] = {}
-lock = threading.Lock()
-active = threading.BoundedSemaphore(2)
+MAX_ACTIVE_TASKS = 100
 RUN_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 
 INDEX = """<!doctype html><meta charset=utf-8><title>DocBench Flow</title>
@@ -27,18 +28,111 @@ INDEX = """<!doctype html><meta charset=utf-8><title>DocBench Flow</title>
 <script>async function go(){let f=document.querySelector('#f').files[0];if(!f)return;let d=new FormData();d.append('file',f);d.append('engines',document.querySelector('#e').value);o.textContent='已提交，正在运行解析…';let r=await fetch('/v1/documents',{method:'POST',body:d});let j=await r.json();if(!r.ok){o.textContent=JSON.stringify(j,null,2);return}let id=j.run_id;for(;;){await new Promise(x=>setTimeout(x,1500));let s=await (await fetch('/v1/runs/'+id)).json();o.textContent=JSON.stringify(s,null,2);if(['completed','failed'].includes(s.status))break}}</script>"""
 
 
-def _work(run_id: str, path: Path, engines: tuple[str, ...]) -> None:
-    try:
-        with lock:
-            jobs[run_id] = {"status": "running"}
-        result = pipeline.run(path, engines=engines, run_id=run_id)
-        with lock:
-            jobs[run_id] = {"status": "completed", "result": public_result(result)}
-    except Exception as exc:
-        with lock:
-            jobs[run_id] = {"status": "failed", "error": type(exc).__name__ + ": " + str(exc)[:300]}
-    finally:
-        active.release()
+class TaskManager:
+    """Small persistent queue with restart recovery.
+
+    The executor is intentionally bounded.  SQLite is the source of truth for
+    task status, so a process restart can requeue work without relying on a
+    daemon thread that no longer exists.
+    """
+
+    def __init__(self, parser: Pipeline, max_workers: int = 2):
+        self.pipeline = parser
+        self.store = TaskStore(parser.run_root)
+        self.executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="docbench-flow")
+        self._lock = threading.RLock()
+        self.recover()
+
+    def _archive_partial(self, run_id: str) -> None:
+        folder = self.pipeline.run_root / run_id
+        if not folder.exists() or (folder / "result.json").is_file():
+            return
+        target = self.pipeline.run_root / f"{run_id}.partial-{int(time.time())}"
+        try:
+            folder.rename(target)
+        except OSError:
+            # The next attempt will report a stable failure rather than
+            # deleting a possibly useful partial artifact.
+            self.store.update(run_id, status="failed", error="已有未完成运行目录，无法安全归档")
+
+    def recover(self) -> None:
+        for task in self.store.active():
+            source_run = task.get("metadata", {}).get("source_run_id") if task.get("task_type") == "judge" else task["run_id"]
+            result_name = "summary.json" if task.get("task_type") == "judge" else "result.json"
+            result_path = self.pipeline.run_root / str(source_run) / "judge" / result_name if task.get("task_type") == "judge" else self.pipeline.run_root / task["run_id"] / result_name
+            if result_path.is_file():
+                self.store.update(
+                    task["run_id"],
+                    status="completed",
+                    result_path=str(result_path),
+                    finished_at=time.time(),
+                )
+                continue
+            self._archive_partial(task["run_id"])
+            self._submit(task["run_id"])
+
+    def _submit(self, run_id: str) -> None:
+        self.executor.submit(self._work, run_id)
+
+    def enqueue(self, run_id: str) -> None:
+        self._submit(run_id)
+
+    def _work(self, run_id: str) -> None:
+        task = self.store.get(run_id)
+        if not task or task["status"] not in ("queued", "running"):
+            return
+        attempts = int(task.get("attempts", 0)) + 1
+        self.store.update(run_id, status="running", attempts=attempts, started_at=time.time(), error="")
+        try:
+            if task.get("task_type") == "judge":
+                from .judge import judge_run
+
+                source_run = task["metadata"]["source_run_id"]
+                summary = judge_run(self.pipeline.run_root / source_run)
+                result = {"flow_version": "0.1.0", "judge": summary}
+                result_path = self.pipeline.run_root / source_run / "judge" / "summary.json"
+            else:
+                result = self.pipeline.run(
+                    Path(task["input_path"]), engines=tuple(task["engines"]), run_id=run_id
+                )
+                result_path = self.pipeline.run_root / run_id / "result.json"
+            self.store.update(
+                run_id,
+                status="completed",
+                result_path=str(result_path),
+                finished_at=time.time(),
+                metadata={"flow_version": result.get("flow_version", "")},
+            )
+        except Exception as exc:
+            self.store.update(
+                run_id,
+                status="failed",
+                finished_at=time.time(),
+                error=type(exc).__name__ + ": " + str(exc)[:500],
+            )
+
+    def status(self, run_id: str) -> dict:
+        task = self.store.get(run_id)
+        if not task:
+            return {"run_id": run_id, "status": "missing"}
+        out = {
+            "run_id": run_id,
+            "status": task["status"],
+            "filename": task["filename"],
+            "engines": task["engines"],
+            "attempts": task["attempts"],
+            "created_at": task["created_at"],
+            "updated_at": task["updated_at"],
+            "error": task.get("error") or "",
+        }
+        if task["status"] == "completed":
+            path = Path(task["result_path"] or "")
+            if path.is_file():
+                out["result"] = json.loads(path.read_text())
+        return out
+
+
+manager = TaskManager(pipeline)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -52,16 +146,25 @@ def health():
 
 
 @app.post("/v1/documents")
-async def submit(file: UploadFile = File(...), engines: str = Form(",".join(DEFAULT_ENGINES))):
+async def submit(
+    file: UploadFile = File(...),
+    engines: str = Form(",".join(DEFAULT_ENGINES)),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+):
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="当前版本只接受 PDF")
-    if not active.acquire(blocking=False):
-        raise HTTPException(status_code=429, detail="当前已有两个批次运行，请稍后重试")
-    run_id = uuid.uuid4().hex[:16]
     requested = tuple(dict.fromkeys(x.strip() for x in engines.split(",") if x.strip()))
     if not requested or any(x not in DEFAULT_ENGINES for x in requested):
-        active.release()
         raise HTTPException(status_code=400, detail="仅支持 PaddleOCR-VL-1.8、MinerU VLM 和 Qwen4")
+    if idempotency_key and len(idempotency_key) > 128:
+        raise HTTPException(status_code=400, detail="Idempotency-Key 过长")
+    if idempotency_key:
+        existing = manager.store.by_idempotency(idempotency_key)
+        if existing:
+            return {"run_id": existing["run_id"], "status": existing["status"], "reused": True}
+    if manager.store.count_active() >= MAX_ACTIVE_TASKS:
+        raise HTTPException(status_code=429, detail="待处理任务过多，请稍后重试")
+    run_id = uuid.uuid4().hex[:16]
     path = pipeline.run_root / (run_id + ".input.pdf")
     try:
         data = await file.read(200 * 1024 * 1024 + 1)
@@ -69,35 +172,60 @@ async def submit(file: UploadFile = File(...), engines: str = Form(",".join(DEFA
             raise HTTPException(status_code=413, detail="PDF 超过 200 MiB")
         path.write_bytes(data)
     except BaseException:
-        active.release()
         raise
-    jobs[run_id] = {"status": "queued", "filename": file.filename, "engines": list(requested)}
     try:
-        threading.Thread(target=_work, args=(run_id, path, requested), daemon=True).start()
+        manager.store.create(
+            run_id,
+            filename=file.filename,
+            input_path=path,
+            engines=requested,
+            idempotency_key=idempotency_key,
+        )
     except Exception:
-        active.release()
-        jobs.pop(run_id, None)
+        path.unlink(missing_ok=True)
+        raise HTTPException(status_code=409, detail="任务已存在或无法写入任务队列")
+    try:
+        manager.enqueue(run_id)
+    except Exception:
+        manager.store.update(run_id, status="failed", error="无法启动解析任务", finished_at=time.time())
         raise HTTPException(status_code=503, detail="无法启动解析任务")
     return {"run_id": run_id, "status": "queued"}
+
+
+@app.post("/v1/runs/{run_id}/judge")
+def submit_judge(run_id: str):
+    if not RUN_ID.fullmatch(run_id):
+        raise HTTPException(status_code=400, detail="批次 ID 格式错误")
+    source = manager.store.get(run_id)
+    if not source or source.get("status") != "completed":
+        raise HTTPException(status_code=409, detail="原解析批次尚未完成")
+    if not (pipeline.run_root / run_id / "result.json").is_file():
+        raise HTTPException(status_code=404, detail="原解析结果不存在")
+    judge_id = "judge-" + uuid.uuid4().hex[:16]
+    manager.store.create(
+        judge_id,
+        filename=source["filename"],
+        input_path=Path(source["input_path"]),
+        engines=("magpie_qwen4",),
+        task_type="judge",
+        metadata={"source_run_id": run_id},
+    )
+    manager.enqueue(judge_id)
+    return {"run_id": judge_id, "source_run_id": run_id, "status": "queued"}
 
 
 @app.get("/v1/runs/{run_id}")
 def get_run(run_id: str):
     if not RUN_ID.fullmatch(run_id):
         raise HTTPException(status_code=400, detail="批次 ID 格式错误")
-    if run_id in jobs:
-        return {"run_id": run_id, **jobs[run_id]}
-    path = pipeline.run_root / run_id / "result.json"
-    if path.is_file():
-        return {"run_id": run_id, "status": "completed", "result": public_result(__import__("json").loads(path.read_text()))}
-    return {"run_id": run_id, "status": "missing"}
+    return manager.status(run_id)
 
 
 @app.get("/v1/runs/{run_id}/review")
 def review(run_id: str):
     if not RUN_ID.fullmatch(run_id):
         raise HTTPException(status_code=400, detail="批次 ID 格式错误")
-    item = jobs.get(run_id, {})
+    item = manager.status(run_id)
     if item.get("result"):
         return {"run_id": run_id, "review": item["result"].get("decision", {}).get("reviews", [])}
     path = pipeline.run_root / run_id / "result.json"

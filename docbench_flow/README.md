@@ -18,7 +18,24 @@
 PYTHONPATH=. .venv/bin/python -m docbench_flow serve --port 8899
 ```
 
-浏览器打开 `http://127.0.0.1:8899/`。接口为 `POST /v1/documents`、`GET /v1/runs/{id}` 和 `GET /v1/runs/{id}/review`。
+浏览器打开 `http://127.0.0.1:8899/`。接口为 `POST /v1/documents`、`GET /v1/runs/{id}` 和 `GET /v1/runs/{id}/review`。任务状态写入 `runs/tasks.sqlite3`，进程重启后会把 `queued/running` 任务重新排队。上传可带 `Idempotency-Key`，重复提交会复用原任务。
+
+判官只读取已保存的候选和原件截图，不读取标准答案。可以在 API 中提交判官任务：
+
+```bash
+curl -X POST http://127.0.0.1:8899/v1/runs/<run_id>/judge
+```
+
+离线批次使用 `PYTHONPATH=. .venv/bin/python -m docbench_flow.judge <run_dir>`。判官的匿名标签映射、原始回执、模型配置指纹和解析后的建议保存在该批次的 `judge/` 目录。
+
+独立盲测使用：
+
+```bash
+PYTHONPATH=. .venv/bin/python -m docbench_flow.blind freeze
+PYTHONPATH=. .venv/bin/python -m docbench_flow.blind run
+```
+
+盲测清单冻结在 `docbench_flow/blind/v1/manifest.json`，答案单独保存在本机的 `answer-key.json`，不会发送给任何解析器或判官。报告会分别统计每页和每项检查的救回、误改、保持正确、保持错误以及判官要求复核的比例。
 
 ## 运行离线 130 份回放
 
@@ -31,6 +48,7 @@ PYTHONPATH=. .venv/bin/python -m docbench_flow.replay130
 ## 当前限制
 
 - 这是保守编排器，不会凭空修复文字，也不会自动确认关键金额。`accepted` 只表示没有触发当前规则的复核条件，不等于标准答案证明通过。
-- Qwen 判官接口尚未默认开启。即便开启，判官结果也只能产生建议，不能替换原始候选。
-- 选择规则需要在独立数据集上盲测“救回正确结果”和“改坏正确结果”，不能把本次 130 份回放当成泛化准确率。
+- Qwen 判官只产生匿名候选选择建议。判官没有标准答案权限，判官建议不会改写原始候选，必须经过独立答案复核后才能统计救回和误改。
+- 独立盲测清单与答案分离，选择规则在清单冻结后才能查看答案。不能把本次 130 份回放当成泛化准确率。
 - 当前数字检查仍是页级信号，金额、日期、负号和表头路径的业务分类需要继续补充。复杂报表建议通过 `/v1/runs/{id}/review` 与 `/v1/runs/{id}/candidates/{engine}` 人工复核。
+- 任务队列已具备 SQLite 状态、并发上限、幂等键和重启恢复。分布式队列、对象存储和跨进程租约仍属于后续生产化工作。

@@ -18,6 +18,9 @@ __pycache__/
 /predictions/
 /runs/
 /docbench_flow/runs/
+/docbench_flow/blind/v1/answer-key.json
+/docbench_flow/blind/v1/report.json
+/docbench_flow/blind/v1/runs/
 /private/
 /review/
 /sources/

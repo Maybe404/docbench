@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "name": "extended-unseen-complex-v1",
+  "seed": 20261219,
+  "selection_policy": "extended rows excluding complex300, pdf100 and ledger30, max 3 pages, unique source group",
+  "frozen_at": 1797703753.058474,
+  "dataset_seal": "8426bc4a4cf1a3fec24961d449ab95cc2924f3a4e5e28a8bc0d657f1fcb258b0",
+  "documents": [
+    {
+      "id": "s00019-low",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00019-low.pdf",
+      "input_sha256": "84745d1883d468c397f57f12a882e41e7f34111ced6df745a6c8e7fb781b7a96",
+      "truth_sha256": "2d3ecb8a948996b43eeb849425a8f1399d5ba11249997cd9cf33e43dfbf7feae",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00019",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "english",
+        "low"
+      ]
+    },
+    {
+      "id": "s00025-photo",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00025-photo.pdf",
+      "input_sha256": "58e62ae18ff2fbc961178e52b91a58407574fc4cefa67145a96bab789fe83d65",
+      "truth_sha256": "c47deca79021109970a04b7ed18b6a71b0abcc800b351538c5777edc21fc3978",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00025",
+      "track": "scan",
+      "variant": "photo",
+      "tags": [
+        "continuation",
+        "multipage",
+        "photo",
+        "table"
+      ]
+    },
+    {
+      "id": "s00027-low",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00027-low.pdf",
+      "input_sha256": "f5a3fa5fb20e097d69048b80c7df5865fe50f24ee16fff13251d972c8a7a9b89",
+      "truth_sha256": "b7d7ded0957644b6628197158e31cebf3a472dea58ecca11f141ce35d5dc21ec",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00027",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "low",
+        "simple",
+        "table"
+      ]
+    },
+    {
+      "id": "s00041-alternating",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00041-alternating.pdf",
+      "input_sha256": "a366bda5dfc002a252371f7e22473e1e9198b490f9f1b4b1366d02b52cfc76d3",
+      "truth_sha256": "3129a81105415c631aa7a856277885d888977ca689b3bd1b5140effb43b52d4b",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00041",
+      "track": "mixed",
+      "variant": "alternating",
+      "tags": [
+        "alternating",
+        "continuation",
+        "multipage",
+        "table"
+      ]
+    },
+    {
+      "id": "s00044-low",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00044-low.pdf",
+      "input_sha256": "85fee6b43e7c41f2182b1ff73d9997ebc94011801f4e1f1b56f1977c6905ffc9",
+      "truth_sha256": "9a13c49b4a36ad6e72b43c1091d88173422f1f55ffcdfade348d1701d0283cbd",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00044",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "low",
+        "partial",
+        "table"
+      ]
+    },
+    {
+      "id": "s00050-scan",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00050-scan.pdf",
+      "input_sha256": "6e6d902d521c1e8ee7cf2d4a4f6e7a933d67cdcdc58e887b8a7cdf75549f2779",
+      "truth_sha256": "43ca5cf4ec400f50e449f974c5508ac81e323ae676e9c8a0893ebf638322c6d4",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00050",
+      "track": "scan",
+      "variant": "scan",
+      "tags": [
+        "columns",
+        "scan"
+      ]
+    },
+    {
+      "id": "s00054-tilt",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00054-tilt.pdf",
+      "input_sha256": "745947572158071ecb7f925d6812c12ea62d82bf72eb2fbccdb6b4832d2b503b",
+      "truth_sha256": "947c924f6d4544a02b7007227b9efbfb9bc5b5e7194c331d7ce99c5cad260065",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00054",
+      "track": "scan",
+      "variant": "tilt",
+      "tags": [
+        "double",
+        "table",
+        "tilt"
+      ]
+    },
+    {
+      "id": "s00057-scan",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00057-scan.pdf",
+      "input_sha256": "7bffae90075a2d058e06f063ac9f98431ad726c9361ca8ee60239b83838404e6",
+      "truth_sha256": "af0af988c6119b8f746654ad0983b008351144ec64f78050b162c8d169044f06",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00057",
+      "track": "scan",
+      "variant": "scan",
+      "tags": [
+        "continuation",
+        "multipage",
+        "scan",
+        "table"
+      ]
+    },
+    {
+      "id": "s00061-scan",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00061-scan.pdf",
+      "input_sha256": "598835efb06432254f4a1782aa96a91913ea5c65847c02b115a2b0043859e648",
+      "truth_sha256": "9ae934b1a1ad23e85cf27d1312eeb97724813d81698bb1d9e08a0e08de825714",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00061",
+      "track": "scan",
+      "variant": "scan",
+      "tags": [
+        "hand-grid",
+        "scan",
+        "simulated-brush",
+        "table"
+      ]
+    },
+    {
+      "id": "s00070-low",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00070-low.pdf",
+      "input_sha256": "4e3fceb2dc14960cc36fd7ee97c6b255166f34a9ebd818e3489b6eb1ff8740da",
+      "truth_sha256": "d8d0337e6a218032178467da773dd8221f1f53728556b1e221999b3e360aeaff",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00070",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "double",
+        "low",
+        "table"
+      ]
+    },
+    {
+      "id": "s00071-photo",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00071-photo.pdf",
+      "input_sha256": "6fca3875513f68a24d400c70fad2cb0f6313f812719e101b7edaf65c2da0511f",
+      "truth_sha256": "2648c26a3d0cfb42961c8086e742091c4d1ea57a5038bbeb06be5c64982741fd",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00071",
+      "track": "scan",
+      "variant": "photo",
+      "tags": [
+        "borderless",
+        "photo",
+        "table"
+      ]
+    },
+    {
+      "id": "s00072-native",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00072-native.pdf",
+      "input_sha256": "ab90b05f43ae7c21599e1b5ba746d70d9a04dd4a26186c659beef921127fe9fb",
+      "truth_sha256": "f75c65d60478a98c99bb42e36b1d70203544b65b599f61ad80ccff038157cce7",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00072",
+      "track": "native",
+      "variant": "native",
+      "tags": [
+        "multipage",
+        "native",
+        "serial",
+        "table"
+      ]
+    },
+    {
+      "id": "s00078-wrong-ocr",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00078-wrong-ocr.pdf",
+      "input_sha256": "370ecf9001f9fc25a3e7e7bc21a8cc61774a8f3eb7ab47b3e778027a5857a412",
+      "truth_sha256": "a2d60c2e777a09cf47f9e924ab0dd3091b03676841f5b4629ae0bdc3dddcfb2d",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00078",
+      "track": "mixed",
+      "variant": "wrong-ocr",
+      "tags": [
+        "prose",
+        "wrong-ocr"
+      ]
+    },
+    {
+      "id": "s00080-scan",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00080-scan.pdf",
+      "input_sha256": "91adace7bb0d03041d557aee9db4c29eb7e023f011546fd0148ecaa3e750a87e",
+      "truth_sha256": "d9753a6755e7cbbb70a003d919dae37e9cc164f4802337a57c64b527956de905",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00080",
+      "track": "scan",
+      "variant": "scan",
+      "tags": [
+        "prose",
+        "scan"
+      ]
+    },
+    {
+      "id": "s00109-wrong-ocr",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00109-wrong-ocr.pdf",
+      "input_sha256": "95b8c3a1d22bb5a1fa09499dadc72c98ae0228ffa54311ece1ab0201f04fec77",
+      "truth_sha256": "31fd1123ba10ded0ef038a95ff20b1fd4366dbe2ccd5c58059b5662544eb8a22",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00109",
+      "track": "mixed",
+      "variant": "wrong-ocr",
+      "tags": [
+        "hand-grid",
+        "simulated-brush",
+        "table",
+        "wrong-ocr"
+      ]
+    },
+    {
+      "id": "s00112-tilt",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00112-tilt.pdf",
+      "input_sha256": "b08017348c313e0a493cb84e9645fcf43815ae0147c2767ac1018def49f49516",
+      "truth_sha256": "afc4e3a5ecf8b73dc56505f20ecda165cfa7ddfc3e10f02909f5ca2736b08f85",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00112",
+      "track": "scan",
+      "variant": "tilt",
+      "tags": [
+        "prose",
+        "tilt"
+      ]
+    },
+    {
+      "id": "s00123-native",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00123-native.pdf",
+      "input_sha256": "e0df3510e93b0e7868a3c60515362961840751b26f37a029e60969300ac8c434",
+      "truth_sha256": "32064659eb31d66f2f467811973e0196911f4fd21cf3e7a4a1f8cb86b86b2484",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00123",
+      "track": "native",
+      "variant": "native",
+      "tags": [
+        "native",
+        "simple",
+        "table"
+      ]
+    },
+    {
+      "id": "s00125-low",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00125-low.pdf",
+      "input_sha256": "b2db102fa2a3debe06f64c9f38be4db9280723ddede38e5aba104ae65bbff1e1",
+      "truth_sha256": "31145b374781c17eff8c84cfd0a55ddc2d4ef39672cbc430ef29326769879282",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00125",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "hand-grid",
+        "low",
+        "simulated-brush",
+        "table"
+      ]
+    },
+    {
+      "id": "s00128-mixed",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00128-mixed.pdf",
+      "input_sha256": "a269d5dfda8892f90201fd3b6df5e24cf44f8f8b8effe4a604e5bea435409d69",
+      "truth_sha256": "09015224bb25774c6ac7d6ed87471311eb44a0d016fd404e7f75b49c60663137",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00128",
+      "track": "mixed",
+      "variant": "mixed",
+      "tags": [
+        "mixed",
+        "prose"
+      ]
+    },
+    {
+      "id": "s00130-row",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00130-row.pdf",
+      "input_sha256": "7c17081af1403f3d9b760003218d66123291179cb0b207f538b35e6a54dda58e",
+      "truth_sha256": "94d306f54f0ff7e0ca9f2ac805b7eb5acee9f0f21a9c680404ef3e8b1f6d0bc1",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00130",
+      "track": "native",
+      "variant": "row",
+      "tags": [
+        "columns",
+        "row",
+        "text-only"
+      ]
+    },
+    {
+      "id": "s00142-mixed",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00142-mixed.pdf",
+      "input_sha256": "f4a6428ac085d39e1ef71237751082cfda842e04d70ddebf15ee9410028ac222",
+      "truth_sha256": "b292d0d4c05c03cce8f509b19e492837b08408066b5302476342b9abf034ee09",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00142",
+      "track": "mixed",
+      "variant": "mixed",
+      "tags": [
+        "mixed",
+        "prose"
+      ]
+    },
+    {
+      "id": "s00145-low",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00145-low.pdf",
+      "input_sha256": "6ecb4f61e7ff10cd01971d5abf40b32ac026770d760c7b0c8647ad44deda5f89",
+      "truth_sha256": "55095dc1c83c305018c435f104559a23410bb17b83a82804670d2660a4a03804",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00145",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "grid",
+        "low",
+        "table"
+      ]
+    },
+    {
+      "id": "s00150-wrong-ocr",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00150-wrong-ocr.pdf",
+      "input_sha256": "6ae9c026feea938afb8b78f67150dd737870e5bc4025f69fcf1feed606d128a6",
+      "truth_sha256": "49dd9c1eee9926662c460c59126a4046bb76f53d561a97387fc46ee80de20c51",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00150",
+      "track": "mixed",
+      "variant": "wrong-ocr",
+      "tags": [
+        "double",
+        "table",
+        "wrong-ocr"
+      ]
+    },
+    {
+      "id": "s00155-tilt",
+      "pack": "extended",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/extended/input/s00155-tilt.pdf",
+      "input_sha256": "d46f604d290cd9fc6ef214eb77bf0a4254374e95aa9f60ae545a704446e8ac78",
+      "truth_sha256": "863071530d90f68d83762643a6ab098556e369a3665ae174963ecf3835754fb2",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00155",
+      "track": "scan",
+      "variant": "tilt",
+      "tags": [
+        "simple",
+        "table",
+        "tilt"
+      ]
+    }
+  ]
+}
