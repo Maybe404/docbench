@@ -17,6 +17,7 @@ __pycache__/
 /config/*local*
 /predictions/
 /runs/
+/docbench_flow/runs/
 /private/
 /review/
 /sources/
