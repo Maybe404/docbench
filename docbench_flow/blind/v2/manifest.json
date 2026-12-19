@@ -1,0 +1,586 @@
+{
+  "version": 2,
+  "name": "source-independent-v2",
+  "seed": 20261220,
+  "selection_policy": "two unseen dataset families (starter, office), full-scope PDF only, one file per source group, excluding all complex300/pdf100/ledger30 provenance and v1 IDs/groups/truth hashes",
+  "frozen_at": 1797708747.501924,
+  "provenance": {
+    "candidate_families": [
+      "starter",
+      "office"
+    ],
+    "excluded_families": [
+      "complex300",
+      "extended",
+      "ledger30",
+      "pdf100"
+    ],
+    "excluded_id_count": 447,
+    "excluded_group_count": 419,
+    "excluded_truth_count": 447
+  },
+  "documents": [
+    {
+      "id": "office-000-writer-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-000-writer-native.pdf",
+      "input_sha256": "cbb811b64233b551008a6329fc7d8217ef474b182be5a6bdb1e6869687af06c3",
+      "truth_sha256": "8fac08ffa7f87c21aa3f9a3a1cd94ae632a7719dcc8a0600c8b80982bc7f8ea1",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-000",
+      "source": "writer/0",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "sans",
+        "text-only",
+        "writer"
+      ]
+    },
+    {
+      "id": "office-001-weasyprint-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-001-weasyprint-native.pdf",
+      "input_sha256": "ba58e24d8b94556c7d3ecf0e725f6e139a8fa57908170c727f461883f42957fd",
+      "truth_sha256": "b3158fde7e006c558bb2be20ff395beb6c26ac1ac0b5e7fa5e770c6ed6afb99c",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-001",
+      "source": "weasyprint/1",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "sans",
+        "text-only",
+        "weasyprint"
+      ]
+    },
+    {
+      "id": "office-004-writer-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-004-writer-native.pdf",
+      "input_sha256": "a66bee357a19b82d6354fd18cc607cc40487b9afbac321fd3a417e079055567d",
+      "truth_sha256": "38c7e25d977f98ddc0b2d168b833acaa1ab957c54993db596086a33ba0b5ceb1",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-004",
+      "source": "writer/4",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "sans",
+        "text-only",
+        "writer"
+      ]
+    },
+    {
+      "id": "office-005-weasyprint-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-005-weasyprint-mapping.pdf",
+      "input_sha256": "b873aa0df7fbd4233ca66ad8914b114a55e0547a712553a89ba85e512410d78e",
+      "truth_sha256": "4038b35bad4014a511dceb1a402abc555cdbf1abea47ee19c9f4d6cc1c776b1c",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-005",
+      "source": "weasyprint/5",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "sans",
+        "text-only",
+        "weasyprint",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-008-writer-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-008-writer-mapping.pdf",
+      "input_sha256": "58e0cf54ff67c37249c9751b94f160f89509ccb1e9f439bfa13102df87aa8330",
+      "truth_sha256": "20ddf2ce9cdd7bac29ce5b84dc4f7b4fee3901437401bab3527e9af4e6e535a1",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-008",
+      "source": "writer/8",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "serif",
+        "text-only",
+        "writer",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-011-weasyprint-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-011-weasyprint-mapping.pdf",
+      "input_sha256": "c50f8814331d83713ba4f46058c5ce7dec17417ffe2956bd41d3da0410ecb500",
+      "truth_sha256": "36295d2d206fd54392044543ab68d62d3b3dbefffbdfdd0a4137c62646df855f",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-011",
+      "source": "weasyprint/11",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "serif",
+        "text-only",
+        "weasyprint",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-012-weasyprint-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-012-weasyprint-mapping.pdf",
+      "input_sha256": "af3ae17c570fbfa34c90fa26f43669aeb8b5b7a2e51ad6fb915f0e8cd4f5b485",
+      "truth_sha256": "280d280a4f315bfa8a6f10633230938ef73b61cf2c05c8f1c5b5533e4b48031d",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-012",
+      "source": "weasyprint/12",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "serif",
+        "text-only",
+        "weasyprint",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-015-writer-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-015-writer-native.pdf",
+      "input_sha256": "6bfa1abe3153cd8da3a1035630b56fd47ac493035aa0c404c2d3435a9487dbd7",
+      "truth_sha256": "feb4b993f44d57adb920325d93631570e3591f4a9b36b59ecbd69c69850e951c",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-015",
+      "source": "writer/15",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "english",
+        "serif",
+        "text-only",
+        "writer"
+      ]
+    },
+    {
+      "id": "office-018-writer-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-018-writer-native.pdf",
+      "input_sha256": "019a30445edc2622e7345713ce82a2ab339ddfd3aa3c77e069ed7e9517fb310a",
+      "truth_sha256": "ae52ad07767f6734d301dc6429d538350f8bda2f7a6f4e3edfdfacb5c6490577",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-018",
+      "source": "writer/18",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "sans",
+        "text-only",
+        "writer"
+      ]
+    },
+    {
+      "id": "office-019-writer-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-019-writer-mapping.pdf",
+      "input_sha256": "01b1b2ba1aea28e937369b1f5ede3a669c271ecefe5e5d4160f40567e7fb50eb",
+      "truth_sha256": "fc198621d6aecbb25fd42b2737ab648feb41033ba147ab389a8abdf76193bc8f",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-019",
+      "source": "writer/19",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "sans",
+        "text-only",
+        "writer",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-022-weasyprint-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-022-weasyprint-mapping.pdf",
+      "input_sha256": "90b5e22663d2525bbb49899a4ca75e4dfd84b8165627be9e84f7b71fe56cc830",
+      "truth_sha256": "7c3ff60446af7327750536bdfa9c7ecab61017489256aae023400161d5920b79",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-022",
+      "source": "weasyprint/22",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "english",
+        "sans",
+        "text-only",
+        "weasyprint",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-025-writer-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-025-writer-native.pdf",
+      "input_sha256": "00b9f732f2ab07fcafbd3d7da9920058f31af2719fa30525048a39d92adbfa13",
+      "truth_sha256": "33b3437e25b169d6892d50faedd85a623b037947e559da6cc36656828472c219",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-025",
+      "source": "writer/25",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "serif",
+        "text-only",
+        "writer"
+      ]
+    },
+    {
+      "id": "office-026-writer-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-026-writer-mapping.pdf",
+      "input_sha256": "d53b42a309cd63e217fe4b0d046eee346d67867783f15b97d76e4768734f7bef",
+      "truth_sha256": "9d1bc4c488c8361b142f8f4b77bfb6598dedb2032d7e67b601be99921c32face",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-026",
+      "source": "writer/26",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "serif",
+        "text-only",
+        "writer",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "office-029-writer-native",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-029-writer-native.pdf",
+      "input_sha256": "6693d1b05ec6294e13658ba4d166b94d231019bbecae85867910b7af9ae0693d",
+      "truth_sha256": "a265c1820afeadedde81ba53f120201bd3e29b02894c70e227465dc49f9a74c5",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-029",
+      "source": "writer/29",
+      "track": "native",
+      "variant": null,
+      "tags": [
+        "chinese",
+        "serif",
+        "text-only",
+        "writer"
+      ]
+    },
+    {
+      "id": "office-030-weasyprint-mapping",
+      "pack": "office",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/office/input/office-030-weasyprint-mapping.pdf",
+      "input_sha256": "7d9216bef3cec33bdcd83f64d66aab02d02b4f0ce0374e9676702a10c947ee43",
+      "truth_sha256": "15539fa4f22d1b23f750c740ca0ca66f2d78458f19474e6e40e5d121aad310d2",
+      "pages": 1,
+      "scope": "full",
+      "group": "office-030",
+      "source": "weasyprint/30",
+      "track": "mapping",
+      "variant": null,
+      "tags": [
+        "english",
+        "serif",
+        "text-only",
+        "weasyprint",
+        "wrong-cmap"
+      ]
+    },
+    {
+      "id": "s00000-low",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00000-low.pdf",
+      "input_sha256": "ea664996514211da66d03b7a1adf09f2f7dcfef3a82c29cad790a15675d676d8",
+      "truth_sha256": "7a6d4840e246362f79cf2d1794c4ee30e17598480464d7701a9c708ebc1e82c2",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00000",
+      "source": "program/0/low",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "low",
+        "prose"
+      ]
+    },
+    {
+      "id": "s00001-photo",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00001-photo.pdf",
+      "input_sha256": "28ecb3ce281eaebc63c30b1d67d1c665ca3baadc7b4ce30beedac5e7516c4118",
+      "truth_sha256": "405c53145b8bd597bc3121f25a939b5ff36c04bc1bc3637edb5e4b34e41bffb4",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00001",
+      "source": "program/1/photo",
+      "track": "scan",
+      "variant": "photo",
+      "tags": [
+        "grid",
+        "photo",
+        "table"
+      ]
+    },
+    {
+      "id": "s00002-photo",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00002-photo.pdf",
+      "input_sha256": "f020b2f42ea609ca3ed2c1bd5fdbed4366e0ad75b632ebd8c520531d6432923a",
+      "truth_sha256": "228a25badf97d21df4ab3d95884f2d9e49b270d0bd5a60052a7e6abff09a1560",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00002",
+      "source": "program/2/photo",
+      "track": "scan",
+      "variant": "photo",
+      "tags": [
+        "columns",
+        "photo"
+      ]
+    },
+    {
+      "id": "s00003-photo",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00003-photo.pdf",
+      "input_sha256": "3f9cc4e2a502cba08180eeb7cc330a7724662bfe5c83d51e70719addb8913f30",
+      "truth_sha256": "ebbf9e4701741b0c56b53baa3bd7701f4be37c42a3e98355f77f0ef30e9981b3",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00003",
+      "source": "program/3/photo",
+      "track": "scan",
+      "variant": "photo",
+      "tags": [
+        "english",
+        "photo"
+      ]
+    },
+    {
+      "id": "s00004-scan",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00004-scan.pdf",
+      "input_sha256": "cd344ef53a6e05d5926b40cdbefeeacf80ad59cfb00ffe45e990558f716f1c3e",
+      "truth_sha256": "00abfc1a09df4c850c11920bf274f8a0a80a7325d727f5ebaba825a90f8cb381",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00004",
+      "source": "program/4/scan",
+      "track": "scan",
+      "variant": "scan",
+      "tags": [
+        "dense",
+        "scan"
+      ]
+    },
+    {
+      "id": "s00005-mixed",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00005-mixed.pdf",
+      "input_sha256": "a87d051caa5e1d79e113f3d472d05f34088cb72d14b05d0857fa80114cb43dc1",
+      "truth_sha256": "fa5eb2139cd4355d3405463ff17be295a96388cd0d7f330c71f8ad22abb0c218",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00005",
+      "source": "program/5/mixed",
+      "track": "mixed",
+      "variant": "mixed",
+      "tags": [
+        "brush",
+        "mixed",
+        "simulated-brush",
+        "table"
+      ]
+    },
+    {
+      "id": "s00007-wrong-ocr",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00007-wrong-ocr.pdf",
+      "input_sha256": "987ab55e54c14ee4230ae3b12de772eddbfb1ab308148fe08528187a826a83eb",
+      "truth_sha256": "49c97cd64d2f2e41950209508e4ece0f85ceb1017437c75b18474c71439809fa",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00007",
+      "source": "program/7/wrong-ocr",
+      "track": "mixed",
+      "variant": "wrong-ocr",
+      "tags": [
+        "borderless",
+        "table",
+        "wrong-ocr"
+      ]
+    },
+    {
+      "id": "s00008-wrong-ocr",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00008-wrong-ocr.pdf",
+      "input_sha256": "f9e4c47140f9ffe20cb28f7b4173e09e83f9b56a03e7e30129dfae560eb0b30a",
+      "truth_sha256": "30d8e7048939fb90f432ec5d552dab982e2c956430e0c3ddecf49179c3bef4e1",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00008",
+      "source": "program/8/wrong-ocr",
+      "track": "mixed",
+      "variant": "wrong-ocr",
+      "tags": [
+        "multipage",
+        "serial",
+        "table",
+        "wrong-ocr"
+      ]
+    },
+    {
+      "id": "s00009-low",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00009-low.pdf",
+      "input_sha256": "4d35f6a44e8b3a3741dd02ab7b6b52433a6f80401a14fc33f93e2f70a1dd0bab",
+      "truth_sha256": "9d403c8855cfdcce247641bc405d01f1c790434746ebb932137711d3688fceac",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00009",
+      "source": "program/9/low",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "continuation",
+        "low",
+        "multipage",
+        "table"
+      ]
+    },
+    {
+      "id": "s00010-scan",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00010-scan.pdf",
+      "input_sha256": "cbdf0bbc90756871c3c38eab01355ab8f8faa4d90f5bc68ecd618eb1e75b8f31",
+      "truth_sha256": "c0cc81e5d90084da397814757e9faa0061b87d158e087d128259fd87a73dc302",
+      "pages": 3,
+      "scope": "full",
+      "group": "g00010",
+      "source": "program/10/scan",
+      "track": "scan",
+      "variant": "scan",
+      "tags": [
+        "blank-page",
+        "multipage",
+        "scan",
+        "table"
+      ]
+    },
+    {
+      "id": "s00011-native",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00011-native.pdf",
+      "input_sha256": "03a3fb0bc3b8f27fb517d7c0bec81f9b810b9492dc9ce5a74440987718e32478",
+      "truth_sha256": "81783c9662c43a0341e0ab0e023123d1a1d743f3e9bea4c527b1e0cae2d4221a",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00011",
+      "source": "program/11/native",
+      "track": "native",
+      "variant": "native",
+      "tags": [
+        "native",
+        "simple",
+        "table"
+      ]
+    },
+    {
+      "id": "s00012-low",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00012-low.pdf",
+      "input_sha256": "339facbfaf1d159c1cf0cdf10aba21f5c8ca0cdb359808eb7d6bf725e982583d",
+      "truth_sha256": "093d633526c40f70123f5471662223fc3782e82bfb03e20200cc8526ed23c9f7",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00012",
+      "source": "program/12/low",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "low",
+        "partial",
+        "table"
+      ]
+    },
+    {
+      "id": "s00013-tilt",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00013-tilt.pdf",
+      "input_sha256": "67906a7ac33096ef981023155aebf2c5be11d6ac57ea6859ffbfffaa8d10e3bc",
+      "truth_sha256": "e0e94d079f7339841bc9b46fc9a3024a2a971fa774828fdd9374057c369e8fb7",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00013",
+      "source": "program/13/tilt",
+      "track": "scan",
+      "variant": "tilt",
+      "tags": [
+        "hand-grid",
+        "simulated-brush",
+        "table",
+        "tilt"
+      ]
+    },
+    {
+      "id": "s00014-low",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00014-low.pdf",
+      "input_sha256": "0859e5c2f689142598bb1f058c09996ae67714df9be96e4db6bee90b004462ba",
+      "truth_sha256": "bea2487374382f96ceb17e09cabf0ab4eb4676cb09c6f3c1b95690ee9ccc06b2",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00014",
+      "source": "program/14/low",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "low",
+        "prose"
+      ]
+    },
+    {
+      "id": "s00015-low",
+      "pack": "starter",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/starter/input/s00015-low.pdf",
+      "input_sha256": "d492b4699678549660822c7e6de510e836f637bf95a824314be999f8874b5bc4",
+      "truth_sha256": "35017fd2634e38727a10d1b923fec84dda4288531922c1d503880e05bd748f50",
+      "pages": 1,
+      "scope": "full",
+      "group": "g00015",
+      "source": "program/15/low",
+      "track": "scan",
+      "variant": "low",
+      "tags": [
+        "columns",
+        "low"
+      ]
+    }
+  ]
+}

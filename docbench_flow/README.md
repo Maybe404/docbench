@@ -41,6 +41,22 @@ PYTHONPATH=. .venv/bin/python -m docbench_flow.blind score --with-judge
 
 盲测清单冻结在 `docbench_flow/blind/v1/manifest.json`，答案单独保存在本机的 `answer-key.json`，不会发送给任何解析器或判官。报告会分别统计每页和每项检查的救回、误改、保持正确、保持错误以及判官要求复核的比例。
 
+### 来源独立 v2 盲测
+
+v2 使用 `docbench_flow.independent_batch`，从 `starter` 和 `office` 两个未参与 v1 的数据包中各选 15 个 full-scope PDF。每个 source group 只选一个文件，并排除 `complex300`、`pdf100`、`ledger30` 以及 v1 的 ID、group 和标准答案哈希。标准答案保存在本机，不会发送给三路解析器或判官。
+
+```bash
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_batch freeze
+# 真实调用三路解析器，失败尝试保留并使用新的 run ID 重试
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_batch run --no-judge
+# 只用已有候选和判官回执离线重算，不联网
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_batch score --no-judge
+# 明确需要判官时，才调用已保存候选对应的逐页判官
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_batch score
+```
+
+v2 报告额外记录自动放行后的残错率、复核率、救回和误改、分层统计、请求数、耗时、token、原始响应大小和价格可核验状态。没有官方价格时只报告可审计的成本代理，不臆造金额。
+
 ## 运行离线 130 份回放
 
 ```bash
