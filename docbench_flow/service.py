@@ -68,7 +68,7 @@ async def submit(file: UploadFile = File(...), engines: str = Form(",".join(DEFA
         if len(data) > 200 * 1024 * 1024:
             raise HTTPException(status_code=413, detail="PDF 超过 200 MiB")
         path.write_bytes(data)
-    except Exception:
+    except BaseException:
         active.release()
         raise
     jobs[run_id] = {"status": "queued", "filename": file.filename, "engines": list(requested)}

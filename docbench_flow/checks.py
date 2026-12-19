@@ -167,11 +167,14 @@ def decide(candidates: dict[str, dict[str, Any]], expected_pages: int, primary: 
     order.extend(x for x in candidates if x not in order)
     selected = []
     reviews = []
+    def pages_for(name: str) -> list:
+        prediction = candidates[name].get("prediction", {})
+        return prediction.get("pages", []) if isinstance(prediction, dict) and isinstance(prediction.get("pages", []), list) else []
     for page_no in range(expected_pages):
-        available = [name for name in order if name in candidates and page_no < len(candidates[name].get("prediction", {}).get("pages", []))]
+        available = [name for name in order if name in candidates and page_no < len(pages_for(name))]
         page_scores = {}
         for name in available:
-            page = candidates[name].get("prediction", {}).get("pages", [])[page_no]
+            page = pages_for(name)[page_no]
             if not isinstance(page, dict):
                 continue
             score = int(bool(page.get("text", "").strip() or any(usable_table(t) for t in page.get("tables", [])))) * 4
@@ -183,30 +186,55 @@ def decide(candidates: dict[str, dict[str, Any]], expected_pages: int, primary: 
         reason = []
         best = None
         if primary in available:
-            primary_page = candidates[primary].get("prediction", {}).get("pages", [])[page_no]
+            primary_page = pages_for(primary)[page_no]
             primary_warnings = [str(x) for x in primary_page.get("warnings", [])] if isinstance(primary_page, dict) else ["页对象不是字典"]
             hard_primary_failure = not isinstance(primary_page, dict) or not (primary_page.get("text", "").strip() or any(usable_table(t) for t in primary_page.get("tables", [])))
             hard_primary_failure = hard_primary_failure or any("截断" in x or "页数不符" in x or "source incomplete" in x or "控制字符" in x for x in primary_warnings)
-            hard_primary_failure = hard_primary_failure or inspections[primary]["bad_tables"] > 0 or not inspections[primary]["page_count_ok"] or candidates[primary].get("status") == "failed"
+            primary_page_bad_table = any(not table_integrity(t)["valid"] for t in primary_page.get("tables", [])) if isinstance(primary_page, dict) else True
+            primary_page_control = bool(CONTROL.search(primary_page.get("text", ""))) if isinstance(primary_page, dict) else True
+            hard_primary_failure = hard_primary_failure or primary_page_bad_table or primary_page_control or not inspections[primary]["page_count_ok"] or candidates[primary].get("status") == "failed"
             alternative_tables = []
             for name in available:
                 if name == primary:
                     continue
-                tables = candidates[name].get("prediction", {}).get("pages", [])[page_no].get("tables", [])
-                other_page = candidates[name].get("prediction", {}).get("pages", [])[page_no]
+                other_page = pages_for(name)[page_no]
+                tables = other_page.get("tables", [])
+                if not isinstance(other_page, dict):
+                    continue
                 other_warnings = [str(x) for x in other_page.get("warnings", [])]
-                good_status = candidates[name].get("status") not in ("failed",) and not any("截断" in x or "source incomplete" in x or "页数不符" in x for x in other_warnings)
+                other_bad_table = any(not table_integrity(t)["valid"] for t in other_page.get("tables", []))
+                other_control = bool(CONTROL.search(other_page.get("text", "")))
+                good_status = (
+                    candidates[name].get("status") not in ("failed",)
+                    and inspections[name]["page_count_ok"]
+                    and inspections[name]["control_chars"] == 0
+                    and inspections[name]["bad_tables"] == 0
+                    and not other_bad_table
+                    and not other_control
+                    and not any("截断" in x or "source incomplete" in x or "page incomplete" in x or "页数不符" in x for x in other_warnings)
+                )
                 if tables and good_status and all(usable_table(t) for t in tables):
                     alternative_tables.append(name)
-            if not primary_page.get("tables") and alternative_tables:
+            if isinstance(primary_page, dict) and not primary_page.get("tables") and alternative_tables:
                 reason.append("主候选没有结构化表格，其他候选有可校验表格")
                 hard_primary_failure = True
             if not hard_primary_failure:
                 best = primary
         if best is None and available:
-            mineru_page = candidates.get("mineru_cloud_vlm", {}).get("prediction", {}).get("pages", [])[page_no] if "mineru_cloud_vlm" in available else {}
+            mineru_page = pages_for("mineru_cloud_vlm")[page_no] if "mineru_cloud_vlm" in available and page_no < len(pages_for("mineru_cloud_vlm")) else {}
+            if not isinstance(mineru_page, dict):
+                mineru_page = {}
             mineru_warnings = [str(x) for x in mineru_page.get("warnings", [])] if isinstance(mineru_page, dict) else ["invalid page"]
-            if "mineru_cloud_vlm" in available and not any("截断" in x or "source incomplete" in x for x in mineru_warnings) and any(usable_table(t) for t in mineru_page.get("tables", [])):
+            mineru_good = (
+                "mineru_cloud_vlm" in available
+                and candidates["mineru_cloud_vlm"].get("status") not in ("failed",)
+                and inspections["mineru_cloud_vlm"]["page_count_ok"]
+                and inspections["mineru_cloud_vlm"]["control_chars"] == 0
+                and inspections["mineru_cloud_vlm"]["bad_tables"] == 0
+                and not any("截断" in x or "source incomplete" in x or "page incomplete" in x or "页数不符" in x for x in mineru_warnings)
+                and any(usable_table(t) for t in mineru_page.get("tables", []))
+            )
+            if mineru_good:
                 best = "mineru_cloud_vlm"
             else:
                 best = max(available, key=lambda n: (page_scores[n], -order.index(n)))
@@ -218,10 +246,16 @@ def decide(candidates: dict[str, dict[str, Any]], expected_pages: int, primary: 
             reason.append("候选表格存在格位风险")
         if best and candidates[best].get("status") in ("partial", "failed"):
             reason.append("候选引擎存在失败页")
-        if best and page_no < len(candidates[best].get("prediction", {}).get("pages", [])):
-            selected_page = candidates[best]["prediction"]["pages"][page_no]
+        if best and page_no < len(pages_for(best)):
+            selected_page = pages_for(best)[page_no]
             if isinstance(selected_page, dict) and selected_page.get("warnings"):
                 reason.append("选中页带有解析警告")
+            if isinstance(selected_page, dict) and CONTROL.search(selected_page.get("text", "")):
+                reason.append("选中页包含控制字符")
+            if isinstance(selected_page, dict) and any(not table_integrity(t)["valid"] for t in selected_page.get("tables", [])):
+                reason.append("选中页表格结构无效")
+        if best and not inspections[best]["page_count_ok"]:
+            reason.append("候选文档页数不符")
         # A number disagreement is a review signal. Treat it as business
         # critical only when at least two candidates expose structured tables,
         # otherwise page numbers, chart axes and repeated text projections can
@@ -231,7 +265,10 @@ def decide(candidates: dict[str, dict[str, Any]], expected_pages: int, primary: 
             for name in available
         )
         if reason:
-            severity = "critical" if conflicts and structured_candidates >= 2 else "review"
+            severe_reason = (
+                conflicts and structured_candidates >= 2
+            ) or any(x in reason for x in ("所有候选都缺少本页", "候选文档页数不符", "选中页包含控制字符", "选中页表格结构无效"))
+            severity = "critical" if severe_reason else "review"
             reviews.append({"page": page_no + 1, "severity": severity, "reasons": reason, "candidates": page_scores})
         selected.append(best)
     return {

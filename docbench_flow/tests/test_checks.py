@@ -45,3 +45,16 @@ def test_empty_table_is_not_usable():
     from docbench_flow.checks import usable_table
 
     assert not usable_table([])
+
+
+def test_control_character_and_page_count_force_review():
+    from docbench_flow.checks import decide
+
+    page = {"text": "金额 2.01\x1f", "tables": [], "warnings": []}
+    result = decide(
+        {"paddle_vl_18": {"status": "ok", "prediction": {"paginated": True, "pages": [page]}}},
+        expected_pages=2,
+    )
+    assert result["status"] == "review"
+    assert result["reviews"]
+    assert result["reviews"][0]["severity"] == "critical"
