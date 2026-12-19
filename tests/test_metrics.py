@@ -159,6 +159,22 @@ def test_projection_does_not_run_markup():
     assert project("x\n\n|列A|列B|\n|---|---|\n|甲|3.00|", "markdown")["tables"][0][3]["text"] == "3.00"
 
 
+@pytest.mark.parametrize("fmt", ["html", "markdown"])
+def test_projection_flags_corrupt_glyphs_and_keeps_original(fmt):
+    # A PDF ligature was emitted as a control character in a returned Markdown file.
+    raw = "<div>标题</div>non\x1fuorescent<br>high-a\x1enity"
+    pred = canonical([raw], fmt)
+    page = pred["pages"][0]
+    assert page["literal"] == raw
+    assert "non\ufffduorescent" in page["text"] and "high-a\ufffdnity" in page["text"]
+    assert any("2 个" in s and "U+FFFD" in s for s in page["warnings"])
+    assert not score(truth("标题\nnonfluorescent\nhigh-affinity"), pred)["counts"]["verified_full"]
+    assert project(raw, "text")["text"] == raw
+    assert not project("标题\t1\r\n2", fmt)["warnings"]
+    with pytest.raises(Invalid, match="NUL"):
+        project("a\x00b", "html")
+
+
 def test_tampered_page_labels():
     with pytest.raises(Invalid):
         canonical([{"text": "a", "number": 2}])

@@ -64,6 +64,11 @@ def project(s, fmt):
         return {"text": s, "tables": [], "warnings": []}
     warnings = []
     original = s
+    # lxml can read invalid XML controls in HTML but raises when a block's
+    # tail is reassigned. Mark each damaged glyph in the projection only.
+    s, damaged = re.subn(r"[\x01-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "\ufffd", s)
+    if damaged:
+        warnings.append(f"原文含 {damaged} 个 XML 非法字符，文本投影以 U+FFFD 标记，请复核原串")
     if fmt == "markdown":
         # Strip a single document wrapper, not arbitrary code blocks.
         m = re.fullmatch(r"\s*```(markdown|md|html)\s*\n(.*)\n```\s*", s, re.S | re.I)

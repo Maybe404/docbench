@@ -19,6 +19,9 @@ LABELS = {
     "qwen": "Qwen4-35B-A3B · 完整转录",
     "qwen_olm": "Qwen4-35B-A3B · olmOCR 官方提示词",
     "pp18": "PaddleOCR-VL-1.8 · 官方流程，含整本后处理",
+    "mineru": "MinerU 官方 API v4 · VLM",
+    "mineru_pages": "MinerU 官方 API v4 · VLM · 仅还原原页表体",
+    "mineru_blocks": "MinerU 官方 API v4 · VLM · 原页表体、表题与表注",
 }
 
 
@@ -91,7 +94,11 @@ def measure(v, truth, forms, *, single=False):
         counts=assessment["counts"],
         checks=assessment["checks"],
         cut=failed,
-        seconds=sum(p["seconds"] for p in pages) + (0 if single else v["post_seconds"]),
+        seconds=(
+            v["document_seconds"]
+            if "document_seconds" in v
+            else sum(p["seconds"] for p in pages) + (0 if single else v["post_seconds"])
+        ),
         warnings=[(p["number"], p["warnings"]) for p in pred["pages"] if p["warnings"]],
     )
     if truth["scope"] == "none":
