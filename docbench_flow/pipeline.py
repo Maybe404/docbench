@@ -79,13 +79,34 @@ def _worker(path: Path, digest: str, pages: int, engine: dict[str, Any], folder:
         return {"ok": False, "timeout": True, "error": "引擎超时", "elapsed": time.time() - started}
 
 
-def _run_vision_pages(path: Path, digest: str, pages: int, engine: dict[str, Any], engine_id: str, run_dir: Path) -> dict[str, Any]:
+def _run_vision_pages(
+    path: Path,
+    digest: str,
+    pages: int,
+    engine: dict[str, Any],
+    engine_id: str,
+    run_dir: Path,
+    *,
+    reuse_cache: bool,
+) -> dict[str, Any]:
     """Run visual engines one page at a time so a truncated page is recoverable."""
     all_pages: list[dict[str, Any]] = []
     raw: list[dict[str, Any]] = []
     started = time.time()
     failures = 0
     retry_pages: list[int] = []
+    normal_fp = fingerprint(engine)
+    retry_engine = dict(engine, params=dict(engine["params"], prompt=PADDLE_COMPACT_PROMPT)) if engine_id == "paddle_vl_18" else None
+    retry_fp = fingerprint(retry_engine) if retry_engine else ""
+
+    def cache_matches(prediction_path: Path, config_path: Path, expected: str) -> bool:
+        if not reuse_cache or not prediction_path.is_file() or not config_path.is_file():
+            return False
+        try:
+            return json.loads(config_path.read_text()).get("fingerprint") == expected
+        except (OSError, json.JSONDecodeError):
+            return False
+
     with pymupdf.open(path) as doc, tempfile.TemporaryDirectory(prefix="flow-pages-") as temp:
         temp_root = Path(temp)
         for index in range(pages):
@@ -98,14 +119,39 @@ def _run_vision_pages(path: Path, digest: str, pages: int, engine: dict[str, Any
             one_digest = core.sha(one_data)
             page_folder = run_dir / "engines" / engine_id / f"page-{index + 1:04}"
             page_engine = dict(engine, params=dict(engine["params"]))
-            result = _worker(one_path, one_digest, 1, page_engine, page_folder)
-            prediction = core.read(page_folder / "prediction.json") if result.get("ok") else None
-            if not result.get("ok") and engine_id == "paddle_vl_18":
-                retry_engine = dict(engine, params=dict(engine["params"], prompt=PADDLE_COMPACT_PROMPT))
+            cached_prediction = page_folder / "prediction.json"
+            cached_config = page_folder / "config.json"
+            retry_folder = run_dir / "engines" / engine_id / f"page-{index + 1:04}-retry"
+            retry_prediction = retry_folder / "prediction.json"
+            retry_config = retry_folder / "config.json"
+            normal_cached = cache_matches(cached_prediction, cached_config, normal_fp)
+            retry_cached = cache_matches(retry_prediction, retry_config, retry_fp)
+            if normal_cached:
+                result = {"ok": True, "raw": []}
+                prediction = core.read(cached_prediction)
+            elif retry_cached:
+                # A previous process may have completed the compact retry
+                # after the first attempt failed. Reuse it before retrying
+                # the original request.
+                result = {"ok": True, "raw": []}
+                prediction = core.read(retry_prediction)
                 retry_pages.append(index + 1)
-                retry_folder = run_dir / "engines" / engine_id / f"page-{index + 1:04}-retry"
-                result = _worker(one_path, one_digest, 1, retry_engine, retry_folder)
-                prediction = core.read(retry_folder / "prediction.json") if result.get("ok") else None
+            else:
+                result = _worker(one_path, one_digest, 1, page_engine, page_folder)
+                prediction = core.read(cached_prediction) if result.get("ok") else None
+                if result.get("ok") and prediction is not None:
+                    core.save(cached_config, {"fingerprint": normal_fp, "version": engine.get("version", "")})
+            if not result.get("ok") and engine_id == "paddle_vl_18":
+                if index + 1 not in retry_pages:
+                    retry_pages.append(index + 1)
+                if retry_cached:
+                    result = {"ok": True, "raw": []}
+                    prediction = core.read(retry_prediction)
+                else:
+                    result = _worker(one_path, one_digest, 1, retry_engine, retry_folder)
+                    prediction = core.read(retry_prediction) if result.get("ok") else None
+                    if result.get("ok") and prediction is not None:
+                        core.save(retry_config, {"fingerprint": retry_fp, "version": engine.get("version", "")})
             raw.extend(result.get("raw", []))
             if result.get("ok") and isinstance(prediction, dict) and len(prediction.get("pages", [])) == 1:
                 page = dict(prediction["pages"][0])
@@ -118,22 +164,53 @@ def _run_vision_pages(path: Path, digest: str, pages: int, engine: dict[str, Any
     return {"engine": engine_id, "status": status, "elapsed": time.time() - started, "prediction": {"paginated": True, "pages": all_pages}, "error": "" if status == "ok" else f"{failures} 页失败", "raw": raw, "retry_pages": retry_pages, "retry_config_fingerprint": fingerprint(dict(engine, params=dict(engine["params"], prompt=PADDLE_COMPACT_PROMPT))) if retry_pages else ""}
 
 
-def _run_engine(path: Path, digest: str, pages: int, engine_id: str, run_dir: Path) -> dict[str, Any]:
+def _configured_engine(engine_id: str) -> dict[str, Any]:
     engine = configure(engine_id)
     if engine_id == "paddle_vl_18":
         # The historical profile used ``OCR:`` and often returned plain text
         # for tables. Keep the shared profile untouched and use the workflow's
         # structured-output contract only inside this new service.
         engine["params"] = dict(engine["params"], prompt=PADDLE_FLOW_PROMPT, max_tokens=8192)
+    return engine
+
+
+def _run_engine(path: Path, digest: str, pages: int, engine_id: str, run_dir: Path) -> dict[str, Any]:
+    engine = _configured_engine(engine_id)
     if engine["kind"] == "vision":
-        result = _run_vision_pages(path, digest, pages, engine, engine_id, run_dir)
+        engine_root = run_dir / "engines" / engine_id
+        engine_root.mkdir(parents=True, exist_ok=True)
+        config_fp = fingerprint(engine)
+        core.save(engine_root / "config.json", {"fingerprint": config_fp, "version": engine.get("version", "")})
+        result = _run_vision_pages(
+            path, digest, pages, engine, engine_id, run_dir, reuse_cache=True
+        )
         result.update(config_fingerprint=fingerprint(engine), config_version=engine.get("version", ""))
         return result
     folder = run_dir / "engines" / engine_id
     folder.mkdir(parents=True, exist_ok=True)
+    config_fp = fingerprint(engine)
+    config_path = folder / "config.json"
+    if (folder / "prediction.json").is_file() and config_path.is_file():
+        try:
+            saved_config = json.loads(config_path.read_text())
+        except json.JSONDecodeError:
+            saved_config = {}
+        if saved_config.get("fingerprint") == config_fp:
+            return {
+                "engine": engine_id,
+                "status": "ok",
+                "elapsed": 0,
+                "prediction": core.read(folder / "prediction.json"),
+                "error": "",
+                "raw": [],
+                "config_fingerprint": config_fp,
+                "config_version": engine.get("version", ""),
+            }
     started = time.time()
     result = _worker(path, digest, pages, engine, folder)
     prediction = core.read(folder / "prediction.json") if result.get("ok") else {"paginated": True, "pages": []}
+    if result.get("ok") and (folder / "prediction.json").is_file():
+        core.save(config_path, {"fingerprint": config_fp, "version": engine.get("version", "")})
     return {
         "engine": engine_id,
         "status": "ok" if result.get("ok") else "failed",
@@ -164,21 +241,59 @@ class Pipeline:
         digest = core.sha(data)
         run_id = run_id or time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:10]
         run_dir = self.run_root / run_id
-        run_dir.mkdir(parents=True, exist_ok=False)
-        (run_dir / "input.pdf").write_bytes(data)
+        run_dir.mkdir(parents=True, exist_ok=True)
+        input_copy = run_dir / "input.pdf"
+        if input_copy.is_file():
+            if core.sha(input_copy.read_bytes()) != digest:
+                raise ValueError("已有运行目录的输入文件与本次任务不一致")
+        else:
+            input_copy.write_bytes(data)
+        existing_result = run_dir / "result.json"
+        if existing_result.is_file():
+            return json.loads(existing_result.read_text())
         (run_dir / "input.sha256").write_text(digest + "\n")
         engines = tuple(dict.fromkeys(engines))
         if not engines:
             raise ValueError("至少需要一个解析引擎")
-        snapshot = run_dir / "input.pdf"
+        snapshot = input_copy
+        candidate_dir = run_dir / "candidates"
+        candidate_dir.mkdir(parents=True, exist_ok=True)
+        candidates = {}
+        pending = []
+        for name in engines:
+            saved = candidate_dir / f"{name}.json"
+            configured = _configured_engine(name)
+            expected_fp = fingerprint(configured)
+            expected_retry_fp = ""
+            if name == "paddle_vl_18":
+                expected_retry_fp = fingerprint(
+                    dict(configured, params=dict(configured["params"], prompt=PADDLE_COMPACT_PROMPT))
+                )
+            if saved.is_file():
+                try:
+                    cached_candidate = json.loads(saved.read_text())
+                    retry_ok = not cached_candidate.get("retry_pages") or (
+                        cached_candidate.get("retry_config_fingerprint") == expected_retry_fp
+                    )
+                    if (
+                        cached_candidate.get("status") == "ok"
+                        and cached_candidate.get("config_fingerprint") == expected_fp
+                        and retry_ok
+                    ):
+                        candidates[name] = cached_candidate
+                        continue
+                except (OSError, json.JSONDecodeError):
+                    pass
+            pending.append(name)
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(engines)) as executor:
-            futures = {executor.submit(_run_engine, snapshot, digest, pages, name, run_dir): name for name in engines}
-            candidates = {}
-            for future, name in ((f, n) for f, n in futures.items()):
+            futures = {executor.submit(_run_engine, snapshot, digest, pages, name, run_dir): name for name in pending}
+            for future in concurrent.futures.as_completed(futures):
+                name = futures[future]
                 try:
                     candidates[name] = future.result()
                 except Exception as exc:
                     candidates[name] = {"engine": name, "status": "failed", "elapsed": 0, "prediction": {"paginated": True, "pages": []}, "error": type(exc).__name__ + ": " + str(exc)[:300], "raw": []}
+                core.save(candidate_dir / f"{name}.json", candidates[name])
         decision_result = decide(candidates, pages)
         final_pages = []
         for page_no, engine_id in enumerate(decision_result["selected"]):

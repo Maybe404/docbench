@@ -33,6 +33,10 @@ curl -X POST http://127.0.0.1:8899/v1/runs/<run_id>/judge
 ```bash
 PYTHONPATH=. .venv/bin/python -m docbench_flow.blind freeze
 PYTHONPATH=. .venv/bin/python -m docbench_flow.blind run
+# 离线重算已有判官记录，不会联网
+PYTHONPATH=. .venv/bin/python -m docbench_flow.blind score
+# 只有明确需要补判时才允许调用判官接口
+PYTHONPATH=. .venv/bin/python -m docbench_flow.blind score --with-judge
 ```
 
 盲测清单冻结在 `docbench_flow/blind/v1/manifest.json`，答案单独保存在本机的 `answer-key.json`，不会发送给任何解析器或判官。报告会分别统计每页和每项检查的救回、误改、保持正确、保持错误以及判官要求复核的比例。

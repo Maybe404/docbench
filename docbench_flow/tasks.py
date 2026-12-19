@@ -113,6 +113,20 @@ class TaskStore:
                 self._conn.execute("SELECT * FROM tasks WHERE idempotency_key = ?", (key,)).fetchone()
             )
 
+    def by_metadata(
+        self, key: str, value: Any, *, task_type: str | None = None
+    ) -> dict[str, Any] | None:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM tasks WHERE (? IS NULL OR task_type = ?) ORDER BY created_at DESC",
+                (task_type, task_type),
+            ).fetchall()
+            for row in rows:
+                item = self._decode(row)
+                if item and item.get("metadata", {}).get(key) == value:
+                    return item
+            return None
+
     def update(self, run_id: str, *, status: str | None = None, **fields: Any) -> dict[str, Any] | None:
         if status is not None and status not in STATUSES:
             raise ValueError(f"unknown task status {status}")
@@ -141,6 +155,17 @@ class TaskStore:
             self._conn.execute(f"UPDATE tasks SET {', '.join(assignments)} WHERE run_id = ?", values)
             self._conn.commit()
             return self.get(run_id)
+
+    def claim(self, run_id: str) -> bool:
+        """Atomically claim one queued task for a worker in this process."""
+        with self._lock:
+            cur = self._conn.execute(
+                "UPDATE tasks SET status = 'running', attempts = attempts + 1, started_at = ?, updated_at = ? "
+                "WHERE run_id = ? AND status = 'queued'",
+                (time.time(), time.time(), run_id),
+            )
+            self._conn.commit()
+            return cur.rowcount == 1
 
     def active(self) -> list[dict[str, Any]]:
         with self._lock:

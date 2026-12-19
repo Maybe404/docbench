@@ -117,6 +117,11 @@ def credential(e):
             and e["url"] == (scantext_url() or "http://127.0.0.1:12911/api/v1/parse/sync"),
             "scantext-pp 地址变化，请重新配置",
         )
+    elif name == "DOCBENCH_PADDLE_VL_KEY":
+        require(
+            kind == "vision" and e["url"] == "https://modelrouter.syncotechai.com/v1/chat/completions",
+            "PaddleOCR-VL 网关地址或凭证配置有误",
+        )
     else:
         return os.getenv(name, "")
     if name in os.environ:
@@ -124,7 +129,11 @@ def credential(e):
     path = (
         core.HOME
         / "private"
-        / {"vision": "magpie.token", "mineru_cloud": "mineru.token", "scantext": "scantext.token"}[kind]
+        / (
+            "paddle_vl.token"
+            if name == "DOCBENCH_PADDLE_VL_KEY"
+            else {"vision": "magpie.token", "mineru_cloud": "mineru.token", "scantext": "scantext.token"}[kind]
+        )
     )
     try:
         if (

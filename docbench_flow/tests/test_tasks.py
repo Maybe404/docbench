@@ -26,3 +26,17 @@ def test_task_store_is_idempotent_and_recovers_active(tmp_path):
     reopened.update("run-12345678", status="completed", result_path=str(Path("result.json")))
     assert reopened.count_active() == 0
     reopened.close()
+
+
+def test_task_store_claim_is_atomic(tmp_path):
+    store = TaskStore(tmp_path / "runs")
+    store.create(
+        "run-claim01",
+        filename="a.pdf",
+        input_path=tmp_path / "a.pdf",
+        engines=("paddle_vl_18",),
+    )
+    assert store.claim("run-claim01") is True
+    assert store.claim("run-claim01") is False
+    assert store.get("run-claim01")["attempts"] == 1
+    store.close()

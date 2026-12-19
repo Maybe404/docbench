@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from lab.core import catalog, pair, sha
-from tools.field_study import measure
+from lab.formats import canonical
+from lab.score import NUMBER, rates, score
 
 from .judge import judge_run
 from .pipeline import DEFAULT_ENGINES, Pipeline
@@ -34,15 +35,33 @@ def _previous_ids() -> set[str]:
     return values
 
 
+def _previous_signatures() -> tuple[set[str], set[str]]:
+    groups: set[str] = set()
+    truths: set[str] = set()
+    for pack in ("complex300", "pdf100", "ledger30"):
+        try:
+            _seal, rows = catalog(pack)
+        except (FileNotFoundError, KeyError):
+            continue
+        groups.update(row["group"] for row in rows.values())
+        truths.update(row["truth_sha256"] for row in rows.values())
+    return groups, truths
+
+
 def select_manifest(*, seed: int = 20261219, count: int = 24) -> dict[str, Any]:
     """Choose unseen, truth-bound documents with diverse difficult tags."""
 
     seal, rows = catalog("extended")
     excluded = _previous_ids()
+    excluded_groups, excluded_truths = _previous_signatures()
     candidates = [
         row
         for row in rows.values()
-        if row["id"] not in excluded and row["pages"] <= 3 and row["scope"] in ("full", "tables", "partial")
+        if row["id"] not in excluded
+        and row["group"] not in excluded_groups
+        and row["truth_sha256"] not in excluded_truths
+        and row["pages"] <= 3
+        and row["scope"] in ("full", "tables", "partial")
     ]
     rng = random.Random(seed)
     rng.shuffle(candidates)
@@ -103,7 +122,7 @@ def select_manifest(*, seed: int = 20261219, count: int = 24) -> dict[str, Any]:
         "version": 1,
         "name": "extended-unseen-complex-v1",
         "seed": seed,
-        "selection_policy": "extended rows excluding complex300, pdf100 and ledger30, max 3 pages, unique source group",
+        "selection_policy": "extended rows excluding prior IDs, source groups and truth hashes from complex300/pdf100/ledger30, max 3 pages, unique source group",
         "frozen_at": time.time(),
         "dataset_seal": seal["sha256"],
         "documents": records,
@@ -135,8 +154,36 @@ def _page_item(page: dict[str, Any], number: int, seconds: float = 0, *, failed:
     }
 
 
+def _safe_measure(item: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
+    """Run the official scorer without applying the ledger30-only diagnostic."""
+
+    pages = item.get("pages", [])
+    failed = [p["number"] for p in pages if not p.get("complete", False)]
+    pred = canonical([p.get("markdown", "") for p in pages], "markdown") if pages else {"paginated": True, "pages": []}
+    has_output = any(p["text"].strip() or p["tables"] for p in pred["pages"])
+    status = "failed" if failed and not has_output else "partial" if failed else "empty" if not has_output else "ok"
+    assessment = score(truth, pred, status == "failed")
+    return {
+        "status": status,
+        "counts": assessment["counts"],
+        "checks": assessment["checks"],
+        "errors": assessment["errors"],
+        "pages": assessment["pages"],
+        "cut": failed,
+        "seconds": item.get("post_seconds", 0) + sum(p.get("seconds", 0) for p in pages),
+        "warnings": [(p["number"], p.get("warnings", [])) for p in pred["pages"] if p.get("warnings")],
+    }
+
+
 def _candidate_item(candidate: dict[str, Any], expected_pages: int) -> dict[str, Any]:
     pages = candidate.get("prediction", {}).get("pages", [])
+    def failed_page(index: int, page: Any) -> bool:
+        if index >= len(pages):
+            return True
+        if candidate.get("status") != "failed":
+            return False
+        return not isinstance(page, dict) or not (page.get("text", "").strip() or page.get("tables"))
+
     return {
         "id": candidate.get("engine", "candidate"),
         "pages": [
@@ -144,7 +191,7 @@ def _candidate_item(candidate: dict[str, Any], expected_pages: int) -> dict[str,
                 page,
                 i + 1,
                 candidate.get("elapsed", 0) / max(len(pages), 1),
-                failed=i >= len(pages) or candidate.get("status") == "failed",
+                failed=failed_page(i, page),
             )
             for i, page in enumerate(pages)
         ]
@@ -165,10 +212,22 @@ def _flow_item(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _page_quality(item: dict[str, Any], measure_result: dict[str, Any], page: int) -> bool:
+def _page_quality(item: dict[str, Any], measure_result: dict[str, Any], page: int, truth: dict[str, Any]) -> bool:
+    pages = item.get("pages", [])
+    if page < 1 or page > len(pages):
+        return False
+    if not pages[page - 1].get("complete", False):
+        return False
     stats = measure_result.get("pages", [])
     if page <= len(stats) and "exact" in stats[page - 1]:
-        return bool(stats[page - 1]["exact"]) and not any(x[0] == page for x in measure_result.get("warnings", []))
+        if not stats[page - 1]["exact"] or any(x[0] == page for x in measure_result.get("warnings", [])):
+            return False
+        expected = truth.get("pages", [])[page - 1] if page <= len(truth.get("pages", [])) else {}
+        actual = pages[page - 1].get("single", pages[page - 1].get("markdown", ""))
+        projected = canonical([actual], "markdown")["pages"][0].get("text", "")
+        if NUMBER.findall(expected.get("text", "")) != NUMBER.findall(projected):
+            return False
+        return not any(x.get("page") == page for x in measure_result.get("errors", []))
     if measure_result.get("checks"):
         checks = [x for x in measure_result["checks"] if x["page"] == page and x["ok"] is not None]
         return bool(checks) and all(x["ok"] for x in checks)
@@ -189,14 +248,31 @@ def _compare_checks(primary: dict[str, Any], flow: dict[str, Any]) -> dict[str, 
     }
 
 
+def _judge_records(run_dir: Path, page_count: int) -> list[dict[str, Any]]:
+    """Use the first valid judgment per page and keep invalid attempts auditable."""
+    judge_dir = run_dir / "judge"
+    records: list[dict[str, Any]] = []
+    for page in range(1, page_count + 1):
+        attempts = sorted((judge_dir / "attempts").glob(f"page-{page:04}.attempt-*.json"))
+        target = judge_dir / f"page-{page:04}.json"
+        candidates = attempts + ([target] if target.is_file() else [])
+        loaded = [json.loads(path.read_text()) for path in candidates]
+        chosen = next((record for record in loaded if record.get("result", {}).get("valid")), None)
+        if chosen is None and loaded:
+            chosen = loaded[-1]
+        if chosen is not None:
+            records.append(chosen)
+    return records
+
+
 def _rescue_stats(primary_item: dict[str, Any], flow_item: dict[str, Any], truth: dict[str, Any]) -> dict[str, Any]:
-    primary = measure(primary_item, truth, [])
-    flow = measure(flow_item, truth, [])
+    primary = _safe_measure(primary_item, truth)
+    flow = _safe_measure(flow_item, truth)
     pages = max(len(truth.get("pages", [])), len(primary_item.get("pages", [])), len(flow_item.get("pages", [])))
     page_pairs = []
     for page in range(1, pages + 1):
-        a = _page_quality(primary_item, primary, page)
-        b = _page_quality(flow_item, flow, page)
+        a = _page_quality(primary_item, primary, page, truth)
+        b = _page_quality(flow_item, flow, page, truth)
         page_pairs.append({"page": page, "primary": a, "flow": b})
     return {
         "primary": primary,
@@ -210,10 +286,37 @@ def _rescue_stats(primary_item: dict[str, Any], flow_item: dict[str, Any], truth
     }
 
 
-def score_blind(manifest: dict[str, Any], run_map: dict[str, str], *, judge: bool = True) -> dict[str, Any]:
+def _add_flow_auto_stats(stats: dict[str, Any], review_pages: set[int]) -> dict[str, Any]:
+    """Separate provisional selections on review pages from automatic output."""
+    pairs = [x for x in stats.get("page_pairs", []) if x["page"] not in review_pages]
+    stats["flow_review_pages"] = len(review_pages)
+    stats["auto_page_rescued"] = sum(not x["primary"] and x["flow"] for x in pairs)
+    stats["auto_page_damaged"] = sum(x["primary"] and not x["flow"] for x in pairs)
+    stats["auto_page_ok"] = sum(x["flow"] for x in pairs)
+    stats["provisional_page_rescued"] = stats.get("page_rescued", 0)
+    stats["provisional_page_damaged"] = stats.get("page_damaged", 0)
+    return stats
+
+
+def _add_judge_auto_stats(stats: dict[str, Any], review_pages: set[int]) -> dict[str, Any]:
+    pairs = [x for x in stats.get("page_pairs", []) if x["page"] not in review_pages]
+    stats["auto_page_rescued"] = sum(not x["primary"] and x["flow"] for x in pairs)
+    stats["auto_page_damaged"] = sum(x["primary"] and not x["flow"] for x in pairs)
+    stats["auto_page_ok"] = sum(x["flow"] for x in pairs)
+    return stats
+
+
+def score_blind(
+    manifest: dict[str, Any],
+    run_map: dict[str, str],
+    *,
+    judge: bool = True,
+    output_path: Path | None = None,
+) -> dict[str, Any]:
     answers = json.loads(ANSWER_KEY.read_text())["answers"]
-    output: dict[str, Any] = {"manifest": manifest, "runs": run_map, "documents": {}, "summary": {}}
+    output: dict[str, Any] = {"manifest": manifest, "runs": run_map, "documents": {}, "aggregate": {}, "summary": {}}
     totals = Counter()
+    aggregate: dict[str, Counter] = {}
     for row in manifest["documents"]:
         run_id = run_map[row["id"]]
         run_dir = ROOT / "docbench_flow" / "runs" / run_id
@@ -222,22 +325,51 @@ def score_blind(manifest: dict[str, Any], run_map: dict[str, str], *, judge: boo
         candidate_scores = {}
         for name, candidate in result["candidates"].items():
             item = _candidate_item(candidate, row["pages"])
-            candidate_scores[name] = measure(item, truth, [])
+            candidate_scores[name] = _safe_measure(item, truth)
+            aggregate.setdefault(name, Counter()).update(candidate_scores[name]["counts"])
         flow_item = _flow_item(result)
-        flow_score = measure(flow_item, truth, [])
-        rescue = _rescue_stats(_candidate_item(result["candidates"]["paddle_vl_18"], row["pages"]), flow_item, truth)
+        flow_score = _safe_measure(flow_item, truth)
+        aggregate.setdefault("flow", Counter()).update(flow_score["counts"])
+        primary_name = result.get("decision", {}).get("primary", "paddle_vl_18")
+        primary_candidate = result["candidates"].get(primary_name) or next(iter(result["candidates"].values()))
+        review_pages = {int(x["page"]) for x in result.get("decision", {}).get("reviews", []) if x.get("page")}
+        rescue = _add_flow_auto_stats(
+            _rescue_stats(_candidate_item(primary_candidate, row["pages"]), flow_item, truth), review_pages
+        )
+        per_engine_rescue = {
+            name: _add_flow_auto_stats(
+                _rescue_stats(_candidate_item(candidate, row["pages"]), flow_item, truth), review_pages
+            )
+            for name, candidate in result["candidates"].items()
+        }
         entry = {
             "run_id": run_id,
             "id": row["id"],
             "tags": row["tags"],
-            "candidates": {k: {"status": v["status"], "counts": v["counts"], "rates": __import__("lab.score", fromlist=["rates"]).rates(v["counts"])} for k, v in candidate_scores.items()},
-            "flow": {"counts": flow_score["counts"], "rates": __import__("lab.score", fromlist=["rates"]).rates(flow_score["counts"])},
+            "candidates": {k: {"status": v["status"], "counts": v["counts"], "rates": rates(v["counts"])} for k, v in candidate_scores.items()},
+            "flow": {"counts": flow_score["counts"], "rates": rates(flow_score["counts"])},
             "rescue": {k: v for k, v in rescue.items() if k not in ("primary", "flow", "page_pairs")},
+            "rescue_by_engine": {
+                name: {k: v for k, v in stats.items() if k not in ("primary", "flow", "page_pairs")}
+                for name, stats in per_engine_rescue.items()
+            },
             "decision": result.get("decision", {}),
         }
+        cached_judge_records = _judge_records(run_dir, row["pages"])
         if judge:
             judge_summary = judge_run(run_dir)
-            records = [json.loads(p.read_text()) for p in sorted((run_dir / "judge").glob("page-*.json"))]
+            records = _judge_records(run_dir, row["pages"])
+        else:
+            records = cached_judge_records
+            summary_path = run_dir / "judge" / "summary.json"
+            if records and summary_path.is_file():
+                try:
+                    judge_summary = json.loads(summary_path.read_text()) | {"offline_cached": True}
+                except json.JSONDecodeError:
+                    judge_summary = {"offline_cached": True, "pages": len(records)}
+            else:
+                judge_summary = {"offline_cached": True, "pages": len(records)}
+        if records:
             judge_item = {"pages": []}
             for record in records:
                 choice = record["result"].get("choice")
@@ -246,38 +378,89 @@ def score_blind(manifest: dict[str, Any], run_map: dict[str, str], *, judge: boo
                 page = page_list[record["page"] - 1] if engine and record["page"] <= len(page_list) else {}
                 judge_item["pages"].append(_page_item(page, record["page"], failed=engine is None))
             judge_item["pages"].sort(key=lambda x: x["number"])
-            judge_score = measure(judge_item, truth, [])
-            primary_item = _candidate_item(result["candidates"]["paddle_vl_18"], row["pages"])
-            primary_score = measure(primary_item, truth, [])
+            judge_score = _safe_measure(judge_item, truth)
+            aggregate.setdefault("judge", Counter()).update(judge_score["counts"])
+            primary_item = _candidate_item(primary_candidate, row["pages"])
+            primary_score = _safe_measure(primary_item, truth)
             pairs = []
             for page in range(1, row["pages"] + 1):
-                p_ok = _page_quality(primary_item, primary_score, page)
-                j_ok = _page_quality(judge_item, judge_score, page)
-                pairs.append({"page": page, "primary": p_ok, "judge": j_ok})
+                p_ok = _page_quality(primary_item, primary_score, page, truth)
+                j_ok = _page_quality(judge_item, judge_score, page, truth)
+                record = next((r for r in records if r["page"] == page), None)
+                pairs.append({"page": page, "primary": p_ok, "judge": j_ok, "automatic": bool(record and record["result"].get("choice") != "REVIEW")})
+            judge_review_pages = {r["page"] for r in records if r["result"].get("choice") == "REVIEW"}
+            judge_vs = {}
+            for name, candidate in result["candidates"].items():
+                base_item = _candidate_item(candidate, row["pages"])
+                judge_vs[name] = _add_judge_auto_stats(
+                    _rescue_stats(base_item, judge_item, truth), judge_review_pages
+                )
             entry["judge"] = {
                 "summary": judge_summary,
                 "counts": judge_score["counts"],
-                "rates": __import__("lab.score", fromlist=["rates"]).rates(judge_score["counts"]),
-                "rescued": sum(not x["primary"] and x["judge"] for x in pairs),
-                "damaged": sum(x["primary"] and not x["judge"] for x in pairs),
+                "rates": rates(judge_score["counts"]),
+                "rescued": sum(not x["primary"] and x["judge"] and x["automatic"] for x in pairs),
+                "damaged": sum(x["primary"] and not x["judge"] and x["automatic"] for x in pairs),
                 "review": sum(r["result"].get("choice") == "REVIEW" for r in records),
+                "page_ok": sum(x["judge"] and x["automatic"] for x in pairs),
+                "page_total": len(pairs),
+                "engine_counts": dict(Counter(record["labels"].get(record["result"].get("choice"), "REVIEW") for record in records)),
+                "rescue_by_engine": {
+                    name: {k: v for k, v in stats.items() if k not in ("primary", "flow", "page_pairs")}
+                    for name, stats in judge_vs.items()
+                },
             }
         output["documents"][row["id"]] = entry
         totals.update(
             {
                 "documents": 1,
-                "flow_page_rescued": rescue["page_rescued"],
-                "flow_page_damaged": rescue["page_damaged"],
+                "flow_page_rescued": rescue["auto_page_rescued"],
+                "flow_page_damaged": rescue["auto_page_damaged"],
                 "flow_check_rescued": rescue["checks"]["rescued"],
                 "flow_check_damaged": rescue["checks"]["damaged"],
+                "flow_check_evaluated": rescue["checks"]["evaluated"],
+                "flow_page_ok": rescue["auto_page_ok"],
+                "primary_page_ok": sum(x["primary"] for x in rescue["page_pairs"] if x["page"] not in review_pages),
+                "flow_review_pages": len(review_pages),
+                "page_total": len(rescue["page_pairs"]),
             }
         )
         if "judge" in entry:
             totals["judge_page_rescued"] += entry["judge"]["rescued"]
             totals["judge_page_damaged"] += entry["judge"]["damaged"]
             totals["judge_review_pages"] += entry["judge"]["review"]
+            totals["judge_page_ok"] += entry["judge"]["page_ok"]
+            totals["judge_page_total"] += entry["judge"]["page_total"]
+            totals["judge_auto_selected_pages"] += entry["judge"]["page_total"] - entry["judge"]["review"]
+            totals["judge_vs_flow_same"] += sum(
+                result["decision"]["selected"][record["page"] - 1] == record["labels"].get(record["result"].get("choice"))
+                for record in records
+                if record["result"].get("choice") != "REVIEW"
+                and 0 < record["page"] <= len(result["decision"]["selected"])
+            )
+    output["scope_counts"] = dict(Counter(row["scope"] for row in manifest["documents"]))
+    output["checks_applicable"] = bool(totals["flow_check_evaluated"])
     output["summary"] = dict(totals)
-    (BLIND_ROOT / "report.json").write_text(json.dumps(output, ensure_ascii=False, indent=2))
+    output["summary"]["flow_auto_pages"] = (
+        output["summary"].get("page_total", 0) - output["summary"].get("flow_review_pages", 0)
+    )
+    flow_by_engine: dict[str, Counter] = {}
+    judge_by_engine: dict[str, Counter] = {}
+    for entry in output["documents"].values():
+        for name, stats in entry.get("rescue_by_engine", {}).items():
+            flow_by_engine.setdefault(name, Counter()).update(
+                {k: stats.get(k, 0) for k in ("auto_page_rescued", "auto_page_damaged", "flow_review_pages")}
+            )
+        for name, stats in entry.get("judge", {}).get("rescue_by_engine", {}).items():
+            judge_by_engine.setdefault(name, Counter()).update(
+                {k: stats.get(k, 0) for k in ("auto_page_rescued", "auto_page_damaged")}
+            )
+    output["summary"]["flow_rescue_by_engine"] = {name: dict(c) for name, c in flow_by_engine.items()}
+    output["summary"]["judge_rescue_by_engine"] = {name: dict(c) for name, c in judge_by_engine.items()}
+    output["aggregate"] = {
+        name: {"counts": dict(counter), "rates": rates(counter)} for name, counter in aggregate.items()
+    }
+    (output_path or (BLIND_ROOT / "report.json")).write_text(json.dumps(output, ensure_ascii=False, indent=2))
     return output
 
 
@@ -289,9 +472,13 @@ def run_blind(manifest: dict[str, Any], *, engines: tuple[str, ...] = DEFAULT_EN
         run_record.parent.mkdir(parents=True, exist_ok=True)
         if run_record.is_file():
             saved = json.loads(run_record.read_text())
-            if (ROOT / "docbench_flow" / "runs" / saved.get("run_id", "") / "result.json").is_file():
-                run_map[row["id"]] = saved["run_id"]
-                continue
+            existing_result = ROOT / "docbench_flow" / "runs" / saved.get("run_id", "") / "result.json"
+            if existing_result.is_file():
+                existing = json.loads(existing_result.read_text())
+                statuses = [v.get("status") for v in existing.get("candidates", {}).values()]
+                if statuses and not all(status == "failed" for status in statuses):
+                    run_map[row["id"]] = saved["run_id"]
+                    continue
         result = pipeline.run(Path(row["input"]), engines=engines)
         run_map[row["id"]] = result["run_id"]
         run_record.write_text(json.dumps({"id": row["id"], "run_id": result["run_id"], "engines": list(engines)}, ensure_ascii=False, indent=2))
@@ -303,6 +490,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=("freeze", "run", "score"))
     parser.add_argument("--no-judge", action="store_true")
+    parser.add_argument("--with-judge", action="store_true", help="score 时显式允许调用已配置的判官接口")
     args = parser.parse_args()
     manifest = select_manifest() if args.command == "freeze" else json.loads(MANIFEST.read_text())
     if args.command == "freeze":
@@ -312,7 +500,7 @@ def main() -> None:
         print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
     else:
         run_map = {p.stem: json.loads(p.read_text())["run_id"] for p in (BLIND_ROOT / "runs").glob("*.json")}
-        report = score_blind(manifest, run_map, judge=not args.no_judge)
+        report = score_blind(manifest, run_map, judge=args.with_judge and not args.no_judge)
         print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
 
 

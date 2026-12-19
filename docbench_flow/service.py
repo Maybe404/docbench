@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import fcntl
 import re
 import threading
 import time
 import uuid
+from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -16,7 +19,6 @@ from fastapi.responses import HTMLResponse
 from .pipeline import DEFAULT_ENGINES, Pipeline, public_result
 from .tasks import TaskStore
 
-app = FastAPI(title="DocBench Flow", version="0.1.0", docs_url="/docs", redoc_url=None)
 pipeline = Pipeline()
 MAX_ACTIVE_TASKS = 100
 RUN_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
@@ -39,6 +41,14 @@ class TaskManager:
     def __init__(self, parser: Pipeline, max_workers: int = 2):
         self.pipeline = parser
         self.store = TaskStore(parser.run_root)
+        self._lock_path = self.store.root / ".manager.lock"
+        self._lock_file = self._lock_path.open("a+")
+        try:
+            fcntl.flock(self._lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            self._lock_file.close()
+            self.store.close()
+            raise RuntimeError("DocBench Flow 已有实例占用同一运行目录") from exc
         self.executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="docbench-flow")
         self._lock = threading.RLock()
         self.recover()
@@ -47,20 +57,22 @@ class TaskManager:
         folder = self.pipeline.run_root / run_id
         if not folder.exists() or (folder / "result.json").is_file():
             return
-        target = self.pipeline.run_root / f"{run_id}.partial-{int(time.time())}"
-        try:
-            folder.rename(target)
-        except OSError:
-            # The next attempt will report a stable failure rather than
-            # deleting a possibly useful partial artifact.
-            self.store.update(run_id, status="failed", error="已有未完成运行目录，无法安全归档")
+        # Keep page-level and per-engine artifacts in place. Pipeline.run can
+        # resume from them without repeating successful provider calls.
+        marker = folder / ".resume"
+        marker.write_text(f"recovered_at={time.time()}\n", encoding="utf-8")
 
     def recover(self) -> None:
         for task in self.store.active():
-            source_run = task.get("metadata", {}).get("source_run_id") if task.get("task_type") == "judge" else task["run_id"]
-            result_name = "summary.json" if task.get("task_type") == "judge" else "result.json"
-            result_path = self.pipeline.run_root / str(source_run) / "judge" / result_name if task.get("task_type") == "judge" else self.pipeline.run_root / task["run_id"] / result_name
-            if result_path.is_file():
+            is_judge = task.get("task_type") == "judge"
+            source_run = task.get("metadata", {}).get("source_run_id") if is_judge else task["run_id"]
+            result_name = "summary.json" if is_judge else "result.json"
+            result_path = self.pipeline.run_root / str(source_run) / "judge" / result_name if is_judge else self.pipeline.run_root / task["run_id"] / result_name
+            # A judge summary can exist while invalid pages are still waiting
+            # for retry. Do not turn that partial summary into a terminal task
+            # on restart.
+            partial_judge = is_judge and _judge_needs_retry(str(source_run))
+            if result_path.is_file() and not partial_judge:
                 self.store.update(
                     task["run_id"],
                     status="completed",
@@ -69,6 +81,8 @@ class TaskManager:
                 )
                 continue
             self._archive_partial(task["run_id"])
+            if task.get("status") == "running":
+                self.store.update(task["run_id"], status="queued", error="进程重启后重新排队")
             self._submit(task["run_id"])
 
     def _submit(self, run_id: str) -> None:
@@ -79,16 +93,18 @@ class TaskManager:
 
     def _work(self, run_id: str) -> None:
         task = self.store.get(run_id)
-        if not task or task["status"] not in ("queued", "running"):
+        if not task or task["status"] != "queued" or not self.store.claim(run_id):
             return
-        attempts = int(task.get("attempts", 0)) + 1
-        self.store.update(run_id, status="running", attempts=attempts, started_at=time.time(), error="")
+        task = self.store.get(run_id) or task
+        self.store.update(run_id, error="")
         try:
             if task.get("task_type") == "judge":
                 from .judge import judge_run
 
                 source_run = task["metadata"]["source_run_id"]
-                summary = judge_run(self.pipeline.run_root / source_run)
+                # Valid decisions, including REVIEW, are preserved by judge_run
+                # while invalid or failed pages are retried.
+                summary = judge_run(self.pipeline.run_root / source_run, force=True)
                 result = {"flow_version": "0.1.0", "judge": summary}
                 result_path = self.pipeline.run_root / source_run / "judge" / "summary.json"
             else:
@@ -96,12 +112,15 @@ class TaskManager:
                     Path(task["input_path"]), engines=tuple(task["engines"]), run_id=run_id
                 )
                 result_path = self.pipeline.run_root / run_id / "result.json"
+            current = self.store.get(run_id) or {}
+            metadata = dict(current.get("metadata") or {})
+            metadata["flow_version"] = result.get("flow_version", "")
             self.store.update(
                 run_id,
                 status="completed",
                 result_path=str(result_path),
                 finished_at=time.time(),
-                metadata={"flow_version": result.get("flow_version", "")},
+                metadata=metadata,
             )
         except Exception as exc:
             self.store.update(
@@ -110,6 +129,14 @@ class TaskManager:
                 finished_at=time.time(),
                 error=type(exc).__name__ + ": " + str(exc)[:500],
             )
+
+    def close(self) -> None:
+        self.executor.shutdown(wait=True, cancel_futures=False)
+        try:
+            fcntl.flock(self._lock_file.fileno(), fcntl.LOCK_UN)
+        finally:
+            self._lock_file.close()
+        self.store.close()
 
     def status(self, run_id: str) -> dict:
         task = self.store.get(run_id)
@@ -128,11 +155,58 @@ class TaskManager:
         if task["status"] == "completed":
             path = Path(task["result_path"] or "")
             if path.is_file():
-                out["result"] = json.loads(path.read_text())
+                try:
+                    result = json.loads(path.read_text())
+                except (OSError, json.JSONDecodeError) as exc:
+                    out["status"] = "failed"
+                    out["error"] = "结果文件损坏: " + type(exc).__name__
+                    return out
+                # Keep provider payloads and page predictions on disk for
+                # audit, while the status endpoint exposes the same redacted
+                # contract as the rest of the HTTP API.
+                out["result"] = result if task.get("task_type") == "judge" else public_result(result)
         return out
 
 
-manager = TaskManager(pipeline)
+manager: TaskManager | None = None
+
+
+def get_manager() -> TaskManager:
+    global manager
+    if manager is None:
+        manager = TaskManager(pipeline)
+    return manager
+
+
+def _judge_needs_retry(source_run_id: str) -> bool:
+    summary_path = pipeline.run_root / source_run_id / "judge" / "summary.json"
+    if not summary_path.is_file():
+        return True
+    try:
+        summary = json.loads(summary_path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return True
+    return int(summary.get("valid", 0)) < int(summary.get("pages", 0)) or int(summary.get("errors", 0)) > 0
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    global manager
+    current = get_manager()
+    try:
+        yield
+    finally:
+        current.close()
+        manager = None
+
+
+app = FastAPI(
+    title="DocBench Flow",
+    version="0.1.0",
+    docs_url="/docs",
+    redoc_url=None,
+    lifespan=lifespan,
+)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -151,6 +225,7 @@ async def submit(
     engines: str = Form(",".join(DEFAULT_ENGINES)),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
+    current = get_manager()
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="当前版本只接受 PDF")
     requested = tuple(dict.fromkeys(x.strip() for x in engines.split(",") if x.strip()))
@@ -158,11 +233,7 @@ async def submit(
         raise HTTPException(status_code=400, detail="仅支持 PaddleOCR-VL-1.8、MinerU VLM 和 Qwen4")
     if idempotency_key and len(idempotency_key) > 128:
         raise HTTPException(status_code=400, detail="Idempotency-Key 过长")
-    if idempotency_key:
-        existing = manager.store.by_idempotency(idempotency_key)
-        if existing:
-            return {"run_id": existing["run_id"], "status": existing["status"], "reused": True}
-    if manager.store.count_active() >= MAX_ACTIVE_TASKS:
+    if current.store.count_active() >= MAX_ACTIVE_TASKS:
         raise HTTPException(status_code=429, detail="待处理任务过多，请稍后重试")
     run_id = uuid.uuid4().hex[:16]
     path = pipeline.run_root / (run_id + ".input.pdf")
@@ -174,58 +245,88 @@ async def submit(
     except BaseException:
         raise
     try:
-        manager.store.create(
+        digest = hashlib.sha256(data).hexdigest()
+        created = current.store.create(
             run_id,
             filename=file.filename,
             input_path=path,
             engines=requested,
             idempotency_key=idempotency_key,
+            metadata={"input_sha256": digest, "engines": list(requested)},
         )
     except Exception:
         path.unlink(missing_ok=True)
         raise HTTPException(status_code=409, detail="任务已存在或无法写入任务队列")
+    if created["run_id"] != run_id:
+        path.unlink(missing_ok=True)
+        existing_meta = created.get("metadata") or {}
+        if existing_meta.get("input_sha256") != digest or tuple(existing_meta.get("engines", [])) != requested:
+            raise HTTPException(status_code=409, detail="Idempotency-Key 已绑定其他输入或引擎集合")
+        return {"run_id": created["run_id"], "status": created["status"], "reused": True}
     try:
-        manager.enqueue(run_id)
+        current.enqueue(run_id)
     except Exception:
-        manager.store.update(run_id, status="failed", error="无法启动解析任务", finished_at=time.time())
+        current.store.update(run_id, status="failed", error="无法启动解析任务", finished_at=time.time())
         raise HTTPException(status_code=503, detail="无法启动解析任务")
     return {"run_id": run_id, "status": "queued"}
 
 
 @app.post("/v1/runs/{run_id}/judge")
 def submit_judge(run_id: str):
+    current = get_manager()
     if not RUN_ID.fullmatch(run_id):
         raise HTTPException(status_code=400, detail="批次 ID 格式错误")
-    source = manager.store.get(run_id)
+    source = current.store.get(run_id)
     if not source or source.get("status") != "completed":
         raise HTTPException(status_code=409, detail="原解析批次尚未完成")
     if not (pipeline.run_root / run_id / "result.json").is_file():
         raise HTTPException(status_code=404, detail="原解析结果不存在")
-    judge_id = "judge-" + uuid.uuid4().hex[:16]
-    manager.store.create(
-        judge_id,
-        filename=source["filename"],
-        input_path=Path(source["input_path"]),
-        engines=("magpie_qwen4",),
-        task_type="judge",
-        metadata={"source_run_id": run_id},
-    )
-    manager.enqueue(judge_id)
-    return {"run_id": judge_id, "source_run_id": run_id, "status": "queued"}
+    judge_key = "judge:" + run_id
+    # Serialize lookup, retry and creation so concurrent POSTs cannot both
+    # change a completed/failed task back to queued or enqueue two workers.
+    with current._lock:
+        existing_judge = current.store.by_idempotency(judge_key) or current.store.by_metadata("source_run_id", run_id, task_type="judge")
+        if existing_judge and existing_judge.get("status") in ("queued", "running", "completed", "failed"):
+            retry = existing_judge.get("status") == "failed" or (
+                existing_judge.get("status") == "completed" and _judge_needs_retry(run_id)
+            )
+            if retry:
+                current.store.update(
+                    existing_judge["run_id"], status="queued", error="", finished_at=None
+                )
+                current.enqueue(existing_judge["run_id"])
+                return {"run_id": existing_judge["run_id"], "source_run_id": run_id, "status": "queued", "retried": True}
+            return {"run_id": existing_judge["run_id"], "source_run_id": run_id, "status": existing_judge["status"], "reused": True}
+        if current.store.count_active() >= MAX_ACTIVE_TASKS:
+            raise HTTPException(status_code=429, detail="待处理任务过多，请稍后重试")
+        judge_id = "judge-" + uuid.uuid4().hex[:16]
+        created = current.store.create(
+            judge_id,
+            filename=source["filename"],
+            input_path=Path(source["input_path"]),
+            engines=("magpie_qwen4",),
+            task_type="judge",
+            idempotency_key=judge_key,
+            metadata={"source_run_id": run_id},
+        )
+        if created["run_id"] != judge_id:
+            return {"run_id": created["run_id"], "source_run_id": run_id, "status": created["status"], "reused": True}
+        current.enqueue(judge_id)
+        return {"run_id": judge_id, "source_run_id": run_id, "status": "queued"}
 
 
 @app.get("/v1/runs/{run_id}")
 def get_run(run_id: str):
     if not RUN_ID.fullmatch(run_id):
         raise HTTPException(status_code=400, detail="批次 ID 格式错误")
-    return manager.status(run_id)
+    return get_manager().status(run_id)
 
 
 @app.get("/v1/runs/{run_id}/review")
 def review(run_id: str):
     if not RUN_ID.fullmatch(run_id):
         raise HTTPException(status_code=400, detail="批次 ID 格式错误")
-    item = manager.status(run_id)
+    item = get_manager().status(run_id)
     if item.get("result"):
         return {"run_id": run_id, "review": item["result"].get("decision", {}).get("reviews", [])}
     path = pipeline.run_root / run_id / "result.json"
