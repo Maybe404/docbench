@@ -2,7 +2,7 @@
   "version": 3,
   "name": "source-independent-multiformat-v3",
   "seed": 20261220,
-  "selection_policy": "real image and table families only, one source group per sample, excluding complex300/pdf100/ledger30 and v1/v2 IDs/groups/truth hashes",
+  "selection_policy": "real image and table families only, one source group per sample, excluding complex300/pdf100/ledger30 and v1/v2 IDs/groups/truth hashes; replaced one OmniDoc exam page with PPT2PDF diagram page to cover chart/diagram layout",
   "frozen_at": 1797744206.050881,
   "pack_targets": {
     "real5": 6,
@@ -292,19 +292,18 @@
       ]
     },
     {
-      "id": "om-0126",
+      "id": "om-0004",
       "pack": "omni",
-      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-0126.png",
-      "input_format": "png",
-      "input_sha256": "9cc4a4e3b32cea1d88ac698bbf7e6c2a51244f783f34f9b1a1eee4d8ffa46885",
-      "truth_sha256": "8eb7af067b653ffb37e99a4e11b78bc917643f73be0f46115430ae3a006f9ded",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-0004.jpg",
+      "input_format": "jpg",
+      "input_sha256": "c5e95fe0daf23e30c2f34660e78871bddcac1535982341b92c6eda47e3c00de0",
+      "truth_sha256": "117cf6f9f62ee78adb5ab366f810b4e276c5ea0427765ca125fe78eceaa4d327",
       "pages": 1,
       "scope": "partial",
-      "group": "page-4540d82a-19d8-44ef-8f18-6d42fdb2a2de.png",
-      "source": "page-4540d82a-19d8-44ef-8f18-6d42fdb2a2de.png",
-      "track": "exam_paper",
+      "group": "page-ba4443e6-f432-435f-89e7-ddf0a571d2cd.png",
+      "source": "page-ba4443e6-f432-435f-89e7-ddf0a571d2cd.png",
+      "track": "PPT2PDF",
       "tags": [
-        "geometric_deformation",
         "other_layout",
         "simplified_chinese"
       ]
