@@ -1,0 +1,610 @@
+{
+  "version": 3,
+  "name": "source-independent-multiformat-v3",
+  "seed": 20261220,
+  "selection_policy": "real image and table families only, one source group per sample, excluding complex300/pdf100/ledger30 and v1/v2 IDs/groups/truth hashes",
+  "frozen_at": 1797744206.050881,
+  "pack_targets": {
+    "real5": 6,
+    "hand": 6,
+    "omni": 6,
+    "pubtab": 6,
+    "fin": 6,
+    "hforms": 4
+  },
+  "availability_after_exclusion": {
+    "real5": 55,
+    "hand": 10441,
+    "omni": 1348,
+    "pubtab": 6915,
+    "fin": 10266,
+    "hforms": 100
+  },
+  "judge_engine": "magpie_deepseek_v41_flash",
+  "documents": [
+    {
+      "id": "fin-144088",
+      "pack": "fin",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/fin/input/fin-144088.png",
+      "input_format": "png",
+      "input_sha256": "b8fdf93d846e2a5c186bfbeda53eff0a17000186cba1f95b7b79fa1831d9b86d",
+      "truth_sha256": "7f844c08344faa1c557defeda98c9df8b5f6a0e2cadf66cc6ca3a3e1d1885d85",
+      "pages": 1,
+      "scope": "tables",
+      "group": "ATO.2017.page_41",
+      "source": "ATO.2017.page_41.pdf_144088.png",
+      "track": "table",
+      "tags": [
+        "dense",
+        "merged"
+      ]
+    },
+    {
+      "id": "fin-149043",
+      "pack": "fin",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/fin/input/fin-149043.png",
+      "input_format": "png",
+      "input_sha256": "23798c6af38519194304d91d055c363ab57d96d769b8e6bfb250a716473522b7",
+      "truth_sha256": "e585576266762bd9d11a391e53228085d9023115c3806296b7960dcbd901256a",
+      "pages": 1,
+      "scope": "tables",
+      "group": "DOV.2018.page_103",
+      "source": "DOV.2018.page_103.pdf_149043.png",
+      "track": "table",
+      "tags": [
+        "merged"
+      ]
+    },
+    {
+      "id": "fin-149437",
+      "pack": "fin",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/fin/input/fin-149437.png",
+      "input_format": "png",
+      "input_sha256": "be8456a568150ca91592d8371581bb9dec307625cd71e5cf1c78adbf8ce82f72",
+      "truth_sha256": "1078df87d3c6d15b70742421e761d15bcd8303c35c6ad0dfb67c289bd11d8dfa",
+      "pages": 1,
+      "scope": "tables",
+      "group": "DOV.2013.page_97",
+      "source": "DOV.2013.page_97.pdf_149437.png",
+      "track": "table",
+      "tags": [
+        "dense",
+        "merged"
+      ]
+    },
+    {
+      "id": "fin-57860",
+      "pack": "fin",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/fin/input/fin-57860.png",
+      "input_format": "png",
+      "input_sha256": "d816de4385f18783d727120b133dbed489adfc2bd91c22f041455ab8e7737928",
+      "truth_sha256": "148624072b35d4f8c2b7ffc9e3dc6bb61ae4b6350cfb8117bad11d0268a49712",
+      "pages": 1,
+      "scope": "tables",
+      "group": "MKC.2018.page_73",
+      "source": "MKC.2018.page_73.pdf_57860.png",
+      "track": "table",
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "fin-69077",
+      "pack": "fin",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/fin/input/fin-69077.png",
+      "input_format": "png",
+      "input_sha256": "98ba44502c69013f4b95f066abc05000f3bd5839627ad5fa166dad401955c46b",
+      "truth_sha256": "2b7d25fec5479f7b92e093d3fcfa7b5eee988d3d84d37da629a680f470f08560",
+      "pages": 1,
+      "scope": "tables",
+      "group": "WDC.2011.page_63",
+      "source": "WDC.2011.page_63.pdf_69077.png",
+      "track": "table",
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "fin-78842",
+      "pack": "fin",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/fin/input/fin-78842.png",
+      "input_format": "png",
+      "input_sha256": "93c34d56cc8d07d1e40023bb50c98ecfac73cf246be30918e8e6c6bc9a32ad1e",
+      "truth_sha256": "3e218881490aefd051863d050c2d83b6df83cd791b8702dd7c17cc70be597a96",
+      "pages": 1,
+      "scope": "tables",
+      "group": "IT.2008.page_123",
+      "source": "IT.2008.page_123.pdf_78842.png",
+      "track": "table",
+      "tags": [
+        "dense",
+        "merged"
+      ]
+    },
+    {
+      "id": "line-02396",
+      "pack": "hand",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hand/input/line-02396.jpg",
+      "input_format": "jpg",
+      "input_sha256": "98a5f1a5255a8b9171784bf1d5ffc15aea9af35bc5bf75f507dd71510ae323ce",
+      "truth_sha256": "1b5b28018ba0e4588b9a9254f05367296b737b5017f3fb81cc81ff15a68a00a9",
+      "pages": 1,
+      "scope": "full",
+      "group": "984843002bcd813f703067e81a9b1e35ca5a238915c629b484118a694183cbd2",
+      "source": "test.parquet#2396",
+      "track": "handwritten",
+      "tags": [
+        "chinese",
+        "long-line"
+      ]
+    },
+    {
+      "id": "line-03764",
+      "pack": "hand",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hand/input/line-03764.jpg",
+      "input_format": "jpg",
+      "input_sha256": "0d2710507348337a33d3bd31bca8e5d459190cdb0c512d70fc8185c77df843f8",
+      "truth_sha256": "8a8e51f07bccfc1f4da1bd50eec5dc93ef7e0b1fd44a8862e2753c53f40d8295",
+      "pages": 1,
+      "scope": "full",
+      "group": "6036c50153b785fcee608e53e611181b499427bb3e2bbc0dfcd64d54bea75bdf",
+      "source": "test.parquet#3764",
+      "track": "handwritten",
+      "tags": [
+        "chinese",
+        "long-line"
+      ]
+    },
+    {
+      "id": "line-05841",
+      "pack": "hand",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hand/input/line-05841.jpg",
+      "input_format": "jpg",
+      "input_sha256": "44318c0c68f8442f8e0682fb8fa7c3b6befdffc5f7c74789e50ddd99002907a5",
+      "truth_sha256": "6f6865b86eae07eb3cd0d5902b9af1c6b433385cd5c7aa7d05e75744952dd49b",
+      "pages": 1,
+      "scope": "full",
+      "group": "ee1968ccab54a6fe0ef02bf52b5bcc295d7c26e3ab56bc96fe75dd68edc1b5da",
+      "source": "test.parquet#5841",
+      "track": "handwritten",
+      "tags": [
+        "chinese",
+        "long-line"
+      ]
+    },
+    {
+      "id": "line-07902",
+      "pack": "hand",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hand/input/line-07902.jpg",
+      "input_format": "jpg",
+      "input_sha256": "0241d7d0e02952cb4f51f2662276281defd2bfde8bd393a2ec407cb352d285bd",
+      "truth_sha256": "b3e0b422e1e85ddb6460dec461007e810b0f88cc3ce3a3e24d15fe765efd9891",
+      "pages": 1,
+      "scope": "full",
+      "group": "1d3d8b69070b33af62dbaee2fd042c548f119d0167837d36c143affad23ecbac",
+      "source": "test.parquet#7902",
+      "track": "handwritten",
+      "tags": [
+        "chinese",
+        "short"
+      ]
+    },
+    {
+      "id": "line-09095",
+      "pack": "hand",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hand/input/line-09095.jpg",
+      "input_format": "jpg",
+      "input_sha256": "4d9f3e5f078435952d34e2256ed9403fbec4dd9820fc1ce39ce62d0f83e04027",
+      "truth_sha256": "0e6015b66ed3bc343eea74d23ca5c9d811db8d5d0de1d41009b85be0009ac617",
+      "pages": 1,
+      "scope": "full",
+      "group": "b51ac412ee1a2a6d667e8cac4e44600dcbe9ede3615bddaa35ab52b1efcbcba3",
+      "source": "test.parquet#9095",
+      "track": "handwritten",
+      "tags": [
+        "chinese",
+        "long-line"
+      ]
+    },
+    {
+      "id": "line-09472",
+      "pack": "hand",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hand/input/line-09472.jpg",
+      "input_format": "jpg",
+      "input_sha256": "1137f8a966d3a4fa7a7776c4f64e689fee876885f8bb92908a05fe9f2c7ca4ee",
+      "truth_sha256": "69aee0a1c88f646a98b1f3918dea7d5f94df0326a12cb8628a1b3f1c519a4aa1",
+      "pages": 1,
+      "scope": "full",
+      "group": "66dc4e56a64088a0e306d82681c9616c9073aa3096d5a8f1467d30943255b9cc",
+      "source": "test.parquet#9472",
+      "track": "handwritten",
+      "tags": [
+        "chinese",
+        "long-line"
+      ]
+    },
+    {
+      "id": "hw-0005",
+      "pack": "hforms",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hforms/input/hw-0005.jpg",
+      "input_format": "jpg",
+      "input_sha256": "46a4bb32542f3ea0aa3baeb2ee95bff50e78bac64acb185bfdf989600aee2e9e",
+      "truth_sha256": "977ca42c02566612a8d3594e8dbc9c156b5011829299ad8bd633e157e8870267",
+      "pages": 1,
+      "scope": "partial",
+      "group": "Bradley Hand",
+      "source": "hw-0005.jpg",
+      "track": "claim_form",
+      "tags": [
+        "blue",
+        "simulated"
+      ]
+    },
+    {
+      "id": "hw-0041",
+      "pack": "hforms",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hforms/input/hw-0041.jpg",
+      "input_format": "jpg",
+      "input_sha256": "94cd94a23b3f9cca33ac1c5dc0909c7a9865573d35652c477a5b5796f2b414bb",
+      "truth_sha256": "0eb6aa74d81d6c38348cbb5f54ec7f1ee234c5cfe954875c81cdf6c6d4f8ea30",
+      "pages": 1,
+      "scope": "partial",
+      "group": "Noteworthy",
+      "source": "hw-0041.jpg",
+      "track": "claim_form",
+      "tags": [
+        "blue",
+        "simulated"
+      ]
+    },
+    {
+      "id": "hw-0065",
+      "pack": "hforms",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hforms/input/hw-0065.jpg",
+      "input_format": "jpg",
+      "input_sha256": "1a26ca47a3f3bd75a26711f1c81770892159a2b38874540085b90b998dd0610c",
+      "truth_sha256": "5b82dfe1661bf4f8f10f6af30ac97fe52bcafdb6a26a6882c7f42f87b7fe0d23",
+      "pages": 1,
+      "scope": "partial",
+      "group": "Brush Script MT",
+      "source": "hw-0065.jpg",
+      "track": "bank_details_form",
+      "tags": [
+        "blue",
+        "simulated"
+      ]
+    },
+    {
+      "id": "hw-0088",
+      "pack": "hforms",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/hforms/input/hw-0088.jpg",
+      "input_format": "jpg",
+      "input_sha256": "0dfadd1340bd41457397947fa7a8cb927b1769a175966f918e5579dda06092e1",
+      "truth_sha256": "664e167abcf874130762b0f63bcd24566bb4bae38f74b609e242895801e29cd7",
+      "pages": 1,
+      "scope": "partial",
+      "group": "Chalkboard SE",
+      "source": "hw-0088.jpg",
+      "track": "timesheet",
+      "tags": [
+        "darkblue",
+        "simulated"
+      ]
+    },
+    {
+      "id": "om-0126",
+      "pack": "omni",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-0126.png",
+      "input_format": "png",
+      "input_sha256": "9cc4a4e3b32cea1d88ac698bbf7e6c2a51244f783f34f9b1a1eee4d8ffa46885",
+      "truth_sha256": "8eb7af067b653ffb37e99a4e11b78bc917643f73be0f46115430ae3a006f9ded",
+      "pages": 1,
+      "scope": "partial",
+      "group": "page-4540d82a-19d8-44ef-8f18-6d42fdb2a2de.png",
+      "source": "page-4540d82a-19d8-44ef-8f18-6d42fdb2a2de.png",
+      "track": "exam_paper",
+      "tags": [
+        "geometric_deformation",
+        "other_layout",
+        "simplified_chinese"
+      ]
+    },
+    {
+      "id": "om-0148",
+      "pack": "omni",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-0148.png",
+      "input_format": "png",
+      "input_sha256": "dc43eae8c91c6c5a75e6f87ccaab4a69f15f44176e8f7d8aa167f14a9236211a",
+      "truth_sha256": "7e5b7750649fdcf9b75c17ffec8766833eb6af42eee8365da688a55ae80f8c05",
+      "pages": 1,
+      "scope": "partial",
+      "group": "page-21ad32ba-fd62-43e5-964a-f5e95c0e0441.png",
+      "source": "page-21ad32ba-fd62-43e5-964a-f5e95c0e0441.png",
+      "track": "exam_paper",
+      "tags": [
+        "english",
+        "handwriting",
+        "other_layout"
+      ]
+    },
+    {
+      "id": "om-0671",
+      "pack": "omni",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-0671.jpg",
+      "input_format": "jpg",
+      "input_sha256": "87e14273e1c29326e0642e5b56a0a798954efe0b0d9c468b22cb3e96524008a3",
+      "truth_sha256": "50ff62d08bdd779b0abf87d2188d3d0f5dc53dc525c183057997e6b0bc43a270",
+      "pages": 1,
+      "scope": "partial",
+      "group": "jiaocaineedrop_bde81e42743067b574946698491d7f19.pdf",
+      "source": "jiaocaineedrop_bde81e42743067b574946698491d7f19.pdf_14.jpg",
+      "track": "magazine",
+      "tags": [
+        "english",
+        "fuzzy_scan",
+        "other_layout"
+      ]
+    },
+    {
+      "id": "om-1156",
+      "pack": "omni",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-1156.jpg",
+      "input_format": "jpg",
+      "input_sha256": "f7e6a92be7d79a2f2a4353c8db871ecb2d9ad93bb930c91ab597e5db5531f67b",
+      "truth_sha256": "44063a7fcd4c634099b8c02e147cc90af0c8a92bf245083d7e17dd18e649152b",
+      "pages": 1,
+      "scope": "partial",
+      "group": "eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf",
+      "source": "eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+      "track": "research_report",
+      "tags": [
+        "simplified_chinese",
+        "single_column",
+        "table",
+        "table_horizontal",
+        "table_omission_line",
+        "table_span"
+      ]
+    },
+    {
+      "id": "om-1182",
+      "pack": "omni",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-1182.jpg",
+      "input_format": "jpg",
+      "input_sha256": "85454e4bae406c281b4486c7f99b3665be4020c3dbdbd35aa8f4023cec7fddf8",
+      "truth_sha256": "3cefcd64328eb862bc93f3ed3a6200a2bf51484a29fb31397c9b236d08d05dc9",
+      "pages": 1,
+      "scope": "partial",
+      "group": "yanbaopptmerge_51e549c0d1a2669ac976409fcf99ce91908b1e0a07f0fc70d92263abf6d07f18.pdf",
+      "source": "yanbaopptmerge_51e549c0d1a2669ac976409fcf99ce91908b1e0a07f0fc70d92263abf6d07f18.pdf_1.jpg",
+      "track": "research_report",
+      "tags": [
+        "simplified_chinese",
+        "single_column",
+        "table",
+        "table_full_line",
+        "table_horizontal"
+      ]
+    },
+    {
+      "id": "om-1208",
+      "pack": "omni",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/omni/input/om-1208.jpg",
+      "input_format": "jpg",
+      "input_sha256": "bd3c8e56b512ddc5bd9abae4cec0951567d29e9b5dfa10977068e8f4c609a3a7",
+      "truth_sha256": "23a03677f1698955ad96e0ddf134983550a54480fac2d1268b2e470ca09894ca",
+      "pages": 1,
+      "scope": "partial",
+      "group": "scihub_ie102256j.pdf",
+      "source": "scihub_ie102256j.pdf_4.jpg",
+      "track": "academic_literature",
+      "tags": [
+        "1andmore_column",
+        "english",
+        "table",
+        "table_fewer_line",
+        "table_horizontal",
+        "table_with_formula"
+      ]
+    },
+    {
+      "id": "pubtab-551599",
+      "pack": "pubtab",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/pubtab/input/pubtab-551599.png",
+      "input_format": "png",
+      "input_sha256": "310fce25ed9a4ebd8aee883aeffff275b6725239af3e772000df34f702ce256b",
+      "truth_sha256": "0159f3c2e25ba6a2e8f1ba19a5a4da9007ff6dc4ea13b52948cbf47f0b698dbe",
+      "pages": 1,
+      "scope": "tables",
+      "group": "PMC5619570",
+      "source": "PMC5619570_005_01.png",
+      "track": "table",
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "pubtab-663355",
+      "pack": "pubtab",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/pubtab/input/pubtab-663355.png",
+      "input_format": "png",
+      "input_sha256": "465b24a511afe4c21e5d7e34840d7743ca800c53efb06cbe1d78b484eeb37349",
+      "truth_sha256": "96e949619f0e73162aeeaf1c03507426ab7ed70a1bc9356595497f477698c998",
+      "pages": 1,
+      "scope": "tables",
+      "group": "PMC5827770",
+      "source": "PMC5827770_004_00.png",
+      "track": "table",
+      "tags": [
+        "dense",
+        "merged"
+      ]
+    },
+    {
+      "id": "pubtab-685726",
+      "pack": "pubtab",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/pubtab/input/pubtab-685726.png",
+      "input_format": "png",
+      "input_sha256": "d75b1fa1899f9be4fff257b0058e4e3e73561775b3a2366422c3aa9321e55dfc",
+      "truth_sha256": "ae23b8f6735d7a3f853e10e8cdd2d1417db4338fc2b82c3cd37d0b8ea8de40ab",
+      "pages": 1,
+      "scope": "tables",
+      "group": "PMC5902959",
+      "source": "PMC5902959_004_01.png",
+      "track": "table",
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "pubtab-686321",
+      "pack": "pubtab",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/pubtab/input/pubtab-686321.png",
+      "input_format": "png",
+      "input_sha256": "52210153400da1e130496904025d9d40464c650f1d02afe641d816801d3d3fe6",
+      "truth_sha256": "9e50e680f9a508fa7634f5ddb40bdea4fc9153c7b3cb039412d39f93344d8d00",
+      "pages": 1,
+      "scope": "tables",
+      "group": "PMC6021845",
+      "source": "PMC6021845_008_00.png",
+      "track": "table",
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "pubtab-705078",
+      "pack": "pubtab",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/pubtab/input/pubtab-705078.png",
+      "input_format": "png",
+      "input_sha256": "b30e84cd161e0c2fa8408e81bb1750cc9e3c0604faf2979612144a8fd2137ade",
+      "truth_sha256": "c7984f3de21706a2499d45c4f92468015ab00640201e1ce7d1fd1436e631684c",
+      "pages": 1,
+      "scope": "tables",
+      "group": "PMC4971619",
+      "source": "PMC4971619_004_00.png",
+      "track": "table",
+      "tags": [
+        "merged"
+      ]
+    },
+    {
+      "id": "pubtab-711299",
+      "pack": "pubtab",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/pubtab/input/pubtab-711299.png",
+      "input_format": "png",
+      "input_sha256": "117fbf256dba64c259180e3f0710260e70c7062ecf25c62ebb5e2add72ed0296",
+      "truth_sha256": "6656c99af7ad4515b1b7688b6fa24499918399cf78f181cad5b58d62fa0fb986",
+      "pages": 1,
+      "scope": "tables",
+      "group": "PMC4890865",
+      "source": "PMC4890865_008_00.png",
+      "track": "table",
+      "tags": [
+        "simple"
+      ]
+    },
+    {
+      "id": "r5-0119-illumination",
+      "pack": "real5",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/real5/input/r5-0119-illumination.jpg",
+      "input_format": "jpg",
+      "input_sha256": "fc0f3189f3b9505870d750bec47194ea36047714c212c7745cb9dfefacc049ac",
+      "truth_sha256": "1d007e408c77cf1268aa3a78b37a536d5a55e30f5e8c86f9f739a349c6d7edcd",
+      "pages": 1,
+      "scope": "partial",
+      "group": "yanbaopptmerge_yanbaoPPT_935",
+      "source": "yanbaopptmerge_yanbaoPPT_935.jpg",
+      "track": "illumination",
+      "tags": [
+        "PPT2PDF",
+        "simplified_chinese"
+      ]
+    },
+    {
+      "id": "r5-0271-screen-photography",
+      "pack": "real5",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/real5/input/r5-0271-screen-photography.jpg",
+      "input_format": "jpg",
+      "input_sha256": "e62ec144bfb186e3d40a04e8059eefd6dc56324310f71b1a77d94cedc9aaa334",
+      "truth_sha256": "342684e7570a1445ebc38f4a03ecad3dfcb8f1d1868eade51a76e60cb4e55eed",
+      "pages": 1,
+      "scope": "partial",
+      "group": "yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11",
+      "source": "yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+      "track": "screen-photography",
+      "tags": [
+        "book",
+        "simplified_chinese"
+      ]
+    },
+    {
+      "id": "r5-0320-skew",
+      "pack": "real5",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/real5/input/r5-0320-skew.jpg",
+      "input_format": "jpg",
+      "input_sha256": "b9d825bf6572b8b696c1881204df0135531ecb05ded15bd2fc7adb9e9bc8e5ca",
+      "truth_sha256": "60740ee8cd70223cf3cab357e718d1be66f88aaa3192f335ea0785393c90cd6a",
+      "pages": 1,
+      "scope": "partial",
+      "group": "docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81",
+      "source": "docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+      "track": "skew",
+      "tags": [
+        "magazine",
+        "simplified_chinese"
+      ]
+    },
+    {
+      "id": "r5-0950-screen-photography",
+      "pack": "real5",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/real5/input/r5-0950-screen-photography.jpg",
+      "input_format": "jpg",
+      "input_sha256": "dfb00af90a2148176af15cd959036827a4c71be512124981dbd3f4ce1fbb0f70",
+      "truth_sha256": "2521cb4de39f49358b854b39f4a417dff9928e2c6983b65679d9ce1d0e0b165d",
+      "pages": 1,
+      "scope": "partial",
+      "group": "yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5",
+      "source": "yanbaor2_8072f7ea9b3083ff5e8f9bfbba591771e61115039c96fda1c8ea391a7570f098.pdf_5.jpg",
+      "track": "screen-photography",
+      "tags": [
+        "research_report",
+        "simplified_chinese"
+      ]
+    },
+    {
+      "id": "r5-1156-warping",
+      "pack": "real5",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/real5/input/r5-1156-warping.jpg",
+      "input_format": "jpg",
+      "input_sha256": "9f2f443a6da1389ef9b97039987b494d97c0ad2643d6c3e799598e71a7cfaf87",
+      "truth_sha256": "6a7b90bfb5cdef4c27f132b843146aea41c8c7772b6ce50b423155210ffdc4bf",
+      "pages": 1,
+      "scope": "partial",
+      "group": "book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017",
+      "source": "book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0017.png",
+      "track": "warping",
+      "tags": [
+        "book",
+        "english"
+      ]
+    },
+    {
+      "id": "r5-1181-scanning",
+      "pack": "real5",
+      "input": "/Users/maybe/code/github.com/Maybe404/docbench/datasets/real5/input/r5-1181-scanning.png",
+      "input_format": "png",
+      "input_sha256": "d0abc34b40540641df426324aeca53bcafc65456935197738042e35f69863ac0",
+      "truth_sha256": "507c9f08e4620064c1e7fb702e83c39e575eeb5ce82d82cd98c79740878c32d2",
+      "pages": 1,
+      "scope": "partial",
+      "group": "color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001",
+      "source": "color_textbook_zhonggaokao_小学_KET听说读写逐项突破_KET听说读写逐项突破之轻松搞定KET写作25分 【10讲 褚连一】_第05讲第五课写作Part7详解_第五课写作Part7详解_page_001.png",
+      "track": "scanning",
+      "tags": [
+        "colorful_textbook",
+        "english"
+      ]
+    }
+  ]
+}

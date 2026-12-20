@@ -49,6 +49,26 @@ def _pdf_pages(data: bytes) -> int:
         return len(doc)
 
 
+def _normalize_document(data: bytes, suffix: str) -> tuple[bytes, str]:
+    """Return a PDF representation while preserving the original format."""
+
+    if data.startswith(b"%PDF"):
+        return data, "pdf"
+    image_type = suffix.lower().lstrip(".")
+    if image_type not in {"jpg", "jpeg", "png"}:
+        raise ValueError("当前版本只接受 PDF、JPG/JPEG 或 PNG")
+    try:
+        pixmap = pymupdf.Pixmap(data)
+        pdf = pymupdf.open()
+        page = pdf.new_page(width=pixmap.width, height=pixmap.height)
+        page.insert_image(page.rect, stream=data)
+        normalized = pdf.tobytes(garbage=4, deflate=True)
+        pdf.close()
+    except Exception as exc:
+        raise ValueError("图片无法转换为 PDF") from exc
+    return normalized, image_type
+
+
 def _worker(path: Path, digest: str, pages: int, engine: dict[str, Any], folder: Path) -> dict[str, Any]:
     folder.mkdir(parents=True, exist_ok=True)
     job = {"path": str(path), "sha256": digest, "pages": pages, "uid": digest[:24], "pack": "flow", "ext": "pdf", "engine": engine, "folder": str(folder)}
@@ -234,11 +254,11 @@ class Pipeline:
             raise ValueError("输入文件不存在")
         if source.stat().st_size > 200 * 1024 * 1024:
             raise ValueError("PDF 超过 200 MiB")
-        data = source.read_bytes()
-        if not data.startswith(b"%PDF"):
-            raise ValueError("当前版本只接受 PDF")
+        original_data = source.read_bytes()
+        data, source_format = _normalize_document(original_data, source.suffix)
         pages = _pdf_pages(data)
         digest = core.sha(data)
+        original_digest = core.sha(original_data)
         run_id = run_id or time.strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:10]
         run_dir = self.run_root / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
@@ -303,7 +323,7 @@ class Pipeline:
                 final_pages.append({"number": page_no + 1, "text": "", "tables": [], "warnings": ["候选结果缺页"]})
             else:
                 final_pages.append(candidates[engine_id]["prediction"]["pages"][page_no])
-        output = {"run_id": run_id, "source": source.name, "input_sha256": digest, "pages": pages, "engines": list(engines), "candidates": candidates, "decision": decision_result, "consensus": consensus_report(decision_result), "flow_version": "0.1.0", "created": time.time()}
+        output = {"run_id": run_id, "source": source.name, "source_format": source_format, "source_sha256": original_digest, "input_sha256": digest, "pages": pages, "engines": list(engines), "candidates": candidates, "decision": decision_result, "consensus": consensus_report(decision_result), "flow_version": "0.1.0", "created": time.time()}
         output["final_prediction"] = {"paginated": True, "pages": final_pages}
         core.save(run_dir / "final_prediction.json", output["final_prediction"])
         core.save(run_dir / "result.json", output)

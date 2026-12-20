@@ -120,6 +120,7 @@ def judge_run(
     force: bool = False,
     force_valid: bool = False,
     pages: list[int] | None = None,
+    engine_id: str = "magpie_qwen4",
 ) -> dict[str, Any]:
     run_dir = Path(run_dir)
     result = json.loads((run_dir / "result.json").read_text())
@@ -137,7 +138,7 @@ def judge_run(
     judge_dir = run_dir / "judge"
     judge_dir.mkdir(parents=True, exist_ok=True)
     attempts_dir = judge_dir / "attempts"
-    engine = configure("magpie_qwen4")
+    engine = configure(engine_id)
     records = []
     with pymupdf.open(source) as doc:
         for page_no in requested:
@@ -225,6 +226,7 @@ def judge_run(
         "review": sum(r["result"].get("choice") == "REVIEW" for r in records),
         "errors": sum(bool(r.get("error")) for r in records),
         "model": engine["params"]["model"],
+        "engine_id": engine_id,
         "config_fingerprint": fingerprint(engine),
         "records": [r["page"] for r in records],
         "record_policy": "latest page files for operational summary; offline scoring uses first valid attempt per page",
@@ -238,11 +240,12 @@ def main() -> None:
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--force-valid", action="store_true")
+    parser.add_argument("--engine", default="magpie_qwen4")
     parser.add_argument("--pages", nargs="*", type=int)
     args = parser.parse_args()
     print(
         json.dumps(
-            judge_run(args.run_dir, force=args.force, force_valid=args.force_valid, pages=args.pages),
+            judge_run(args.run_dir, force=args.force, force_valid=args.force_valid, pages=args.pages, engine_id=args.engine),
             ensure_ascii=False,
             indent=2,
         )

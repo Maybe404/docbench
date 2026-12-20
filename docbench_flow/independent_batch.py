@@ -169,7 +169,7 @@ def freeze(*, seed: int = 20261220, per_pack: int = 15) -> dict[str, Any]:
     return manifest
 
 
-def _cost_for_run(run_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+def _cost_for_run(run_dir: Path, result: dict[str, Any], *, judge_name: str = "qwen4_judge") -> dict[str, Any]:
     """Collect auditable usage, without inventing provider prices."""
 
     summary: dict[str, Any] = {"requests": {}, "elapsed_seconds": {}, "tokens": {}, "raw_bytes": {}, "price_status": "unknown"}
@@ -222,14 +222,14 @@ def _cost_for_run(run_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
                     judge_tokens[key] += usage[key]
         judge_bytes += len(json.dumps(raw, ensure_ascii=False).encode()) if raw else 0
     if judge_requests:
-        summary["requests"]["qwen4_judge"] = judge_requests
-        summary["elapsed_seconds"]["qwen4_judge"] = judge_elapsed
-        summary["tokens"]["qwen4_judge"] = dict(judge_tokens)
-        summary["raw_bytes"]["qwen4_judge"] = judge_bytes
+        summary["requests"][judge_name] = judge_requests
+        summary["elapsed_seconds"][judge_name] = judge_elapsed
+        summary["tokens"][judge_name] = dict(judge_tokens)
+        summary["raw_bytes"][judge_name] = judge_bytes
     return summary
 
 
-def run(manifest: dict[str, Any], *, with_judge: bool = True) -> dict[str, Any]:
+def run(manifest: dict[str, Any], *, with_judge: bool = True, judge_engine: str = "magpie_qwen4") -> dict[str, Any]:
     pipeline = Pipeline()
     run_map: dict[str, str] = {}
     RUN_INDEX.mkdir(parents=True, exist_ok=True)
@@ -257,10 +257,10 @@ def run(manifest: dict[str, Any], *, with_judge: bool = True) -> dict[str, Any]:
         run_map[row["id"]] = result["run_id"]
         index_path.write_text(json.dumps({"id": row["id"], "run_id": result["run_id"], "attempt": next_attempt, "engines": list(DEFAULT_ENGINES)}, ensure_ascii=False, indent=2))
         print(row["id"], result["run_id"], result.get("decision", {}).get("summary", {}), flush=True)
-    return score_batch(manifest, run_map, judge=with_judge)
+    return score_batch(manifest, run_map, judge=with_judge, judge_engine=judge_engine)
 
 
-def _score_one(row: dict[str, Any], result: dict[str, Any], truth: dict[str, Any], run_dir: Path) -> tuple[dict[str, Any], dict[str, Counter]]:
+def _score_one(row: dict[str, Any], result: dict[str, Any], truth: dict[str, Any], run_dir: Path, *, judge_name: str = "qwen4_judge") -> tuple[dict[str, Any], dict[str, Counter]]:
     candidate_scores: dict[str, Any] = {}
     aggregates: dict[str, Counter] = {}
     for name, candidate in result["candidates"].items():
@@ -289,7 +289,7 @@ def _score_one(row: dict[str, Any], result: dict[str, Any], truth: dict[str, Any
         "flow_rescue": {key: value for key, value in flow_rescue.items() if key not in ("primary", "flow", "page_pairs")},
         "flow_rescue_by_engine": {name: {key: value for key, value in value.items() if key not in ("primary", "flow", "page_pairs")} for name, value in by_engine.items()},
         "decision": result.get("decision", {}),
-        "cost": _cost_for_run(run_dir, result),
+        "cost": _cost_for_run(run_dir, result, judge_name=judge_name),
     }
     records = _judge_records(run_dir, row["pages"])
     judge_entry = None
@@ -333,7 +333,7 @@ def _score_one(row: dict[str, Any], result: dict[str, Any], truth: dict[str, Any
     return entry, aggregates
 
 
-def score_batch(manifest: dict[str, Any], run_map: dict[str, str], *, judge: bool = False, output_path: Path | None = None) -> dict[str, Any]:
+def score_batch(manifest: dict[str, Any], run_map: dict[str, str], *, judge: bool = False, output_path: Path | None = None, judge_engine: str = "magpie_qwen4") -> dict[str, Any]:
     answers = json.loads(ANSWER_KEY.read_text())["answers"]
     aggregate: dict[str, Counter] = {}
     summary = Counter()
@@ -343,9 +343,10 @@ def score_batch(manifest: dict[str, Any], run_map: dict[str, str], *, judge: boo
         run_id = run_map[row["id"]]
         run_dir = ROOT / "docbench_flow" / "runs" / run_id
         if judge:
-            judge_run(run_dir)
+            judge_run(run_dir, engine_id=judge_engine)
         result = json.loads((run_dir / "result.json").read_text())
-        entry, aggregates = _score_one(row, result, answers[row["id"]], run_dir)
+        judge_name = "qwen4_judge" if judge_engine == "magpie_qwen4" else judge_engine + "_judge"
+        entry, aggregates = _score_one(row, result, answers[row["id"]], run_dir, judge_name=judge_name)
         output["documents"][row["id"]] = entry
         for name, counts in aggregates.items():
             aggregate.setdefault(name, Counter()).update(counts)

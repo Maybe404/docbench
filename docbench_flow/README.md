@@ -57,6 +57,19 @@ PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_batch score
 
 v2 报告额外记录自动放行后的残错率、复核率、救回和误改、分层统计、请求数、耗时、token、原始响应大小和价格可核验状态。没有官方价格时只报告可审计的成本代理，不臆造金额。
 
+### 多格式来源独立 v3 盲测
+
+v3 扩展到真实图片输入和不同模型判官，覆盖 `real5` 真实扫描/拍照、`hand` 手写、`omni` 图表与复杂版面、`pubtab` 公共表格、`fin` 财报表格和 `hforms` 表单。每个 source group 只选一份，排除历史盲测和已用数据的 ID、group、truth hash。Pipeline 会把 JPG/PNG 无损嵌入临时 PDF，同时在结果中保留原始格式和原始 SHA-256。
+
+```bash
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_v3 freeze
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_v3 run --no-judge
+# 使用不同于候选 Qwen4 的 DeepSeek-V4.1-Flash 判官
+PYTHONPATH=. .venv/bin/python -m docbench_flow.independent_v3 score
+```
+
+v3 的判官通过 `--engine` 也可以单独运行。没有核验价格时，报告仍只记录请求数、耗时、token 和原始响应大小。
+
 ## 运行离线 130 份回放
 
 ```bash

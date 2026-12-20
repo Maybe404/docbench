@@ -26,7 +26,7 @@ RUN_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 INDEX = """<!doctype html><meta charset=utf-8><title>DocBench Flow</title>
 <style>body{font:15px -apple-system,BlinkMacSystemFont,sans-serif;max-width:960px;margin:40px auto;padding:0 20px;color:#202124}button{padding:10px 18px;border:0;background:#222;color:#fff;border-radius:6px}pre{background:#f6f7f8;padding:16px;white-space:pre-wrap}section{border:1px solid #ddd;padding:20px;border-radius:10px;margin:16px 0}</style>
 <h1>DocBench Flow</h1><p>三路并行解析、结构校验、冲突保留。任何不确定结果都进入复核，不静默改写原文。</p>
-<section><input id=f type=file accept="application/pdf"><label><input id=e type=text value="paddle_vl_18,mineru_cloud_vlm,magpie_qwen4" size=56></label><button onclick=go()>开始解析</button><pre id=o>请选择 PDF。</pre></section>
+<section><input id=f type=file accept="application/pdf,image/jpeg,image/png"><label><input id=e type=text value="paddle_vl_18,mineru_cloud_vlm,magpie_qwen4" size=56></label><button onclick=go()>开始解析</button><pre id=o>请选择 PDF、JPG 或 PNG。</pre></section>
 <script>async function go(){let f=document.querySelector('#f').files[0];if(!f)return;let d=new FormData();d.append('file',f);d.append('engines',document.querySelector('#e').value);o.textContent='已提交，正在运行解析…';let r=await fetch('/v1/documents',{method:'POST',body:d});let j=await r.json();if(!r.ok){o.textContent=JSON.stringify(j,null,2);return}let id=j.run_id;for(;;){await new Promise(x=>setTimeout(x,1500));let s=await (await fetch('/v1/runs/'+id)).json();o.textContent=JSON.stringify(s,null,2);if(['completed','failed'].includes(s.status))break}}</script>"""
 
 
@@ -226,8 +226,8 @@ async def submit(
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ):
     current = get_manager()
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="当前版本只接受 PDF")
+    if not file.filename or Path(file.filename).suffix.lower() not in {".pdf", ".jpg", ".jpeg", ".png"}:
+        raise HTTPException(status_code=400, detail="当前版本只接受 PDF、JPG/JPEG 或 PNG")
     requested = tuple(dict.fromkeys(x.strip() for x in engines.split(",") if x.strip()))
     if not requested or any(x not in DEFAULT_ENGINES for x in requested):
         raise HTTPException(status_code=400, detail="仅支持 PaddleOCR-VL-1.8、MinerU VLM 和 Qwen4")
