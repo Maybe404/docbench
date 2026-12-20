@@ -20,7 +20,7 @@
     "fin": 10266,
     "hforms": 100
   },
-  "judge_engine": "magpie_deepseek_v41_flash",
+  "judge_engine": "magpie_qwen4",
   "documents": [
     {
       "id": "fin-144088",
@@ -605,5 +605,6 @@
         "english"
       ]
     }
-  ]
+  ],
+  "judge_note": "正式判官与候选使用同一 Qwen4 家族，属于统筹层而非独立第三方；DeepSeek 探索结果不纳入正式报告。"
 }

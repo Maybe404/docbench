@@ -119,7 +119,7 @@ def freeze(*, seed: int = 20261220) -> dict[str, Any]:
         "frozen_at": time.time(),
         "pack_targets": PACK_TARGETS,
         "availability_after_exclusion": availability,
-        "judge_engine": "magpie_deepseek_v41_flash",
+        "judge_engine": "magpie_qwen4",
         "documents": records,
     }
     encoded = json.dumps(manifest, ensure_ascii=False, indent=2)
@@ -145,7 +145,7 @@ def _activate() -> None:
 
 def run(manifest: dict[str, Any], *, with_judge: bool = False) -> dict[str, Any]:
     _activate()
-    return base.run(manifest, with_judge=with_judge, judge_engine="magpie_deepseek_v41_flash")
+    return base.run(manifest, with_judge=with_judge, judge_engine="magpie_qwen4")
 
 
 def score(manifest: dict[str, Any], run_map: dict[str, str], *, with_judge: bool = True) -> dict[str, Any]:
@@ -154,7 +154,7 @@ def score(manifest: dict[str, Any], run_map: dict[str, str], *, with_judge: bool
         manifest,
         run_map,
         judge=with_judge,
-        judge_engine="magpie_deepseek_v41_flash",
+        judge_engine="magpie_qwen4",
         output_path=BATCH_ROOT / "report.json",
     )
 
