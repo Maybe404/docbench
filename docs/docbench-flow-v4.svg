@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" role="img" aria-labelledby="title desc">
+  <title id="title">DocBench 生产流程与评测模式</title>
+  <desc id="desc">生产模式由 PaddleOCR-VL、MinerU 和 Qwen4 统筹组成，Qwen4 直接解析只在评测模式中启用</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#eef2f7"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#243b53" flood-opacity=".14"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker>
+    <marker id="dasharrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#829ab1"/></marker>
+    <style>
+      .title{font:700 30px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#102a43}
+      .subtitle{font:400 16px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#486581}
+      .head{font:700 18px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#102a43}
+      .text{font:400 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#334e68}
+      .small{font:400 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#627d98}
+      .box{stroke:#cbd5e1;stroke-width:1.5;rx:16;filter:url(#shadow)}
+      .arrow{stroke:#52606d;stroke-width:2.4;fill:none;marker-end:url(#arrow)}
+      .optional{stroke:#829ab1;stroke-width:2.2;fill:none;stroke-dasharray:8 7;marker-end:url(#dasharrow)}
+    </style>
+  </defs>
+  <rect width="1500" height="980" fill="url(#bg)"/>
+  <text x="70" y="62" class="title">DocBench 文件解析流程</text>
+  <text x="70" y="92" class="subtitle">生产模式让 Qwen4 统筹两路候选，评测模式才额外测 Qwen4 的独立解析能力</text>
+
+  <rect x="70" y="135" width="310" height="135" class="box" fill="#ffffff"/>
+  <text x="98" y="172" class="head">1　输入文件</text>
+  <text x="98" y="204" class="text">PDF、JPG、PNG</text>
+  <text x="98" y="230" class="small">保留原始文件和 SHA-256</text>
+  <text x="98" y="251" class="small">规范化仅用于模型输入</text>
+
+  <rect x="430" y="135" width="310" height="135" class="box" fill="#ffffff"/>
+  <text x="458" y="172" class="head">2　并行候选解析</text>
+  <text x="458" y="204" class="text">PaddleOCR-VL-1.8</text>
+  <text x="458" y="230" class="text">MinerU VLM</text>
+  <text x="458" y="251" class="small">两路各自输出完整候选</text>
+
+  <rect x="790" y="135" width="310" height="135" class="box" fill="#ffffff"/>
+  <text x="818" y="172" class="head">3　通用一致性检查</text>
+  <text x="818" y="204" class="text">页数、数字、表格、空页</text>
+  <text x="818" y="230" class="text">合并单元格、截断、乱码</text>
+  <text x="818" y="251" class="small">只报告风险，不改写内容</text>
+
+  <rect x="1150" y="135" width="280" height="135" class="box" fill="#eeeaff" stroke="#b8a7f1"/>
+  <text x="1178" y="172" class="head">4　Qwen4 统筹</text>
+  <text x="1178" y="204" class="text">原件截图 + 两路候选</text>
+  <text x="1178" y="230" class="text">检查报告 + 选择理由</text>
+  <text x="1178" y="251" class="small">选择候选或输出 REVIEW</text>
+
+  <path d="M380 202 H430" class="arrow"/>
+  <path d="M740 202 H790" class="arrow"/>
+  <path d="M1100 202 H1150" class="arrow"/>
+
+  <rect x="790" y="340" width="640" height="190" class="box" fill="#ffffff"/>
+  <text x="818" y="378" class="head">5　结果输出</text>
+  <text x="818" y="412" class="text">采用 Paddle 完整结果，或采用 MinerU 完整结果</text>
+  <text x="818" y="440" class="text">无法确认时进入人工复核</text>
+  <text x="818" y="474" class="text">保存 selected_engine、页码、理由和候选引用</text>
+  <text x="818" y="506" class="small">禁止把两路文字静默拼成第三份答案</text>
+  <path d="M1290 270 V340" class="arrow"/>
+
+  <rect x="70" y="340" width="600" height="190" class="box" fill="#f8fbff" stroke="#9dcaf0"/>
+  <text x="98" y="378" class="head">评测模式的可选分支</text>
+  <text x="98" y="412" class="text">Qwen4 直接解析候选</text>
+  <text x="98" y="440" class="text">用于测量 Qwen4 自己的 OCR / 版面 / 表格能力</text>
+  <text x="98" y="474" class="text">然后把它作为第三份候选交给 Qwen4 统筹</text>
+  <text x="98" y="506" class="small">同一个模型既是候选又是统筹，必须单独标记同源偏差</text>
+  <path d="M225 270 V320 H310 V340" class="optional"/>
+  <path d="M670 435 H790" class="optional"/>
+
+  <rect x="790" y="600" width="640" height="190" class="box" fill="#ffffff"/>
+  <text x="818" y="638" class="head">6　离线评分与审计</text>
+  <text x="818" y="672" class="text">full、partial、tables 分开评分</text>
+  <text x="818" y="700" class="text">准确率、表格 F1、救回、误改、残错、复核率</text>
+  <text x="818" y="728" class="text">请求数、耗时、Token、费用状态</text>
+  <text x="818" y="762" class="small">标准答案只用于离线评分，不发送给任何服务</text>
+  <path d="M1110 530 V600" class="arrow"/>
+
+  <rect x="400" y="850" width="700" height="78" class="box" fill="#102a43"/>
+  <text x="430" y="882" class="head" fill="#ffffff">7　持续迭代</text>
+  <text x="430" y="908" class="text" fill="#d9e2ec">保存原始证据，同步 Linear，把误改和残错加入回归集</text>
+  <path d="M1110 790 V850 H750" class="arrow"/>
+</svg>
