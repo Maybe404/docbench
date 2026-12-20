@@ -26,6 +26,7 @@ __pycache__/
 /docbench_flow/blind/v2/runs/
 /docbench_flow/blind/v3/answer-key.json
 /docbench_flow/blind/v3/report.json
+/docbench_flow/blind/v3/cost_audit.json
 /docbench_flow/blind/v3/runs/
 /private/
 /review/

@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 import uuid
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,22 @@ def _normalize_document(data: bytes, suffix: str) -> tuple[bytes, str]:
         raise ValueError("当前版本只接受 PDF、JPG/JPEG 或 PNG")
     try:
         pixmap = pymupdf.Pixmap(data)
+        # The visual engines render the normalized PDF at 160 DPI. Keep the
+        # source page below the equivalent 40MP raster budget after scaling.
+        max_work_pixels = 7_500_000
+        if pixmap.width * pixmap.height > max_work_pixels:
+            # Keep the original bytes and hash, but create a bounded working
+            # image so the model renderer cannot fail on camera-resolution
+            # pages. The normalized PDF hash records this transformation.
+            from PIL import Image
+
+            with Image.open(BytesIO(data)) as image:
+                scale = (max_work_pixels / (image.width * image.height)) ** 0.5
+                resized = image.resize((max(1, int(image.width * scale)), max(1, int(image.height * scale))))
+                buf = BytesIO()
+                resized.convert("RGB").save(buf, format="PNG")
+                data = buf.getvalue()
+            pixmap = pymupdf.Pixmap(data)
         pdf = pymupdf.open()
         page = pdf.new_page(width=pixmap.width, height=pixmap.height)
         page.insert_image(page.rect, stream=data)

@@ -235,7 +235,8 @@ def run(manifest: dict[str, Any], *, with_judge: bool = True, judge_engine: str 
     RUN_INDEX.mkdir(parents=True, exist_ok=True)
     for row in manifest["documents"]:
         index_path = RUN_INDEX / f"{row['id']}.json"
-        next_run_id = f"blind-v2-{row['id']}"
+        batch_label = BATCH_ROOT.name
+        next_run_id = f"blind-{batch_label}-{row['id']}"
         next_attempt = 1
         if index_path.is_file():
             saved = json.loads(index_path.read_text())
@@ -243,7 +244,7 @@ def run(manifest: dict[str, Any], *, with_judge: bool = True, judge_engine: str 
             if result_path.is_file():
                 result = json.loads(result_path.read_text())
                 statuses = [c.get("status") for c in result.get("candidates", {}).values()]
-                if statuses and not all(status == "failed" for status in statuses):
+                if statuses and all(status == "ok" for status in statuses):
                     run_map[row["id"]] = saved["run_id"]
                     continue
                 # Preserve a failed attempt and use a fresh run directory on
@@ -251,7 +252,7 @@ def run(manifest: dict[str, Any], *, with_judge: bool = True, judge_engine: str 
                 # result.json for idempotency, so reusing the same run_id
                 # would silently keep a sandbox/network failure forever.
                 attempt = int(saved.get("attempt", 1)) + 1
-                next_run_id = f"blind-v2-{row['id']}-retry{attempt}"
+                next_run_id = f"blind-{batch_label}-{row['id']}-retry{attempt}"
                 next_attempt = attempt
         result = pipeline.run(Path(row["input"]), engines=DEFAULT_ENGINES, run_id=next_run_id)
         run_map[row["id"]] = result["run_id"]
@@ -343,7 +344,7 @@ def score_batch(manifest: dict[str, Any], run_map: dict[str, str], *, judge: boo
         run_id = run_map[row["id"]]
         run_dir = ROOT / "docbench_flow" / "runs" / run_id
         if judge:
-            judge_run(run_dir, engine_id=judge_engine)
+            judge_run(run_dir, engine_id=judge_engine, force=True)
         result = json.loads((run_dir / "result.json").read_text())
         judge_name = "qwen4_judge" if judge_engine == "magpie_qwen4" else judge_engine + "_judge"
         entry, aggregates = _score_one(row, result, answers[row["id"]], run_dir, judge_name=judge_name)

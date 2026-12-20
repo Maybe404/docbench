@@ -177,7 +177,17 @@ def judge_run(
                     + _short(page.get("literal", page.get("text", "")) if isinstance(page, dict) else page)
                 )
             prompt = JUDGE_PROMPT + "\n" + "".join(sections)
-            image = render(source.read_bytes(), "pdf", page_no, engine["params"]["dpi"])
+            try:
+                image = render(source.read_bytes(), "pdf", page_no, engine["params"]["dpi"])
+            except Exception as render_error:
+                # Large camera/table pages can exceed the renderer's safety
+                # bound at 160 DPI. Lower only this judge screenshot and keep
+                # the original input and candidate artifacts untouched.
+                fallback_dpi = max(72, int(engine["params"]["dpi"]) // 2)
+                try:
+                    image = render(source.read_bytes(), "pdf", page_no, fallback_dpi)
+                except Exception:
+                    raise render_error
             started = time.time()
             try:
                 parsed, audit = _call_judge(image, prompt, engine, set(labels))
